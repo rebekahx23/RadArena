@@ -10,7 +10,7 @@ citations, gate decisions, and invalid outputs.
 `attempts.jsonl` records start/end events, timing, input hashes, failure stage,
 sanitized exceptions and tracebacks, and available raw results. OpenRouter
 request/response traces and conservative budget accounting are in
-`openrouter_audit/`. Modal model logs additionally record loading, generation,
+`openrouter_audit/`. Modal model logs also record loading, generation,
 GPU memory, and (for CheXagent) precision at the vision and decoder boundaries.
 Credentials are redacted; these research logs still contain report text.
 

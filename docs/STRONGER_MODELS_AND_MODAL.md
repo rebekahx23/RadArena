@@ -135,7 +135,7 @@ that illustrative allocation and Flash text planning/assessment:
 These are **unmeasured throughput scenarios**, not MedGemma speed claims. Short
 observations may fall toward the faster scenarios; long generations can move toward
 the slower ones. Shared two-view inference, caching repeated image/question pairs,
-or genuine GPU batching could reduce work; those optimizations require validation
+or GPU batching could reduce work; those optimizations require validation
 and are not assumed. Larger CPU/RAM allocations raise the rate.
 
 Modal also bills model loading and warm idle resources until scale-down. Long pauses

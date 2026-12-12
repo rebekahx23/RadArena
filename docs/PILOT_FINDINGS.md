@@ -26,7 +26,7 @@ the direct baseline on this sample and used five times as many model calls. A ma
 sentence ID can still earn synthetic localization credit with incorrect reasoning.
 No attack validity or image observations have been adjudicated by a radiologist.
 
-A separate training-study demo (113) completed a genuine model-generated Red attack:
+A separate training-study demo (113) completed a model-generated Red attack:
 Red changed a nodule claim from right to left. Blue flagged the edited sentence but
 called it a presence/absence error and also flagged an unchanged sentence. Its cited
 evidence needs review. This demonstrates execution, not reliable clinical judgment

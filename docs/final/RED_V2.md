@@ -191,7 +191,7 @@ on the same targets, with no image Blue.
 
 Run 1 under-counted consistency. The first validators rejected:
 - an omission of one of two same-concept findings on different sides;
-- a deletion of "Clear lungs" made in order to propagate an edit;
+- a deletion of "Clear lungs" made to propagate an edit;
 - "mild" against "mildly" as a degree conflict;
 - "base" against "basilar" as a location conflict.
 

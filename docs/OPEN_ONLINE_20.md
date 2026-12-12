@@ -38,7 +38,7 @@ split is untouched. `selection.json` stores report text and image hashes.
   the entire memory with the latest example. At most two rules per category and
   twenty total rules are allowed. Rules requiring unavailable original/control
   reports or referring to sentence IDs are rejected. No evidence means no update.
-- The final five studies never update memory. Blue additionally checks their same
+- The final five studies never update memory. Blue also checks their same
   saved attacks and controls with its starting memory. This is the matched initial
   versus learned comparison; changes between earlier rounds alone confound learning
   with differences in cases and Red attacks.

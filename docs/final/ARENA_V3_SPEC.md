@@ -62,7 +62,7 @@ decoy_margin, blank_margin, independent_check, label_noise_suspect (bool), first
 - Main co-evolution results ("Blue learned", "Red improved", league ratings) use **visible** items only. Faint
   items are reported separately ("where model vision runs out"); unknown items are reported as unknown.
 - Red cells include visibility. Retirement: a cell is retired after K = 3 wins (evasions) against the current Blue;
-  faint cells are additionally capped (at most 10% of a generation's proposals) so Red cannot farm faint findings.
+  faint cells are also capped (at most 10% of a generation's proposals) so Red cannot farm faint findings.
 - Readers must not be trained on IU/OpenI (Lingshu excluded) and must be validated on the non-eval panel before use.
   The paper states which finding types have a validated reader and which are "unknown" (nodules: unknown).
 - Implemented Dec 6 (`reports/arena_v3_visibility.md`): tags in `runs/arena-v3/pools/{train,dev_frozen}.visibility.jsonl`

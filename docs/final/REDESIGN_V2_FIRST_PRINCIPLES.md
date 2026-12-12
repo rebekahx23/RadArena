@@ -1,4 +1,4 @@
-# Redesign v2: what each side needs in order to learn (December 6)
+# Redesign v2: what each side needs to learn (December 6)
 
 The user asked: "from first principle thinking, if there's any ways to like fundamentally change how
 we do things, so blue can actually learn and red can also improve as well."
