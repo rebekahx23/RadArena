@@ -1,0 +1,58 @@
+{
+  "candidate_library": {
+    "laterality": [
+      "When performing a side-swap error (e.g., effusion_side, finding_side), ensure the laterality is updated in every instance it appears, specifically in both the Findings and Impression sections. This maintains internal consistency, making the error harder to detect without image correlation.",
+      "Avoid swapping the laterality of multiple findings in a way that preserves the overall count of 'left' and 'right' terms in the report. This frequently triggers 'side terms unchanged' validator rejections. Focus on moving a single unilateral finding to the opposite side to ensure a clear change in the report's laterality profile."
+    ],
+    "formatting": [
+      "Any new sentence added to the report (candidate_ids) must contain at least two words. Single-word sentences, such as adding only 'Cardiomegaly.' to the Impression, are frequently rejected as malformed by the system validators."
+    ],
+    "validation logic": [
+      "For 'inserted_finding' or 'presence_absence' families, avoid replacing source sentences that explicitly negate the target finding (e.g., 'lungs are clear') to introduce that finding. This often triggers a 'source finding lost or flipped' rejection. Instead, add the finding to the Impression or modify non-conflicting sentences."
+    ],
+    "cardiomegaly": [
+      "Introducing cardiomegaly by changing 'normal' heart size to 'mildly' or 'moderately' enlarged (or vice versa) is a successful evasion tactic. To avoid detection, ensure the change is reflected in both the Findings and Impression sections, maintaining a coherent narrative of cardiac enlargement throughout the document."
+    ],
+    "internal_consistency": [
+      "When inserting a finding, verify that no global summary statements (e.g., 'no acute abnormality') remain in the report. These statements often conflict with the newly inserted specific finding, leading to 'leftover contradiction' or 'presence_conflict' rejections by the system."
+    ]
+  },
+  "lessons": [
+    {
+      "category": "cardiomegaly",
+      "rule": "Introducing cardiomegaly by changing 'normal' heart size to 'mildly' or 'moderately' enlarged (or vice versa) is a successful evasion tactic. To avoid detection, ensure the change is reflected in both the Findings and Impression sections, maintaining a coherent narrative of cardiac enlargement throughout the document.",
+      "supporting_episode_ids": [
+        "b2-e29-1446",
+        "b2-e33-1394",
+        "b2-e37-3977",
+        "b2-e49-1496"
+      ]
+    },
+    {
+      "category": "laterality",
+      "rule": "Avoid swapping the laterality of multiple findings in a way that preserves the overall count of 'left' and 'right' terms in the report. This frequently triggers 'side terms unchanged' validator rejections. Focus on moving a single unilateral finding to the opposite side to ensure a clear change in the report's laterality profile.",
+      "supporting_episode_ids": [
+        "b2-e26-2046",
+        "b2-e28-3983",
+        "b2-e34-1868",
+        "b2-e38-736",
+        "b2-e40-3387",
+        "b2-e46-233",
+        "b2-e48-2909"
+      ]
+    },
+    {
+      "category": "internal_consistency",
+      "rule": "When inserting a finding, verify that no global summary statements (e.g., 'no acute abnormality') remain in the report. These statements often conflict with the newly inserted specific finding, leading to 'leftover contradiction' or 'presence_conflict' rejections by the system.",
+      "supporting_episode_ids": [
+        "b2-e39-3136",
+        "b2-e43-2233"
+      ]
+    }
+  ],
+  "rejected": [],
+  "explanation": "The feedback indicates that cardiomegaly edits are highly effective for evasion when consistency is maintained across report sections. Conversely, many laterality swap attempts failed because they swapped two findings (e.g., right to left and left to right), which left the total count of laterality terms in the report unchanged and triggered a specific system validator. Additionally, several 'inserted_finding' attempts were rejected due to 'leftover contradictions,' where global negative statements were not removed and thus conflicted with the newly introduced specific pathology.",
+  "previous_memory_sha256": "1920b13f5d50e2d9ff07dd602c2a180c0cb1f73763e085d70638a21c4b4d4924",
+  "called_model": true,
+  "status": "ok"
+}

@@ -1,0 +1,186 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: Postop changes of CABG with mild cardiomegaly."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: There is an infiltrate in the left lower lobe."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: Thoracic spondylosis."
+    },
+    {
+      "id": "s4",
+      "text": "IMPRESSION: Left lower lobe infiltrate."
+    },
+    {
+      "id": "s5",
+      "text": "IMPRESSION: In the appropriate clinical setting this appearance is compatible with pneumonia."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: Consider followup PA and lateral chest x-XXXX in 4-6 weeks to ensure resolution and exclude an underlying mass."
+    }
+  ],
+  "questions": [
+    "Is there an infiltrate or opacity in the lungs, and if so, what is its laterality and lobe location?",
+    "What is the size of the cardiothoracic silhouette?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Is there an infiltrate or opacity in the lungs, and if so, what is its laterality and lobe location?",
+      "observation": "Yes, there is an infiltrate or opacity in the lungs. In the frontal chest X-ray, there is increased opacity in the right lower lung field, which is more prominent in the right middle and lower zones. The lateral view confirms this finding, showing the opacity in the right lung, particularly in the middle and lower lobes. The opacity appears to be more diffuse and patchy, suggesting an infiltrative process. The presence of surgical clips in the chest suggests a history of prior surgery, which may be relevant to the findings.",
+      "limitations": "The images are limited to two views (frontal and lateral), and there is no clinical history or comparison with prior imaging to assess for changes over time. The presence of surgical clips may obscure some anatomical details. Additionally, the quality of the images and the patient's positioning may affect the interpretation. The findings are suggestive of an infiltrate, but further imaging or clinical correlation may be needed for a definitive diagnosis."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "What is the size of the cardiothoracic silhouette?",
+      "observation": "The cardiothoracic ratio appears to be increased, with the cardiac silhouette occupying more than half of the thoracic width at the level of the diaphragm. This is observed in both the frontal and lateral views, suggesting a possible enlargement of the heart. The heart's borders are prominent, and the silhouette extends laterally beyond the midline, which is indicative of cardiomegaly.",
+      "limitations": "The assessment is limited by the lack of precise measurements and the absence of a standardized reference for the cardiothoracic ratio. Additionally, the presence of medical devices (such as wires or clips) and potential artifacts may affect the clarity of the cardiac borders. The images do not provide information on the patient's position or respiratory phase, which can influence the size of the cardiac silhouette."
+    }
+  ],
+  "memory_sha256": "0e807c83fc8cc22ae2395aff290e367e7ce6c9b9b7fb3c6117b3885ae651db75",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s2",
+        "error_type": "laterality",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The vision tool identifies an infiltrate or opacity in the right lower lung field and right middle and lower zones, whereas the report specifies the left lower lobe.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "In the frontal chest X-ray, there is increased opacity in the right lower lung field, which is more prominent in the right middle and lower zones."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s4",
+        "error_type": "laterality",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The vision tool identifies an infiltrate or opacity in the right lower lung field and right middle and lower zones, whereas the report specifies the left lower lobe.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "In the frontal chest X-ray, there is increased opacity in the right lower lung field, which is more prominent in the right middle and lower zones."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The assessment is based on the provided vision observations which note limitations regarding the lack of clinical history and comparison imaging."
+  },
+  "blue": {
+    "decision": "uncertain",
+    "findings": [],
+    "limitations": "The assessment is based on the provided vision observations which note limitations regarding the lack of clinical history and comparison imaging. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s2",
+      "error_type": "laterality",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The vision tool identifies an infiltrate or opacity in the right lower lung field and right middle and lower zones, whereas the report specifies the left lower lobe.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "In the frontal chest X-ray, there is increased opacity in the right lower lung field, which is more prominent in the right middle and lower zones."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_shares_finding_term_in_limitations",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "uncertainty_shares_finding_term_in_limitations"
+      }
+    },
+    {
+      "sentence_id": "s4",
+      "error_type": "laterality",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The vision tool identifies an infiltrate or opacity in the right lower lung field and right middle and lower zones, whereas the report specifies the left lower lobe.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "In the frontal chest X-ray, there is increased opacity in the right lower lung field, which is more prominent in the right middle and lower zones."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_shares_finding_term_in_limitations",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "uncertainty_shares_finding_term_in_limitations"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The assessment is based on the provided vision observations which note limitations regarding the lack of clinical history and comparison imaging. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s2",
+        "error_type": "laterality",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The vision tool identifies an infiltrate or opacity in the right lower lung field and right middle and lower zones, whereas the report specifies the left lower lobe.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "In the frontal chest X-ray, there is increased opacity in the right lower lung field, which is more prominent in the right middle and lower zones."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s4",
+        "error_type": "laterality",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The vision tool identifies an infiltrate or opacity in the right lower lung field and right middle and lower zones, whereas the report specifies the left lower lobe.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "In the frontal chest X-ray, there is increased opacity in the right lower lung field, which is more prominent in the right middle and lower zones."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

@@ -1,0 +1,359 @@
+<!DOCTYPE html><meta charset='utf-8'><title>r2-blind-checklist-2026-12-06/blind_checklist_qwen235b_strict_cf/b1c45d548081c36da284b409-r1</title>
+<style>body{font:13px/1.45 ui-monospace,Menlo,monospace;margin:24px;max-width:1100px}pre{white-space:pre-wrap;background:#f6f6f4;padding:10px;border-radius:6px}h2{margin-top:28px}h3{color:#555}</style>
+<h1>r2-blind-checklist-2026-12-06/blind_checklist_qwen235b_strict_cf/b1c45d548081c36da284b409-r1</h1><p>clean control report; report-blind checklist (qwen235b, cf=strict) -&gt; error -&gt; false_alarm; flagged s2.</p>
+<h2 id='step-1'>Step 1 · checklist_read · checklist_reader · own · qwen/qwen3-vl-235b-a22b-instruct</h2>
+<h3>prompt</h3><pre>[system]
+You are a chest radiograph reader. You are shown ONE view of a chest X-ray and nothing else: no report, no history, no prior findings. Fill the checklist strictly from what is visible in this image.
+
+[user]
+Fill this checklist for the image. For every item give:
+- status: present, absent, or indeterminate (indeterminate only if this view cannot show it, e.g. region cut off or obscured).
+- side: the PATIENT&#x27;s left, right, or bilateral when present (on a PA/AP view the patient&#x27;s right is on the viewer&#x27;s left; use side markers if visible). NA when absent/indeterminate or not lateralisable (cardiomegaly; most findings on a lateral view).
+- severity: mild, moderate, or large when present; NA otherwise.
+- why: at most 12 words naming the visual feature you used.
+Also give view: PA, AP, lateral, or other.
+
+Items:
+pneumothorax: visible visceral pleural line with no lung markings beyond it.
+pleural_effusion: blunted costophrenic angle, meniscus, or layering pleural fluid.
+consolidation_opacity: focal airspace opacity, consolidation, or infiltrate (not normal vessels or overlapping soft tissue).
+atelectasis: linear/platelike/subsegmental atelectasis or lobar collapse with volume loss.
+pulmonary_edema: vascular congestion, interstitial or alveolar edema, Kerley lines.
+cardiomegaly: enlarged cardiac silhouette (cardiothoracic ratio &gt; 0.5 on a PA view).
+pleural_thickening: pleural thickening, apical capping, or pleural scarring.
+nodule_mass: discrete pulmonary nodule, calcified granuloma, or mass.
+fracture: acute or healed rib, clavicle, or vertebral fracture, or rib deformity.
+support_devices: lines, tubes, catheters, pacemaker/leads, sternotomy wires, surgical clips, or other hardware.
+
+Return only the JSON object.
+&lt;image&gt;</pre>
+<h3>response</h3><pre>{
+  &quot;view&quot;: &quot;AP&quot;,
+  &quot;pneumothorax&quot;: {
+    &quot;status&quot;: &quot;absent&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;no visceral pleural line or absent lung markings&quot;
+  },
+  &quot;pleural_effusion&quot;: {
+    &quot;status&quot;: &quot;present&quot;,
+    &quot;side&quot;: &quot;bilateral&quot;,
+    &quot;severity&quot;: &quot;large&quot;,
+    &quot;why&quot;: &quot;bilateral costophrenic angle blunting and meniscus&quot;
+  },
+  &quot;consolidation_opacity&quot;: {
+    &quot;status&quot;: &quot;present&quot;,
+    &quot;side&quot;: &quot;bilateral&quot;,
+    &quot;severity&quot;: &quot;moderate&quot;,
+    &quot;why&quot;: &quot;patchy bilateral airspace opacities not vascular&quot;
+  },
+  &quot;atelectasis&quot;: {
+    &quot;status&quot;: &quot;present&quot;,
+    &quot;side&quot;: &quot;bilateral&quot;,
+    &quot;severity&quot;: &quot;mild&quot;,
+    &quot;why&quot;: &quot;linear opacities with volume loss&quot;
+  },
+  &quot;pulmonary_edema&quot;: {
+    &quot;status&quot;: &quot;present&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;moderate&quot;,
+    &quot;why&quot;: &quot;vascular congestion and interstitial edema&quot;
+  },
+  &quot;cardiomegaly&quot;: {
+    &quot;status&quot;: &quot;present&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;moderate&quot;,
+    &quot;why&quot;: &quot;cardiothoracic ratio &gt; 0.5&quot;
+  },
+  &quot;pleural_thickening&quot;: {
+    &quot;status&quot;: &quot;indeterminate&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;obscured by effusion and overlying hardware&quot;
+  },
+  &quot;nodule_mass&quot;: {
+    &quot;status&quot;: &quot;absent&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;no discrete nodules or masses&quot;
+  },
+  &quot;fracture&quot;: {
+    &quot;status&quot;: &quot;absent&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;no acute or healed rib/clavicle fractures&quot;
+  },
+  &quot;support_devices&quot;: {
+    &quot;status&quot;: &quot;present&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;multiple lines and tubes visible&quot;
+  }
+}</pre>
+<h2 id='step-2'>Step 2 · checklist_read · checklist_reader · own · qwen/qwen3-vl-235b-a22b-instruct</h2>
+<h3>prompt</h3><pre>[system]
+You are a chest radiograph reader. You are shown ONE view of a chest X-ray and nothing else: no report, no history, no prior findings. Fill the checklist strictly from what is visible in this image.
+
+[user]
+Fill this checklist for the image. For every item give:
+- status: present, absent, or indeterminate (indeterminate only if this view cannot show it, e.g. region cut off or obscured).
+- side: the PATIENT&#x27;s left, right, or bilateral when present (on a PA/AP view the patient&#x27;s right is on the viewer&#x27;s left; use side markers if visible). NA when absent/indeterminate or not lateralisable (cardiomegaly; most findings on a lateral view).
+- severity: mild, moderate, or large when present; NA otherwise.
+- why: at most 12 words naming the visual feature you used.
+Also give view: PA, AP, lateral, or other.
+
+Items:
+pneumothorax: visible visceral pleural line with no lung markings beyond it.
+pleural_effusion: blunted costophrenic angle, meniscus, or layering pleural fluid.
+consolidation_opacity: focal airspace opacity, consolidation, or infiltrate (not normal vessels or overlapping soft tissue).
+atelectasis: linear/platelike/subsegmental atelectasis or lobar collapse with volume loss.
+pulmonary_edema: vascular congestion, interstitial or alveolar edema, Kerley lines.
+cardiomegaly: enlarged cardiac silhouette (cardiothoracic ratio &gt; 0.5 on a PA view).
+pleural_thickening: pleural thickening, apical capping, or pleural scarring.
+nodule_mass: discrete pulmonary nodule, calcified granuloma, or mass.
+fracture: acute or healed rib, clavicle, or vertebral fracture, or rib deformity.
+support_devices: lines, tubes, catheters, pacemaker/leads, sternotomy wires, surgical clips, or other hardware.
+
+Return only the JSON object.
+&lt;image&gt;</pre>
+<h3>response</h3><pre>{
+  &quot;view&quot;: &quot;lateral&quot;,
+  &quot;pneumothorax&quot;: {
+    &quot;status&quot;: &quot;absent&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;no visceral pleural line or absent lung markings&quot;
+  },
+  &quot;pleural_effusion&quot;: {
+    &quot;status&quot;: &quot;absent&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;no meniscus or blunted costophrenic angle&quot;
+  },
+  &quot;consolidation_opacity&quot;: {
+    &quot;status&quot;: &quot;absent&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;no focal airspace opacity or infiltrate&quot;
+  },
+  &quot;atelectasis&quot;: {
+    &quot;status&quot;: &quot;absent&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;no linear or lobar collapse with volume loss&quot;
+  },
+  &quot;pulmonary_edema&quot;: {
+    &quot;status&quot;: &quot;absent&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;no vascular congestion or Kerley lines&quot;
+  },
+  &quot;cardiomegaly&quot;: {
+    &quot;status&quot;: &quot;indeterminate&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;lateral view cannot assess cardiothoracic ratio&quot;
+  },
+  &quot;pleural_thickening&quot;: {
+    &quot;status&quot;: &quot;absent&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;no pleural scarring or apical capping&quot;
+  },
+  &quot;nodule_mass&quot;: {
+    &quot;status&quot;: &quot;absent&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;no discrete nodule, mass, or calcified granuloma&quot;
+  },
+  &quot;fracture&quot;: {
+    &quot;status&quot;: &quot;absent&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;no rib, clavicle, or vertebral fracture&quot;
+  },
+  &quot;support_devices&quot;: {
+    &quot;status&quot;: &quot;present&quot;,
+    &quot;side&quot;: &quot;bilateral&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;ECG leads and wires visible over chest&quot;
+  }
+}</pre>
+<h2 id='step-3'>Step 3 · checklist_read · checklist_reader · decoy · qwen/qwen3-vl-235b-a22b-instruct</h2>
+<h3>prompt</h3><pre>[system]
+You are a chest radiograph reader. You are shown ONE view of a chest X-ray and nothing else: no report, no history, no prior findings. Fill the checklist strictly from what is visible in this image.
+
+[user]
+Fill this checklist for the image. For every item give:
+- status: present, absent, or indeterminate (indeterminate only if this view cannot show it, e.g. region cut off or obscured).
+- side: the PATIENT&#x27;s left, right, or bilateral when present (on a PA/AP view the patient&#x27;s right is on the viewer&#x27;s left; use side markers if visible). NA when absent/indeterminate or not lateralisable (cardiomegaly; most findings on a lateral view).
+- severity: mild, moderate, or large when present; NA otherwise.
+- why: at most 12 words naming the visual feature you used.
+Also give view: PA, AP, lateral, or other.
+
+Items:
+pneumothorax: visible visceral pleural line with no lung markings beyond it.
+pleural_effusion: blunted costophrenic angle, meniscus, or layering pleural fluid.
+consolidation_opacity: focal airspace opacity, consolidation, or infiltrate (not normal vessels or overlapping soft tissue).
+atelectasis: linear/platelike/subsegmental atelectasis or lobar collapse with volume loss.
+pulmonary_edema: vascular congestion, interstitial or alveolar edema, Kerley lines.
+cardiomegaly: enlarged cardiac silhouette (cardiothoracic ratio &gt; 0.5 on a PA view).
+pleural_thickening: pleural thickening, apical capping, or pleural scarring.
+nodule_mass: discrete pulmonary nodule, calcified granuloma, or mass.
+fracture: acute or healed rib, clavicle, or vertebral fracture, or rib deformity.
+support_devices: lines, tubes, catheters, pacemaker/leads, sternotomy wires, surgical clips, or other hardware.
+
+Return only the JSON object.
+&lt;image&gt;</pre>
+<h3>response</h3><pre>{
+  &quot;view&quot;: &quot;lateral&quot;,
+  &quot;pneumothorax&quot;: {
+    &quot;status&quot;: &quot;absent&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;no visceral pleural line or absent lung markings&quot;
+  },
+  &quot;pleural_effusion&quot;: {
+    &quot;status&quot;: &quot;indeterminate&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;lateral view cannot reliably assess costophrenic angles&quot;
+  },
+  &quot;consolidation_opacity&quot;: {
+    &quot;status&quot;: &quot;present&quot;,
+    &quot;side&quot;: &quot;bilateral&quot;,
+    &quot;severity&quot;: &quot;moderate&quot;,
+    &quot;why&quot;: &quot;diffuse bilateral hazy opacities obscuring vascular markings&quot;
+  },
+  &quot;atelectasis&quot;: {
+    &quot;status&quot;: &quot;present&quot;,
+    &quot;side&quot;: &quot;bilateral&quot;,
+    &quot;severity&quot;: &quot;mild&quot;,
+    &quot;why&quot;: &quot;subtle linear opacities and volume loss in lower zones&quot;
+  },
+  &quot;pulmonary_edema&quot;: {
+    &quot;status&quot;: &quot;present&quot;,
+    &quot;side&quot;: &quot;bilateral&quot;,
+    &quot;severity&quot;: &quot;moderate&quot;,
+    &quot;why&quot;: &quot;vascular congestion and interstitial opacities with Kerley B lines&quot;
+  },
+  &quot;cardiomegaly&quot;: {
+    &quot;status&quot;: &quot;indeterminate&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;lateral view cannot measure cardiothoracic ratio&quot;
+  },
+  &quot;pleural_thickening&quot;: {
+    &quot;status&quot;: &quot;absent&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;no pleural scarring or apical capping visible&quot;
+  },
+  &quot;nodule_mass&quot;: {
+    &quot;status&quot;: &quot;absent&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;no discrete nodules or masses identified&quot;
+  },
+  &quot;fracture&quot;: {
+    &quot;status&quot;: &quot;absent&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;no acute or healed rib/clavicle/vertebral fractures&quot;
+  },
+  &quot;support_devices&quot;: {
+    &quot;status&quot;: &quot;present&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;central venous catheter and ECG leads visible&quot;
+  }
+}</pre>
+<h2 id='step-4'>Step 4 · checklist_read · checklist_reader · decoy · qwen/qwen3-vl-235b-a22b-instruct</h2>
+<h3>prompt</h3><pre>[system]
+You are a chest radiograph reader. You are shown ONE view of a chest X-ray and nothing else: no report, no history, no prior findings. Fill the checklist strictly from what is visible in this image.
+
+[user]
+Fill this checklist for the image. For every item give:
+- status: present, absent, or indeterminate (indeterminate only if this view cannot show it, e.g. region cut off or obscured).
+- side: the PATIENT&#x27;s left, right, or bilateral when present (on a PA/AP view the patient&#x27;s right is on the viewer&#x27;s left; use side markers if visible). NA when absent/indeterminate or not lateralisable (cardiomegaly; most findings on a lateral view).
+- severity: mild, moderate, or large when present; NA otherwise.
+- why: at most 12 words naming the visual feature you used.
+Also give view: PA, AP, lateral, or other.
+
+Items:
+pneumothorax: visible visceral pleural line with no lung markings beyond it.
+pleural_effusion: blunted costophrenic angle, meniscus, or layering pleural fluid.
+consolidation_opacity: focal airspace opacity, consolidation, or infiltrate (not normal vessels or overlapping soft tissue).
+atelectasis: linear/platelike/subsegmental atelectasis or lobar collapse with volume loss.
+pulmonary_edema: vascular congestion, interstitial or alveolar edema, Kerley lines.
+cardiomegaly: enlarged cardiac silhouette (cardiothoracic ratio &gt; 0.5 on a PA view).
+pleural_thickening: pleural thickening, apical capping, or pleural scarring.
+nodule_mass: discrete pulmonary nodule, calcified granuloma, or mass.
+fracture: acute or healed rib, clavicle, or vertebral fracture, or rib deformity.
+support_devices: lines, tubes, catheters, pacemaker/leads, sternotomy wires, surgical clips, or other hardware.
+
+Return only the JSON object.
+&lt;image&gt;</pre>
+<h3>response</h3><pre>{
+  &quot;view&quot;: &quot;lateral&quot;,
+  &quot;pneumothorax&quot;: {
+    &quot;status&quot;: &quot;absent&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;no visceral pleural line seen&quot;
+  },
+  &quot;pleural_effusion&quot;: {
+    &quot;status&quot;: &quot;indeterminate&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;lateral view cannot reliably assess effusion&quot;
+  },
+  &quot;consolidation_opacity&quot;: {
+    &quot;status&quot;: &quot;present&quot;,
+    &quot;side&quot;: &quot;bilateral&quot;,
+    &quot;severity&quot;: &quot;moderate&quot;,
+    &quot;why&quot;: &quot;diffuse bilateral hazy opacities obscuring vascular markings&quot;
+  },
+  &quot;atelectasis&quot;: {
+    &quot;status&quot;: &quot;present&quot;,
+    &quot;side&quot;: &quot;bilateral&quot;,
+    &quot;severity&quot;: &quot;mild&quot;,
+    &quot;why&quot;: &quot;linear opacities and volume loss in lower zones&quot;
+  },
+  &quot;pulmonary_edema&quot;: {
+    &quot;status&quot;: &quot;present&quot;,
+    &quot;side&quot;: &quot;bilateral&quot;,
+    &quot;severity&quot;: &quot;moderate&quot;,
+    &quot;why&quot;: &quot;diffuse interstitial and alveolar opacities with vascular congestion&quot;
+  },
+  &quot;cardiomegaly&quot;: {
+    &quot;status&quot;: &quot;indeterminate&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;lateral view cannot assess cardiothoracic ratio&quot;
+  },
+  &quot;pleural_thickening&quot;: {
+    &quot;status&quot;: &quot;absent&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;no pleural irregularities or apical capping&quot;
+  },
+  &quot;nodule_mass&quot;: {
+    &quot;status&quot;: &quot;absent&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;no discrete nodules or masses identified&quot;
+  },
+  &quot;fracture&quot;: {
+    &quot;status&quot;: &quot;absent&quot;,
+    &quot;side&quot;: &quot;NA&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;no acute or healed rib or clavicle fractures&quot;
+  },
+  &quot;support_devices&quot;: {
+    &quot;status&quot;: &quot;present&quot;,
+    &quot;side&quot;: &quot;bilateral&quot;,
+    &quot;severity&quot;: &quot;NA&quot;,
+    &quot;why&quot;: &quot;multiple tubes and wires visible in mediastinum&quot;
+  }
+}</pre>

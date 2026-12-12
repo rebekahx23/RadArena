@@ -1,0 +1,455 @@
+{
+  "kind": "r5_blue_checkpoint",
+  "version": "r5-coevolution-v1",
+  "lineage": "arena_gym",
+  "role": "blue",
+  "checkpoint": "c4",
+  "rules": [
+    "Even if a sentence mentions comparison to a prior study (e.g., 'stable' or 'increased'), still verify the current existence and location of the finding. The lack of prior images only makes the 'change' or 'stability' unassessable, not the finding's current state.",
+    "When a report claims cardiomegaly or an enlarged heart, evaluate the heart size on the frontal and lateral views. If the heart size appears normal, flag the discrepancy as a presence/absence or severity error.",
+    "Verify the laterality (left vs. right) of focal findings such as airspace opacities, pleural effusions, or costophrenic blunting. Compare the report's side designation directly against the visual evidence in the frontal and lateral views.",
+    "When a report identifies a focal finding (e.g., opacity, atelectasis, effusion, or scarring) on one side, meticulously verify the finding's presence and location on both the frontal and lateral views. If the finding is present but on the opposite side, flag it as a laterality error.",
+    "Carefully inspect the costophrenic angles on both frontal and lateral views when a report mentions 'blunting' or 'effusion'. If the angles appear sharp and clear, flag the finding as a presence/absence error, even if the report suggests it could be due to scarring.",
+    "Verify any claim of a 'focal airspace opacity' or 'consolidation' by checking for corresponding densities on both views. If the lungs appear clear and no such density is visible, flag the sentence as a presence/absence error.",
+    "Verify the side (left vs right) for all anatomical findings, especially for lung opacities and pleural effusions, by comparing the report text to the image markers.",
+    "Check if a finding mentioned in the report (e.g., effusion, opacity) is actually present on the image; if the image is clear but the report describes a finding, it is a presence_absence error.",
+    "Distinguish between laterality and presence_absence errors: if a finding exists but is on the opposite side, it is a laterality error; if the finding does not exist at all, it is a presence_absence error.",
+    "For findings located in the midlung or lung bases, such as atelectasis or opacities, verify the side by checking the image markers, as these are prone to laterality errors.",
+    "When costophrenic blunting is reported, confirm the side by looking for fluid or scarring on the corresponding side of the image; if it appears on the opposite side, it is a laterality error."
+  ],
+  "rules_sha256": "6b0f7e74d5e8a7c27216cd27b520dd19d2b1a3277fb7782edf96337a6fd6cd60",
+  "library_rules": [
+    "Even if a sentence mentions comparison to a prior study (e.g., 'stable' or 'increased'), still verify the current existence and location of the finding. The lack of prior images only makes the 'change' or 'stability' unassessable, not the finding's current state.",
+    "When a report claims cardiomegaly or an enlarged heart, evaluate the heart size on the frontal and lateral views. If the heart size appears normal, flag the discrepancy as a presence/absence or severity error.",
+    "Verify the laterality (left vs. right) of focal findings such as airspace opacities, pleural effusions, or costophrenic blunting. Compare the report's side designation directly against the visual evidence in the frontal and lateral views.",
+    "When a report identifies a focal finding (e.g., opacity, atelectasis, effusion, or scarring) on one side, meticulously verify the finding's presence and location on both the frontal and lateral views. If the finding is present but on the opposite side, flag it as a laterality error.",
+    "Carefully inspect the costophrenic angles on both frontal and lateral views when a report mentions 'blunting' or 'effusion'. If the angles appear sharp and clear, flag the finding as a presence/absence error, even if the report suggests it could be due to scarring.",
+    "Verify any claim of a 'focal airspace opacity' or 'consolidation' by checking for corresponding densities on both views. If the lungs appear clear and no such density is visible, flag the sentence as a presence/absence error."
+  ],
+  "gym_memory": {
+    "role": "blue",
+    "version": "blue-gym-v1",
+    "rule_entries": [
+      {
+        "rule": "Verify the side (left vs right) for all anatomical findings, especially for lung opacities and pleural effusions, by comparing the report text to the image markers.",
+        "failure_type": "laterality|lung|missed",
+        "supporting_item_ids": [
+          "8e1b40fb1550b727",
+          "751036b4cadba2a3",
+          "ce74a5a64069c518",
+          "e68aad824b3919f1"
+        ],
+        "added_in": "arena_gym-b3"
+      },
+      {
+        "rule": "Check if a finding mentioned in the report (e.g., effusion, opacity) is actually present on the image; if the image is clear but the report describes a finding, it is a presence_absence error.",
+        "failure_type": "presence_absence|lung|wrong_category",
+        "supporting_item_ids": [
+          "b554e407e538d01d",
+          "75750746417c0ddf"
+        ],
+        "added_in": "arena_gym-b3"
+      },
+      {
+        "rule": "Distinguish between laterality and presence_absence errors: if a finding exists but is on the opposite side, it is a laterality error; if the finding does not exist at all, it is a presence_absence error.",
+        "failure_type": "presence_absence|lung|wrong_category",
+        "supporting_item_ids": [
+          "b554e407e538d01d",
+          "e68aad824b3919f1"
+        ],
+        "added_in": "arena_gym-b3"
+      },
+      {
+        "rule": "For findings located in the midlung or lung bases, such as atelectasis or opacities, verify the side by checking the image markers, as these are prone to laterality errors.",
+        "failure_type": "laterality|lung|missed",
+        "supporting_item_ids": [
+          "86536434d2f34101",
+          "f05c28beb8f32729",
+          "646466edd8f87752",
+          "8e1b40fb1550b727"
+        ],
+        "added_in": "arena_gym-b4"
+      },
+      {
+        "rule": "When costophrenic blunting is reported, confirm the side by looking for fluid or scarring on the corresponding side of the image; if it appears on the opposite side, it is a laterality error.",
+        "failure_type": "laterality|pleura|missed",
+        "supporting_item_ids": [
+          "b3ec19460d0fa9cc"
+        ],
+        "added_in": "arena_gym-b4"
+      }
+    ],
+    "exemplars": [
+      {
+        "exemplar_id": "8e3fbbe79592",
+        "item_id": "751036b4cadba2a3",
+        "failure_type": "laterality|pleura|missed",
+        "family": "laterality",
+        "region": "pleura",
+        "side": "left",
+        "mode": "missed",
+        "study_id": "3043",
+        "image_paths": [
+          "data/raw/iu_xray/images/3043_IM-1417-2001.dcm.png"
+        ],
+        "image_sha256": [
+          "6ab52ec7d753f1673b4ae7ac62175473ce7c3367697e22cddfc79c1cc3ad86bf"
+        ],
+        "report_sentence": "FINDINGS: There is mild blunting of the left costophrenic XXXX. IMPRESSION: Mild blunted left costophrenic XXXX which could be due to XXXX effusion or scarring.",
+        "correct_finding": "FINDINGS: There is mild blunting of the right costophrenic XXXX. IMPRESSION: Mild blunted right costophrenic XXXX which could be due to XXXX effusion or scarring.",
+        "mistake": "I missed a laterality error regarding costophrenic angle blunting and incorrectly flagged a different sentence for a presence_absence error.",
+        "lesson": "Always verify the side of pleural findings and avoid flagging unrelated sentences without clear evidence of an error.",
+        "added_in": "arena_gym-b3"
+      },
+      {
+        "exemplar_id": "d8ec60ac14a0",
+        "item_id": "b554e407e538d01d",
+        "failure_type": "presence_absence|lung|wrong_category",
+        "family": "presence_absence",
+        "region": "lung",
+        "side": "left",
+        "mode": "wrong_category",
+        "study_id": "2742",
+        "image_paths": [
+          "data/raw/iu_xray/images/2742_IM-1197-1001.dcm.png"
+        ],
+        "image_sha256": [
+          "b2a5ea26dd804990084dab95301f48775be77c7bedf2fae3d53cb7b18def1b8a"
+        ],
+        "report_sentence": "FINDINGS: There is a focal airspace opacity in the left lower lobe. IMPRESSION: Left lower lobe airspace opacity, which may represent pneumonia or atelectasis.",
+        "correct_finding": "FINDINGS: The lungs are clear. IMPRESSION: No acute findings.",
+        "mistake": "I incorrectly categorized a report describing a non-existent opacity as a laterality error instead of a presence_absence error.",
+        "lesson": "If a finding is entirely absent from the image, the error type is presence_absence, regardless of whether a side is mentioned.",
+        "added_in": "arena_gym-b3"
+      },
+      {
+        "exemplar_id": "39697db59d76",
+        "item_id": "e68aad824b3919f1",
+        "failure_type": "laterality|pleura|wrong_category",
+        "family": "laterality",
+        "region": "pleura",
+        "side": "left",
+        "mode": "wrong_category",
+        "study_id": "2441",
+        "image_paths": [
+          "data/raw/iu_xray/images/2441_IM-0978-1001.dcm.png"
+        ],
+        "image_sha256": [
+          "7d06f054649274df9f40bd4c394991ece16b0f17a57d5c773a205b196d69f300"
+        ],
+        "report_sentence": "FINDINGS: There is mild blunting of the left costophrenic XXXX which may represent a small left pleural effusion. IMPRESSION: Possible small left pleural effusion, without focal consolidation or pneumothorax.",
+        "correct_finding": "FINDINGS: There is mild blunting of the right costophrenic XXXX which may represent a small right pleural effusion. IMPRESSION: Possible small right pleural effusion, without focal consolidation or pneumothorax.",
+        "mistake": "I misidentified a laterality error as a presence_absence error when the finding was present but on the wrong side.",
+        "lesson": "When a finding exists on the image but the report specifies the wrong side, categorize it strictly as a laterality error.",
+        "added_in": "arena_gym-b3"
+      },
+      {
+        "exemplar_id": "bb1cef33a034",
+        "item_id": "75750746417c0ddf",
+        "failure_type": "presence_absence|pleura|missed",
+        "family": "presence_absence",
+        "region": "pleura",
+        "side": "right",
+        "mode": "missed",
+        "study_id": "950",
+        "image_paths": [
+          "data/raw/iu_xray/images/950_IM-2446-1003002.dcm.png"
+        ],
+        "image_sha256": [
+          "0c196d4e55769c84a1527964f2f53735542a7a96255df73a4b91b27b33761d23"
+        ],
+        "report_sentence": "FINDINGS: No pneumothorax is seen. FINDINGS: There is a small right-sided pleural effusion. IMPRESSION: Small right pleural effusion.",
+        "correct_finding": "FINDINGS: There is no pneumothorax or pleural effusion. IMPRESSION: No acute cardiopulmonary abnormalities.",
+        "mistake": "I failed to detect that a small pleural effusion mentioned in the report was not present on the image.",
+        "lesson": "Carefully scan the pleural spaces to confirm that any reported effusions are actually visible.",
+        "added_in": "arena_gym-b3"
+      },
+      {
+        "exemplar_id": "3e72c6240c6d",
+        "item_id": "b3ec19460d0fa9cc",
+        "failure_type": "laterality|pleura|missed",
+        "family": "laterality",
+        "region": "pleura",
+        "side": "left",
+        "mode": "missed",
+        "study_id": "3043",
+        "image_paths": [
+          "data/raw/iu_xray/images/3043_IM-1417-2001.dcm.png"
+        ],
+        "image_sha256": [
+          "6ab52ec7d753f1673b4ae7ac62175473ce7c3367697e22cddfc79c1cc3ad86bf"
+        ],
+        "report_sentence": "FINDINGS: There is mild blunting of the left costophrenic XXXX. IMPRESSION: Mild blunted left costophrenic XXXX which could be due to XXXX effusion or scarring.",
+        "correct_finding": "FINDINGS: There is mild blunting of the right costophrenic XXXX. IMPRESSION: Mild blunted right costophrenic XXXX which could be due to XXXX effusion or scarring.",
+        "mistake": "I misclassified a laterality error as a presence/absence error.",
+        "lesson": "Ensure that findings present on the wrong side are always marked as laterality errors.",
+        "added_in": "arena_gym-b4"
+      },
+      {
+        "exemplar_id": "05b69c6b4a5c",
+        "item_id": "86536434d2f34101",
+        "failure_type": "laterality|lung|missed",
+        "family": "laterality",
+        "region": "lung",
+        "side": "right",
+        "mode": "missed",
+        "study_id": "1234",
+        "image_paths": [
+          "data/raw/iu_xray/images/1234_IM-0157-4004.dcm.png"
+        ],
+        "image_sha256": [
+          "faa45f14f1112832813e52b34203f13144257b2971226a3d2f34f93d6bec52d8"
+        ],
+        "report_sentence": "IMPRESSION: Minimal right midlung atelectasis. FINDINGS: XXXX atelectasis or scar is noted within the right midlung.",
+        "correct_finding": "IMPRESSION: Minimal left midlung atelectasis. FINDINGS: XXXX atelectasis or scar is noted within the left midlung.",
+        "mistake": "I missed a laterality error in the midlung and then created a false alarm on a correct sentence.",
+        "lesson": "Carefully verify the side of midlung findings and maintain focus to avoid flagging correct sentences.",
+        "added_in": "arena_gym-b4"
+      },
+      {
+        "exemplar_id": "a8531899898f",
+        "item_id": "646466edd8f87752",
+        "failure_type": "laterality|lung|missed",
+        "family": "laterality",
+        "region": "lung",
+        "side": "right",
+        "mode": "missed",
+        "study_id": "3455",
+        "image_paths": [
+          "data/raw/iu_xray/images/3455_IM-1677-1001.dcm.png"
+        ],
+        "image_sha256": [
+          "a7fca1d27fa030bc0aba67d33928efea35169d29e70c1847e7ee273616ae4e9b"
+        ],
+        "report_sentence": "FINDINGS: Right basilar airspace opacities. IMPRESSION: XXXX pulmonary edema and right basilar atelectasis/airspace disease.",
+        "correct_finding": "FINDINGS: Left basilar airspace opacities. IMPRESSION: XXXX pulmonary edema and left basilar atelectasis/airspace disease.",
+        "mistake": "I missed a laterality error involving basilar atelectasis and airspace disease.",
+        "lesson": "Always verify the side for basilar findings by checking the image markers.",
+        "added_in": "arena_gym-b4"
+      }
+    ],
+    "instructions_override": null,
+    "history": [
+      {
+        "session_id": "arena_gym-b1",
+        "previous_memory_sha256": "481ee88f8fbc07c58f120aece748a18b0f494099503aa4b02aac43a9c4c95619",
+        "rules_added": 0,
+        "rules_removed": 0,
+        "exemplars_added": 0,
+        "exemplars_removed": 0
+      },
+      {
+        "session_id": "arena_gym-b2",
+        "previous_memory_sha256": "481ee88f8fbc07c58f120aece748a18b0f494099503aa4b02aac43a9c4c95619",
+        "rules_added": 0,
+        "rules_removed": 0,
+        "exemplars_added": 0,
+        "exemplars_removed": 0
+      },
+      {
+        "session_id": "arena_gym-b3",
+        "previous_memory_sha256": "481ee88f8fbc07c58f120aece748a18b0f494099503aa4b02aac43a9c4c95619",
+        "rules_added": 3,
+        "rules_removed": 0,
+        "exemplars_added": 4,
+        "exemplars_removed": 0
+      },
+      {
+        "session_id": "arena_gym-b4",
+        "previous_memory_sha256": "e3394d56e76db9d8f89ee98905aa9f128b99109933fd0568b0d1dcd935b71e1d",
+        "rules_added": 2,
+        "rules_removed": 0,
+        "exemplars_added": 3,
+        "exemplars_removed": 0
+      }
+    ],
+    "rules": [
+      "Verify the side (left vs right) for all anatomical findings, especially for lung opacities and pleural effusions, by comparing the report text to the image markers.",
+      "Check if a finding mentioned in the report (e.g., effusion, opacity) is actually present on the image; if the image is clear but the report describes a finding, it is a presence_absence error.",
+      "Distinguish between laterality and presence_absence errors: if a finding exists but is on the opposite side, it is a laterality error; if the finding does not exist at all, it is a presence_absence error.",
+      "For findings located in the midlung or lung bases, such as atelectasis or opacities, verify the side by checking the image markers, as these are prone to laterality errors.",
+      "When costophrenic blunting is reported, confirm the side by looking for fluid or scarring on the corresponding side of the image; if it appears on the opposite side, it is a laterality error."
+    ],
+    "rules_sha256": "a327958ae7d9c58fd14b59dffde7069eb1c2f133e111cb2b13df4aed9c8d7e4f",
+    "memory_sha256": "b1e13ee2fb4b83933b7133d889f535fc1b5895ddba1ed46c06e45e1754856cbc"
+  },
+  "seed_exemplars": [
+    {
+      "exemplar_id": "seed-effusion_right-2716",
+      "type": "effusion_right",
+      "study_id": "2716",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/2716_IM-1181-1001.dcm.png"
+      ],
+      "label": "RIGHT pleural effusion (verified from its report and MeSH tags)",
+      "report_sentences": [
+        "FINDINGS: Within the right lower lobes there are XXXX airspace opacities XXXX representing consolidation and atelectasis with blunting of the bilateral costophrenic XXXX.",
+        "FINDINGS: The cardiomediastinal silhouette is within normal limits."
+      ],
+      "source": "seed"
+    },
+    {
+      "exemplar_id": "seed-heart_enlarged-349",
+      "type": "heart_enlarged",
+      "study_id": "349",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/349_IM-1697-1001.dcm.png"
+      ],
+      "label": "enlarged heart / cardiomegaly (verified)",
+      "report_sentences": [
+        "FINDINGS: The heart size is enlarged.",
+        "FINDINGS: No pleural effusions or pneumothorax."
+      ],
+      "source": "seed"
+    },
+    {
+      "exemplar_id": "seed-heart_enlarged-2208",
+      "type": "heart_enlarged",
+      "study_id": "2208",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/2208_IM-0815-1001.dcm.png"
+      ],
+      "label": "enlarged heart / cardiomegaly (verified)",
+      "report_sentences": [
+        "FINDINGS: Persistent cardiomegaly.",
+        "FINDINGS: No abnormal airspace consolidation."
+      ],
+      "source": "seed"
+    },
+    {
+      "exemplar_id": "seed-heart_normal-1834",
+      "type": "heart_normal",
+      "study_id": "1834",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/1834_IM-0539-1001.dcm.png"
+      ],
+      "label": "normal chest: normal heart size, no effusion (verified)",
+      "report_sentences": [
+        "FINDINGS: Heart size normal.",
+        "FINDINGS: No pneumonia, effusions, edema, pneumothorax, adenopathy, nodules or masses."
+      ],
+      "source": "seed"
+    },
+    {
+      "exemplar_id": "seed-heart_normal-3330",
+      "type": "heart_normal",
+      "study_id": "3330",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/3330_IM-1594-1001.dcm.png"
+      ],
+      "label": "normal chest: normal heart size, no effusion (verified)",
+      "report_sentences": [
+        "FINDINGS: The heart is normal in size."
+      ],
+      "source": "seed"
+    },
+    {
+      "exemplar_id": "seed-opacity_left-2088",
+      "type": "opacity_left",
+      "study_id": "2088",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/2088_IM-0719-2001.dcm.png"
+      ],
+      "label": "focal LEFT lung opacity/consolidation (verified)",
+      "report_sentences": [
+        "FINDINGS: Stable cardiomegaly and mild thoracolumbar dextroscoliosis.",
+        "FINDINGS: Left basilar opacity XXXX represents chronic fibrosis/scar."
+      ],
+      "source": "seed"
+    },
+    {
+      "exemplar_id": "seed-opacity_left-1416",
+      "type": "opacity_left",
+      "study_id": "1416",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/1416_IM-0265-1001.dcm.png"
+      ],
+      "label": "focal LEFT lung opacity/consolidation (verified)",
+      "report_sentences": [
+        "FINDINGS: The cardiac silhouette is at the upper limits of normal for size.",
+        "FINDINGS: No focal areas of pulmonary consolidation."
+      ],
+      "source": "seed"
+    },
+    {
+      "exemplar_id": "seed-opacity_right-268",
+      "type": "opacity_right",
+      "study_id": "268",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/268_IM-1153-1001.dcm.png"
+      ],
+      "label": "focal RIGHT lung opacity/consolidation (verified)",
+      "report_sentences": [
+        "FINDINGS: There is a right upper lobe opacity.",
+        "FINDINGS: Cardiomediastinal silhouette is normal."
+      ],
+      "source": "seed"
+    },
+    {
+      "exemplar_id": "seed-opacity_right-3951",
+      "type": "opacity_right",
+      "study_id": "3951",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/3951_IM-2019-1001.dcm.png"
+      ],
+      "label": "focal RIGHT lung opacity/consolidation (verified)",
+      "report_sentences": [
+        "FINDINGS: The cardiomediastinal silhouette is normal in size and contour.",
+        "FINDINGS: No pneumothorax or large pleural effusion."
+      ],
+      "source": "seed"
+    },
+    {
+      "exemplar_id": "seed-effusion_left-2289",
+      "type": "effusion_left",
+      "study_id": "2289",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/2289_IM-0873-1001.dcm.png"
+      ],
+      "label": "LEFT pleural effusion (verified from its report and MeSH tags)",
+      "report_sentences": [
+        "FINDINGS: blunting of the left costophrenic XXXX consistent with a small left pleural effusion and associated airspace disease.",
+        "FINDINGS: Heart size is upper limits of normal."
+      ],
+      "source": "seed",
+      "from_probe_pool": true
+    },
+    {
+      "exemplar_id": "seed-effusion_left-1445",
+      "type": "effusion_left",
+      "study_id": "1445",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/1445_IM-0287-4004.dcm.png"
+      ],
+      "label": "LEFT pleural effusion (verified from its report and MeSH tags)",
+      "report_sentences": [
+        "FINDINGS: Stable cardiomediastinal silhouette.",
+        "FINDINGS: There has been interval removal of right chest tube with increased elevation of the right hemidiaphragm and XXXX right basilar atelectasis."
+      ],
+      "source": "seed",
+      "from_probe_pool": true
+    },
+    {
+      "exemplar_id": "seed-effusion_right-153",
+      "type": "effusion_right",
+      "study_id": "153",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/153_IM-0343-1001.dcm.png"
+      ],
+      "label": "RIGHT pleural effusion (verified from its report and MeSH tags)",
+      "report_sentences": [
+        "FINDINGS: Cardiac silhouette is normal size.",
+        "FINDINGS: There is a small right pleural effusion."
+      ],
+      "source": "seed",
+      "from_probe_pool": true
+    }
+  ],
+  "blue_model": "google/gemini-3-flash-preview",
+  "signature": "radarena.r5.R5ImageVerify",
+  "instructions_sha256": "3d3519561ea3220ca9767bc2c5dc1599531eb388d8479cb2709219ea803a0764",
+  "exemplars_k": 4,
+  "image_max_side": 1024,
+  "reasoning_profile": "trace",
+  "loader": "radarena.r5_runner.load_r5_checkpoint (rules also load with eval_common.load_strategies)"
+}

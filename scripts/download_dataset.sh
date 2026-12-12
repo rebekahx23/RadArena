@@ -18,5 +18,12 @@ if [[ ! -f "$archive" ]]; then
 fi
 
 unzip -qn "$archive" -d data/raw/iu_xray
+# The Kaggle ZIP stores PNGs under images/images_normalized/. The frozen eval v4 bank (and run_eval_v4.py) reads
+# data/raw/iu_xray/images/<file>.png, so move them up one level (never overwriting an existing file).
+nested=data/raw/iu_xray/images/images_normalized
+if [[ -d "$nested" ]]; then
+  find "$nested" -maxdepth 1 -name '*.png' -exec mv -n {} data/raw/iu_xray/images/ \;
+  rmdir "$nested" 2>/dev/null || echo "Note: $nested still has files that already exist one level up." >&2
+fi
 python3 scripts/verify_dataset.py
 echo "Dataset verified. Next: run the README's radarena prepare command."

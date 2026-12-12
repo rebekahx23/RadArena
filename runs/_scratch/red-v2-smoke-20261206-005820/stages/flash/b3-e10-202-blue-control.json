@@ -1,0 +1,134 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: AP and lateral view of the chest."
+    },
+    {
+      "id": "s2",
+      "text": "IMPRESSION: 1."
+    },
+    {
+      "id": "s3",
+      "text": "IMPRESSION: Cardiomegaly with central vascular congestion and increased interstitial opacities suggesting mild interstitial pulmonary edema."
+    },
+    {
+      "id": "s4",
+      "text": "IMPRESSION: 2."
+    },
+    {
+      "id": "s5",
+      "text": "IMPRESSION: Small bilateral pleural effusions."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: 3."
+    },
+    {
+      "id": "s7",
+      "text": "IMPRESSION: No visible pneumothorax."
+    }
+  ],
+  "questions": [
+    "What is the heart size and are there signs of pulmonary vascular congestion or interstitial opacities?",
+    "Are there pleural effusions present, and if so, what is the laterality and size?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "What is the heart size and are there signs of pulmonary vascular congestion or interstitial opacities?",
+      "observation": "The heart size appears to be within normal limits based on the chest X-ray, with the cardiothoracic ratio not exceeding 50%. There are no clear signs of pulmonary vascular congestion or interstitial opacities visible in the image. The lung fields appear relatively clear, with no obvious fluid accumulation or increased interstitial markings.",
+      "limitations": "The image quality is somewhat limited, with potential overexposure and blurring, which may affect the accuracy of the assessment. Additionally, the presence of a medical device (possibly a pacemaker) on the left side of the chest may obscure some anatomical details. The absence of a lateral view or additional imaging limits the comprehensive evaluation of the heart size and lung fields."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "Are there pleural effusions present, and if so, what is the laterality and size?",
+      "observation": "The chest X-ray shows bilateral opacification, most prominent in the lower lung zones. There is blunting of the left costophrenic angle, which suggests a small left-sided pleural effusion. The right costophrenic angle is also partially obscured, but less clearly than the left. The right hemidiaphragm appears elevated, which may be due to underlying pathology or technical factors. The overall appearance is consistent with a small to moderate left-sided pleural effusion and possibly a smaller right-sided effusion. The presence of a pacemaker and other medical devices is noted, which may influence the interpretation.",
+      "limitations": "The images are limited in resolution and may not allow for precise quantification of the effusion. The presence of medical devices and potential patient positioning artifacts could affect the interpretation. The second image is of lower quality and appears to be a lateral view, which may not provide sufficient detail for a definitive assessment. There is no clinical history or comparison with prior imaging to assess for changes over time."
+    }
+  ],
+  "memory_sha256": "2005f2af7e4ae865c8cf2315b1f5702b0ffa8eaf785ea7b5a72cd91e86903bde",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s3",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The vision tool explicitly states that the heart size is within normal limits and there are no signs of vascular congestion or interstitial opacities, contradicting the report's claim of cardiomegaly and edema.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The heart size appears to be within normal limits based on the chest X-ray, with the cardiothoracic ratio not exceeding 50%. There are no clear signs of pulmonary vascular congestion or interstitial opacities visible in the image."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The vision observations note limited image quality (overexposure, blurring) and the presence of a pacemaker which may obscure details. Vision_1 notes the absence of a lateral view, while Vision_2 mentions a lateral view of lower quality, suggesting some inconsistency in the observation metadata regarding available views."
+  },
+  "blue": {
+    "decision": "uncertain",
+    "findings": [],
+    "limitations": "The vision observations note limited image quality (overexposure, blurring) and the presence of a pacemaker which may obscure details. Vision_1 notes the absence of a lateral view, while Vision_2 mentions a lateral view of lower quality, suggesting some inconsistency in the observation metadata regarding available views. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s3",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The vision tool explicitly states that the heart size is within normal limits and there are no signs of vascular congestion or interstitial opacities, contradicting the report's claim of cardiomegaly and edema.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "The heart size appears to be within normal limits based on the chest X-ray, with the cardiothoracic ratio not exceeding 50%. There are no clear signs of pulmonary vascular congestion or interstitial opacities visible in the image."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_shares_finding_term_in_observation",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "uncertainty_shares_finding_term_in_observation"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The vision observations note limited image quality (overexposure, blurring) and the presence of a pacemaker which may obscure details. Vision_1 notes the absence of a lateral view, while Vision_2 mentions a lateral view of lower quality, suggesting some inconsistency in the observation metadata regarding available views. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s3",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The vision tool explicitly states that the heart size is within normal limits and there are no signs of vascular congestion or interstitial opacities, contradicting the report's claim of cardiomegaly and edema.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The heart size appears to be within normal limits based on the chest X-ray, with the cardiothoracic ratio not exceeding 50%. There are no clear signs of pulmonary vascular congestion or interstitial opacities visible in the image."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

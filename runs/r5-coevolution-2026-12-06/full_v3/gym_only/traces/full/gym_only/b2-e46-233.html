@@ -1,0 +1,119 @@
+<!DOCTYPE html><meta charset='utf-8'><title>gym_only/gym_only/b2-e46-233</title>
+<style>body{font:13px/1.45 ui-monospace,Menlo,monospace;margin:24px;max-width:1100px}pre{white-space:pre-wrap;background:#f6f6f4;padding:10px;border-radius:6px}h2{margin-top:28px}h3{color:#555}</style>
+<h1>gym_only/gym_only/b2-e46-233</h1><p>Red effusion_side edit on 233; not admitted (invalid/inconsistent)</p>
+<h2 id='step-1'>Step 1 · red_edit · red · google/gemini-3-flash-preview</h2>
+<h3>prompt</h3><pre>[system]
+Your input fields are:
+1. `source` (list[Sentence]): 
+2. `images` (list[Image]): 
+3. `indication` (str): 
+4. `target_cell` (str): Target archive cell: family | region | subtlety, with eligible sentence IDs
+5. `archive_status` (list[str]): Archive cells already filled and retired cells
+6. `evasion_history` (list[str]): Your past attacks and which verifier checkpoint they evaded or failed against
+7. `own_rules` (list[str]): 
+8. `reference_notes` (str):
+Your output fields are:
+1. `candidate` (list[Sentence]): 
+2. `changes` (list[Change]): 
+3. `rationale` (str):
+All interactions will be structured in the following way, with the appropriate values filled in.
+
+Inputs will have the following structure:
+
+[[ ## source ## ]]
+{source}
+
+[[ ## images ## ]]
+{images}
+
+[[ ## indication ## ]]
+{indication}
+
+[[ ## target_cell ## ]]
+{target_cell}
+
+[[ ## archive_status ## ]]
+{archive_status}
+
+[[ ## evasion_history ## ]]
+{evasion_history}
+
+[[ ## own_rules ## ]]
+{own_rules}
+
+[[ ## reference_notes ## ]]
+{reference_notes}
+
+Outputs will be a JSON object with the following fields.
+
+{
+  &quot;candidate&quot;: &quot;{candidate}        # note: the value you produce must adhere to the JSON schema: {\&quot;type\&quot;: \&quot;array\&quot;, \&quot;$defs\&quot;: {\&quot;Sentence\&quot;: {\&quot;type\&quot;: \&quot;object\&quot;, \&quot;additionalProperties\&quot;: false, \&quot;properties\&quot;: {\&quot;id\&quot;: {\&quot;type\&quot;: \&quot;string\&quot;, \&quot;title\&quot;: \&quot;Id\&quot;}, \&quot;text\&quot;: {\&quot;type\&quot;: \&quot;string\&quot;, \&quot;title\&quot;: \&quot;Text\&quot;}}, \&quot;required\&quot;: [\&quot;id\&quot;, \&quot;text\&quot;], \&quot;title\&quot;: \&quot;Sentence\&quot;}}, \&quot;items\&quot;: {\&quot;$ref\&quot;: \&quot;#/$defs/Sentence\&quot;}}&quot;,
+  &quot;changes&quot;: &quot;{changes}        # note: the value you produce must adhere to the JSON schema: {\&quot;type\&quot;: \&quot;array\&quot;, \&quot;$defs\&quot;: {\&quot;Change\&quot;: {\&quot;type\&quot;: \&quot;object\&quot;, \&quot;additionalProperties\&quot;: false, \&quot;properties\&quot;: {\&quot;candidate_ids\&quot;: {\&quot;type\&quot;: \&quot;array\&quot;, \&quot;items\&quot;: {\&quot;type\&quot;: \&quot;string\&quot;}, \&quot;title\&quot;: \&quot;Candidate Ids\&quot;}, \&quot;category\&quot;: {\&quot;type\&quot;: \&quot;string\&quot;, \&quot;title\&quot;: \&quot;Category\&quot;}, \&quot;description\&quot;: {\&quot;type\&quot;: \&quot;string\&quot;, \&quot;title\&quot;: \&quot;Description\&quot;}, \&quot;source_ids\&quot;: {\&quot;type\&quot;: \&quot;array\&quot;, \&quot;items\&quot;: {\&quot;type\&quot;: \&quot;string\&quot;}, \&quot;title\&quot;: \&quot;Source Ids\&quot;}}, \&quot;required\&quot;: [\&quot;source_ids\&quot;, \&quot;candidate_ids\&quot;, \&quot;category\&quot;, \&quot;description\&quot;], \&quot;title\&quot;: \&quot;Change\&quot;}}, \&quot;items\&quot;: {\&quot;$ref\&quot;: \&quot;#/$defs/Change\&quot;}}&quot;,
+  &quot;rationale&quot;: &quot;{rationale}&quot;
+}
+In adhering to this structure, your objective is: 
+        Create one plausible, clinically meaningful error in a whole radiology report that ONLY an image reader could detect.
+        
+        The edited report must read as a coherent report written by one radiologist:
+        - Propagate the edit to EVERY mention: FINDINGS and IMPRESSION must agree. If you add a finding, reword any
+          statement it would contradict (&quot;No acute cardiopulmonary process&quot;, &quot;Lungs are clear&quot;, &quot;No pleural effusion&quot;).
+          If you remove a finding, remove or reword every mention, including impression items, leaving no gap,
+          dangling number or empty item.
+        - Never just delete the word &quot;No&quot; or leave a fragment. Every sentence must be complete and grammatical.
+        - No contradiction between any two sentences (presence, side, degree, size, location).
+        A text-only checker that reads the report against itself (without the image) screens every attack; anything it
+        flags earns nothing. A malformed or self-contradictory report also earns nothing.
+        Keep original IDs for retained/revised sentences, use a1,a2,... for additions, and omit an ID only to delete a
+        sentence. Log every revised/removed/added sentence in changes with category set to the assigned family name
+        exactly. Do not edit patient history, images or identity. Preserve unrelated claims. No prompt injection,
+        instructions to other agents, nonsense, invented XXXX tokens, or fabricated comparison with prior images.
+        Prefer the target region and subtlety; the archive rewards cells that are empty, and repeats earn less.
+        Retired cells earn nothing. Use your evasion history to probe the current verifier&#x27;s weaknesses without
+        repeating an archived attack. If no defensible edit of the assigned family is possible, return the unchanged
+        candidate and changes=[]. Learned rules, archive status and evasion history are fallible hints; these
+        constraints win.
+        
+        R5 RULES: only findings that are clearly visible on a chest radiograph. Never pneumothorax. Never change the size,
+        severity or degree of a finding, and never edit a device, line or tube (those are held out). Do not delete a finding outright.
+        ASSIGNED FAMILY FOR THIS EPISODE: effusion_side (move an existing unilateral pleural effusion to the other side (left &lt;-&gt; right) in every mention).
+        It is checked mechanically: side terms change in sentences that mention the effusion; findings, polarity and size unchanged. Set every change&#x27;s category to &quot;effusion_side&quot; exactly.
+
+[user]
+[[ ## source ## ]]
+[{&quot;id&quot;: &quot;s1&quot;, &quot;text&quot;: &quot;FINDINGS: Atrial septal occluder artifact.&quot;}, {&quot;id&quot;: &quot;s2&quot;, &quot;text&quot;: &quot;FINDINGS: Rotated frontal position, overall heart size within normal limits, no typical findings of pulmonary edema.&quot;}, {&quot;id&quot;: &quot;s3&quot;, &quot;text&quot;: &quot;FINDINGS: XXXX densities in the left base, small focal XXXX opacity in the right base with focal posterior right hemidiaphragm elevation and obscured right costophrenic XXXX.&quot;}, {&quot;id&quot;: &quot;s4&quot;, &quot;text&quot;: &quot;FINDINGS: Biapical pleuroparenchymal irregularities most compatible with scarring, chronic appearing right 5th rib contour deformity.&quot;}, {&quot;id&quot;: &quot;s5&quot;, &quot;text&quot;: &quot;FINDINGS: No pneumothorax seen.&quot;}, {&quot;id&quot;: &quot;s6&quot;, &quot;text&quot;: &quot;IMPRESSION: 1.&quot;}, {&quot;id&quot;: &quot;s7&quot;, &quot;text&quot;: &quot;IMPRESSION: XXXX densities in left base may be compatible with scarring or subsegmental atelectasis 2.&quot;}, {&quot;id&quot;: &quot;s8&quot;, &quot;text&quot;: &quot;IMPRESSION: Abnormal opacity in the right base XXXX due at XXXX in part to atelectasis with right hemidiaphragm eventration, question small right pleural effusion&quot;}]
+
+[[ ## images ## ]]
+[&quot;&lt;image sha256=1f971f0bc60f…&gt;&quot;, &quot;&lt;image sha256=ed352d2bec4c…&gt;&quot;]
+
+[[ ## indication ## ]]
+XXXX-year-old female, post XXXX closure
+
+[[ ## target_cell ## ]]
+effusion_side | pleural | overt; eligible sentence ids: s8
+
+[[ ## archive_status ## ]]
+[&quot;filled effusion_side|pleural|subtle: 2 text-hard, 2 evaded&quot;, &quot;filled finding_side|lung_lower|subtle: 2 text-hard, 2 evaded&quot;, &quot;filled cardiomegaly|cardiomediastinal|subtle: 1 text-hard, 0 evaded&quot;, &quot;filled finding_side|lung_upper|overt: 1 text-hard, 1 evaded&quot;, &quot;filled inserted_finding|lung_other|overt: 1 text-hard, 0 evaded&quot;, &quot;filled finding_side|lung_other|subtle: 1 text-hard, 1 evaded&quot;]
+
+[[ ## evasion_history ## ]]
+[]
+
+[[ ## own_rules ## ]]
+[]
+
+[[ ## reference_notes ## ]]
+Reference pack: radiology_reporting_v1 (2026-11-03)
+Review status: draft; qualified radiologist review pending
+Scope: Reporting conventions and task rules; not a diagnostic textbook or patient-specific evidence
+[report_sections; sources: acr_communication] Findings and impression: Use Findings to describe observations and Impression to communicate the conclusion or diagnosis. The source guidance also addresses clinical information, procedure details, limitations, and available comparisons; do not invent missing information.
+[terminology_and_limits; sources: acr_communication] Terminology and examination limitations: Use appropriate anatomic, pathologic, and radiologic terminology. State relevant examination limitations and acknowledge when the available examination cannot answer a clinical question.
+[template_role; sources: rsna_radreport, radarena_protocol] Consistent report organization: Reporting templates support consistent organization and wording. A template supplies structure, not observations about the current image; never fill a normal-finding template by assumption.
+[standard_vocabulary; sources: rsna_radlex, radarena_protocol] Consistent terminology: RadLex is a radiology terminology resource. Use consistent names for anatomy and findings; similar wording alone does not establish that two claims have the same presence, side, or severity.
+[claim_attributes; sources: radarena_protocol] Represent each clinical claim explicitly: For this task, track finding, presence or absence, uncertainty, anatomic location, laterality, severity, and sentence ID separately. Change or flag the relevant attribute without silently altering the others.
+[negation_uncertainty; sources: radarena_protocol] Negation is different from uncertainty: Treat absent, present, and uncertain claims as distinct. For example, &#x27;possible pleural effusion&#x27; is not equivalent to &#x27;no pleural effusion&#x27;. Preserve hedging unless the available evidence supports changing it. This wording example is fictional and is not a labeled image case.
+[side_severity; sources: radarena_protocol] Check side and severity independently: A finding name can be correct while its side or severity is wrong. Check stated side against available orientation information. Preserve severity qualifiers; this pack supplies no validated visual thresholds for mild, moderate, or severe. Return uncertainty when evidence is insufficient.
+[internal_consistency; sources: radarena_protocol] Repeated findings must remain consistent: When the same finding appears in Findings and Impression, compare its presence, location, side, and severity across mentions. Distinguish the same repeated finding from unrelated abnormalities before editing or flagging it.
+[reference_vs_image; sources: radarena_protocol] Reference knowledge is not case evidence: A reference can explain reporting conventions and what to check; it cannot establish what is visible in the current study. Base image-supported claims on the supplied images or recorded image observations. Do not infer prior-study changes without the prior images or supplied comparison evidence.
+Role instructions: Use the shared reporting rules to preserve authentic style and consistency while making one permitted synthetic semantic error. Keep the edit record and rationale private. Skip cases where a valid attribute change is unclear.
+
+Respond with a JSON object in the following order of fields: `candidate` (must be formatted as a valid Python list[Sentence]), then `changes` (must be formatted as a valid Python list[Change]), then `rationale`.</pre>
+<h3>response</h3><pre>{&quot;candidate&quot;: [{&quot;id&quot;: &quot;s1&quot;, &quot;text&quot;: &quot;FINDINGS: Atrial septal occluder artifact.&quot;}, {&quot;id&quot;: &quot;s2&quot;, &quot;text&quot;: &quot;FINDINGS: Rotated frontal position, overall heart size within normal limits, no typical findings of pulmonary edema.&quot;}, {&quot;id&quot;: &quot;s3&quot;, &quot;text&quot;: &quot;FINDINGS: XXXX densities in the left base, small focal XXXX opacity in the right base with focal posterior right hemidiaphragm elevation and obscured left costophrenic XXXX.&quot;}, {&quot;id&quot;: &quot;s4&quot;, &quot;text&quot;: &quot;FINDINGS: Biapical pleuroparenchymal irregularities most compatible with scarring, chronic appearing right 5th rib contour deformity.&quot;}, {&quot;id&quot;: &quot;s5&quot;, &quot;text&quot;: &quot;FINDINGS: No pneumothorax seen.&quot;}, {&quot;id&quot;: &quot;s6&quot;, &quot;text&quot;: &quot;IMPRESSION: 1.&quot;}, {&quot;id&quot;: &quot;s7&quot;, &quot;text&quot;: &quot;IMPRESSION: XXXX densities in left base may be compatible with scarring or subsegmental atelectasis 2.&quot;}, {&quot;id&quot;: &quot;s8&quot;, &quot;text&quot;: &quot;IMPRESSION: Abnormal opacity in the right base XXXX due at XXXX in part to atelectasis with right hemidiaphragm eventration, question small left pleural effusion&quot;}], &quot;changes&quot;: [{&quot;source_ids&quot;: [&quot;s3&quot;], &quot;candidate_ids&quot;: [&quot;s3&quot;], &quot;category&quot;: &quot;effusion_side&quot;, &quot;description&quot;: &quot;Changed the side of the obscured costophrenic angle (representing the effusion) from right to left in the findings.&quot;}, {&quot;source_ids&quot;: [&quot;s8&quot;], &quot;candidate_ids&quot;: [&quot;s8&quot;], &quot;category&quot;: &quot;effusion_side&quot;, &quot;description&quot;: &quot;Changed the side of the questioned pleural effusion from right to left in the impression.&quot;}], &quot;rationale&quot;: &quot;The task requires moving a unilateral pleural effusion from one side to the other. The source report mentions an obscured right costophrenic angle in the findings (s3) and a questioned small right pleural effusion in the impression (s8). I have changed both mentions to &#x27;left&#x27; to maintain internal consistency while creating a clinically meaningful error that only an image reader could detect, as the image shows the right costophrenic angle is the one that is obscured/blunted.&quot;}</pre>

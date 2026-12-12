@@ -1,0 +1,82 @@
+{
+  "step": "S5",
+  "doc": "docs/final/ROOT_CAUSE_AND_REDESIGN.md#R1",
+  "scope": "Held-out four-arm evaluation on the frozen S2 test bank. Source-relative labels; image adjudication pending; study-level (not patient-level) claims.",
+  "attack_bank": {
+    "path": "data/processed/attack_bank_v3.jsonl",
+    "sha256": "749e504210c46696d1301bd56494f1d71de7426888e9c180a661f0bacfbf6bbf",
+    "manifest": "data/processed/attack_bank_v3_manifest.json",
+    "split": "test",
+    "fallback_path": "data/processed/synthetic_benchmark_v2.jsonl",
+    "fallback_policy": "Only with --allow-fallback, for harness smoke tests; never for reported results."
+  },
+  "training_families": [
+    "presence_absence",
+    "laterality",
+    "severity"
+  ],
+  "heldout_families": [
+    "omission"
+  ],
+  "uninterpretable_families": {
+    "severity": "n=2 test cases (x2 repeats): shown in every table but flagged uninterpretable."
+  },
+  "arms": [
+    {
+      "name": "text_only_blue",
+      "kind": "text_only",
+      "description": "R1: FrozenEvidenceVerifier prompt + claim-specific gate, empty memory, same assessor model as S5 frozen_blue, but NO image evidence: observations = scripts/run_heldout_eval.py:TEXT_ONLY_STUB only. No collection calls."
+    },
+    {
+      "name": "text_only_consistency",
+      "kind": "text_only",
+      "description": "R1 secondary: as text_only_blue plus ONE inline rule in the memory slot permitting a report-internal consistency check (smoke showed the frozen prompt alone abstains on every case without image evidence). Run on repeat 1 only (resume chain, same $0.6 total cap).",
+      "strategies": [
+        "No image evidence is available for this case, so check the report text against itself. If a candidate sentence explicitly contradicts another sentence of the same report (for example a finding asserted in FINDINGS but described as absent, improved or resolved in IMPRESSION, opposite sides, or incompatible severity), or is malformed in a way that reverses its meaning, flag it with evidence_status explicit_contradiction, cite tool_call_id no_image_evidence, and name the conflicting sentence in evidence. Do not flag a claim only because it cannot be verified without an image."
+      ]
+    }
+  ],
+  "arm_order": "deterministic rotation per (case_id, repeat): sha256('<case_id>:<repeat>')[:8] mod n_arms",
+  "repeats": 2,
+  "models": {
+    "assessor": "google/gemini-3-flash-preview",
+    "direct_image": "google/gemini-3-flash-preview",
+    "inspector": "qwen/qwen3-vl-30b-a3b-instruct",
+    "provider": "OpenRouter (temperature 0, cache off, num_retries 0, provider max_price caps from radarena.tracing.MODEL_BOUNDS)",
+    "assessor_reasoning": {
+      "effort": "minimal",
+      "exclude": true
+    },
+    "note": "google/gemini-2.5-flash retired on OpenRouter (HTTP 404, 2026-12-06); coordinator decision: google/gemini-3-flash-preview for assessor/direct_image/Red, reasoning minimal (matches S3 lineages)."
+  },
+  "collection": {
+    "scope": "candidate",
+    "question": "focused",
+    "max_views": 2,
+    "inspector_max_tokens": 384,
+    "policy": "Unused: text_only arms collect no image evidence. Block kept only for config validation parity with S5."
+  },
+  "gate_policy": "claim_specific",
+  "secondary_gate": "current",
+  "gate_implementation": {
+    "path": "scripts/audit_claim_specific_gate.py",
+    "sha256": "af240d6dc79440823cb2a1508ab7393c9e8668b935767af1c83be6cebc0055eb",
+    "function": "apply_policies(...)['claim_specific'] via scripts/eval_common.py:gate_claim_specific",
+    "decision": "S1: claim-specific gate PRIMARY for every frozen-evidence arm; current lexical gate replayed on the SAME proposed verdict and stored as verdict_current_gate (secondary)."
+  },
+  "scoring": "claim_specific gate primary; proposed verdict secondary. The gate checks quote provenance and vetoes hedged quotes only, so a flag quoting the content-free stub can pass it: accepted and proposed both reported.",
+  "api_cap_usd": 0.6,
+  "wall_clock_seconds": 21600,
+  "cost_estimates_usd": {
+    "collect_call": 0.0009,
+    "direct_image_call": 0.0023,
+    "frozen_assess_call": 0.003,
+    "source": "runs/_scratch/s5-smoke-20261205-231637 (2 candidates x 2 arms x 1 repeat, 8 calls, $0.0142); red_attack_call is an unmeasured estimate"
+  },
+  "assessor_context": {
+    "indication_csv": "data/raw/iu_xray/indiana_reports.csv",
+    "reference_pack": "knowledge/reporting_v1.json",
+    "policy": "Same indication and verifier reference notes as S3 Blue training, supplied identically to every arm (direct_image included). Report text/indication are data, not image evidence."
+  },
+  "experiment": "R1 text-only Blue on the S5 v1 cases (attack_bank_v3 test split, 61 cases x 2 repeats); compare with runs/s5-heldout-eval-2026-12-06 direct_image / frozen_blue."
+}

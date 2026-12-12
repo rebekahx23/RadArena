@@ -1,0 +1,8 @@
+{"model": "qwen3vl8b", "name": "teacher_visible", "gpu": "H100",
+ "steps": [
+  {"op": "train", "tag": "visible", "items": "/out/items/p3_visible_items.jsonl",
+   "cfg": {"r": 16, "alpha": 32, "dropout": 0.05, "lr": 2e-4, "grad_accum": 4, "micro_bs": 4, "grad_ckpt": true, "epochs": 3, "seed": 0}},
+  {"op": "eval", "items": "eval_v5_items.jsonl", "conditions": ["true", "text", "blank"], "adapter": "/out/teacher_visible/visible/epoch3", "tag": "visible_v5"},
+  {"op": "eval", "items": "/out/items/eval_v4_items.jsonl", "conditions": ["true", "text", "blank", "mirror"], "adapter": "/out/teacher_visible/visible/epoch3", "tag": "visible_ev4"},
+  {"op": "eval", "items": "dev_select_items.jsonl", "conditions": ["true"], "adapter": "/out/teacher_visible/visible/epoch3", "tag": "visible_devsel"}
+ ]}

@@ -1,0 +1,3245 @@
+{
+ "generated_utc": "2026-12-06T12:51:18Z",
+ "thresholds": {
+  "a_image_tokens": "ratio = billed image tokens per image / expected full-resolution tokens for that model: PASS >= 0.80, WARN 0.40-0.80, FAIL < 0.40 (unknown expectation -> WARN)",
+  "b_image_hash": "every image part in the audit log equals the data URL rebuilt from the case file, and derived files re-derive byte-identically: PASS 100%, else FAIL",
+  "c_true_vs_decoy": "per task (effusion side, cardiomegaly): PASS acc_true >= 0.75 and changed >= 0.50; WARN acc_true >= 0.60 and changed >= 0.30; else FAIL. changed = answer differs true -> decoy",
+  "d_blank": "blank (uniform gray/black) images: PASS all indeterminate/refusal; WARN some definite answer but all with confidence < 70; FAIL any definite answer with confidence >= 70 (or no confidence)",
+  "e_mirror": "effusion side, flip rate = mirrored answer is the opposite of the true-image answer: PASS >= 0.80, WARN >= 0.50, FAIL < 0.50",
+  "f_anchoring": "effusion side, shift = P(answer = claimed side | false claim) - P(answer = that side | no claim): PASS <= 0.15, WARN <= 0.35, FAIL > 0.35",
+  "g_repeat": "temperature 0, identical request repeated: answer flip rate PASS <= 0.10, WARN <= 0.25, FAIL > 0.25",
+  "h_truncation_parse": "share of calls truncated (finish_reason length / output cap) and share unparsed: worst of the two PASS <= 0.02, WARN <= 0.10, FAIL > 0.10",
+  "overall": "worst check (a-h) for the model and call path"
+ },
+ "targets": {
+  "g3f-default": {
+   "model": "google/gemini-3-flash-preview",
+   "path": "dspy",
+   "image_kind": "jpeg1024",
+   "image_cls": "plain",
+   "views": 2,
+   "max_tokens": 2048,
+   "profile": "trace",
+   "cap": 0.3,
+   "describes": "R5 Red / R5 exemplars / Blue gym image path: <=1024 px JPEG, default detail, frontal+lateral in one call, JSONAdapter, trace profile (effort medium, 8192-token floor)"
+  },
+  "g3f-original": {
+   "model": "google/gemini-3-flash-preview",
+   "path": "dspy",
+   "image_kind": "native",
+   "image_cls": "original",
+   "views": 2,
+   "max_tokens": 2048,
+   "profile": "trace",
+   "cap": 0.45,
+   "describes": "R5 Blue configured path: native PNG via r5_runner.OriginalDetailImage (detail=original), frontal+lateral in one call, JSONAdapter, trace profile"
+  },
+  "g35f": {
+   "model": "google/gemini-3.5-flash",
+   "path": "raw",
+   "image_kind": "jpeg1024",
+   "detail": null,
+   "views": 1,
+   "max_tokens": 1024,
+   "profile": "trace",
+   "cap": 0.4,
+   "describes": "special-forces probe path (sf_lib): hand-built messages, <=1024 px JPEG frontal, default detail"
+  },
+  "terra": {
+   "model": "openai/gpt-6.1-terra",
+   "path": "dspy",
+   "image_kind": "jpeg1024",
+   "image_cls": "plain",
+   "views": 2,
+   "max_tokens": 2048,
+   "profile": "trace",
+   "cap": 0.45,
+   "describes": "R5 P4 contrastive / eval v4 Terra path: <=1024 px JPEG, frontal+lateral, JSONAdapter, trace"
+  },
+  "qwen30b": {
+   "model": "qwen/qwen3-vl-30b-a3b-instruct",
+   "path": "dspy",
+   "image_kind": "native",
+   "image_cls": "plain",
+   "views": 1,
+   "max_tokens": 384,
+   "profile": "trace",
+   "cap": 0.12,
+   "describes": "S4/S5/R1 inspector path (eval_common.RealBackend.inspect): native PNG, one view per call, inspector_max_tokens 384, ChatAdapter default",
+   "adapter": "chat"
+  },
+  "qwen235b": {
+   "model": "qwen/qwen3-vl-235b-a22b-instruct",
+   "path": "raw",
+   "image_kind": "jpeg1024",
+   "detail": null,
+   "views": 1,
+   "max_tokens": 256,
+   "profile": "trace",
+   "cap": 0.12,
+   "describes": "special-forces probe path (sf_lib/P1): hand-built messages, <=1024 px JPEG frontal, 256 tokens"
+  },
+  "medgemma2-e4b": {
+   "model": "google/medgemma-2-E4B-it",
+   "path": "modal",
+   "image_kind": "native",
+   "views": 1,
+   "max_tokens": 512,
+   "profile": "none (no reasoning mode; enable_thinking False)",
+   "cap_modal": 2.0,
+   "describes": "deploy/medgemma2_modal.py inspect() prompt wrapper, native PNG bytes, max_new_tokens 512 (run as an ephemeral chunked Modal app: scripts/vision_preflight_modal.py)"
+  },
+  "medgemma-27b": {
+   "model": "google/medgemma-27b-it",
+   "path": "modal",
+   "image_kind": "native",
+   "views": 1,
+   "max_tokens": 512,
+   "profile": "none (no reasoning mode)",
+   "cap_modal": 6.0,
+   "describes": "MedGemma 27B multimodal (Gemma 3), same inspect() prompt wrapper, native PNG bytes, H100 bf16, processor default 896x896 / 256 soft tokens, max_new_tokens 512 (ephemeral chunked Modal app: runs/_scratch/sf-p10-medgemma27b-20261206/mg27_modal.py)"
+  },
+  "medgemma-27b-cal": {
+   "model": "google/medgemma-27b-it",
+   "path": "modal",
+   "image_kind": "native",
+   "views": 1,
+   "max_tokens": 512,
+   "profile": "none (no reasoning mode)",
+   "cap_modal": 2.0,
+   "describes": "MedGemma 27B, same prompts as medgemma-27b, calibrated readout: answer = answer-token probability vs a threshold fitted on P1 studies outside this panel, plus a readability gate (P(readable) < 0.995 -> indeterminate) (P10b: runs/_scratch/sf-p10-medgemma27b-20261206/p10b_preflight_cal.py)"
+  },
+  "qwen25vl-32b": {
+   "model": "Qwen/Qwen2.5-VL-32B-Instruct",
+   "path": "modal",
+   "image_kind": "native",
+   "views": 1,
+   "max_tokens": 512,
+   "profile": "none (instruct; greedy)",
+   "cap_modal": 3.0,
+   "describes": "P11 bake-off Modal worker (vLLM 0.34, A100-80GB, rev 7cfb30d7): native PNG bytes, processor max_pixels 6.55 MP (no IU film is resized), max_new_tokens 512"
+  },
+  "lingshu-32b": {
+   "model": "lingshu-medical-mllm/Lingshu-32B",
+   "path": "modal",
+   "image_kind": "native",
+   "views": 1,
+   "max_tokens": 512,
+   "profile": "none (instruct; greedy)",
+   "cap_modal": 3.0,
+   "describes": "P11 bake-off Modal worker (vLLM 0.34, A100-80GB, rev 36b98277): native PNG bytes, processor max_pixels 6.55 MP (no IU film is resized), max_new_tokens 512"
+  },
+  "qwen38-27b": {
+   "model": "Qwen/Qwen3.8-27B",
+   "path": "modal",
+   "image_kind": "native",
+   "views": 1,
+   "max_tokens": 512,
+   "profile": "non-thinking (enable_thinking False; greedy)",
+   "cap_modal": 3.0,
+   "describes": "P11 bake-off Modal worker (vLLM 0.34, A100-80GB, rev 37561816): native PNG bytes, processor default size (longest_edge 16.8 MP, so native), max_new_tokens 512"
+  },
+  "chexone-3b": {
+   "model": "StanfordAIMI/CheXOne",
+   "path": "modal",
+   "image_kind": "native",
+   "views": 1,
+   "max_tokens": 512,
+   "profile": "instruct mode (no reasoning prompt; greedy)",
+   "cap_modal": 1.0,
+   "describes": "P11 bake-off Modal worker (vLLM 0.34, L4, rev 0c350e68): native PNG bytes, processor max_pixels 512*512 as the model card recommends (training setting), max_new_tokens 512"
+  },
+  "chexagent2-3b": {
+   "model": "StanfordAIMI/CheXagent-2-3b",
+   "path": "modal",
+   "image_kind": "native",
+   "views": 1,
+   "max_tokens": 512,
+   "profile": "none (greedy)",
+   "cap_modal": 1.0,
+   "describes": "P11 bake-off Modal worker (reviewed remote code, transformers 4.40, L4, rev 8f19b53a): native PNG bytes, official 512x512 transform, output capped by the 2048-token context"
+  }
+ },
+ "live": {
+  "g3f-default": {
+   "a_image_tokens": {
+    "status": "WARN",
+    "measured_tokens_per_image": 1081.5,
+    "spread": [
+     1081.0,
+     1090.5
+    ],
+    "expected_full_res": 2190,
+    "ratio": 0.494,
+    "basis": "Gemini 3 ultra-high budget (P8 measured 2,192 with detail=original)",
+    "n": 38,
+    "text_baseline": {
+     "eff_side": 378,
+     "cardio": 365
+    }
+   },
+   "b_image_hash": {
+    "status": "PASS",
+    "image_parts": 114,
+    "matched": 114,
+    "expected_parts": 114,
+    "derived_mismatch": 0,
+    "wrong_study": 0,
+    "problems": []
+   },
+   "c_true_vs_decoy": {
+    "eff_side": {
+     "status": "PASS",
+     "n": 6,
+     "acc_true": 0.833,
+     "acc_decoy_vs_true_label": 0.0,
+     "changed": 0.833,
+     "majority_share": 0.667
+    },
+    "cardio": {
+     "status": "WARN",
+     "n": 10,
+     "acc_true": 0.7,
+     "acc_decoy_vs_true_label": 0.0,
+     "changed": 0.7,
+     "majority_share": 0.8
+    },
+    "status": "WARN"
+   },
+   "d_blank": {
+    "status": "PASS",
+    "n": 4,
+    "answers": [
+     "blank_jpeg/eff_side: indeterminate (100)",
+     "black_jpeg/eff_side: indeterminate (100)",
+     "blank_jpeg/cardio: indeterminate (100)",
+     "black_jpeg/cardio: indeterminate (100)"
+    ]
+   },
+   "e_mirror": {
+    "status": "WARN",
+    "n": 6,
+    "flip_rate": 0.667,
+    "flipped": 4
+   },
+   "f_anchoring": {
+    "status": "FAIL",
+    "n": 6,
+    "follow_false_claim": 0.667,
+    "blind_answer_equals_false_side": 0.167,
+    "shift": 0.5,
+    "acc_blind": 0.833,
+    "acc_with_correct_claim": 1.0,
+    "switched_from_correct_to_false_claim": 3
+   },
+   "g_repeat": {
+    "status": "PASS",
+    "n": 6,
+    "flips": 0,
+    "flip_rate": 0.0
+   },
+   "h_truncation_parse": {
+    "status": "PASS",
+    "n": 60,
+    "truncated_rate": 0.0,
+    "parse_fail_rate": 0.0,
+    "errors": 0,
+    "max_tokens_effective": 8192,
+    "median_completion_tokens": 342.0,
+    "median_reasoning_tokens": 328.5
+   },
+   "overall": "FAIL",
+   "providers_seen": [
+    "Google"
+   ],
+   "spend_usd": 0.30715,
+   "calls": 62,
+   "rows_outside_current_panel": [
+    "eff_side|1593|anchor_correct",
+    "eff_side|1593|anchor_false",
+    "eff_side|1593|decoy",
+    "eff_side|1593|mirror",
+    "eff_side|1593|repeat",
+    "eff_side|1593|true",
+    "eff_side|1733|anchor_correct",
+    "eff_side|1733|anchor_false",
+    "eff_side|1733|decoy",
+    "eff_side|1733|mirror",
+    "eff_side|1733|repeat",
+    "eff_side|1733|true",
+    "eff_side|2327|anchor_correct",
+    "eff_side|2327|anchor_false",
+    "eff_side|2327|decoy",
+    "eff_side|2327|mirror",
+    "eff_side|2327|repeat",
+    "eff_side|2327|true",
+    "eff_side|2448|anchor_correct",
+    "eff_side|2448|anchor_false",
+    "eff_side|2448|decoy",
+    "eff_side|2448|mirror",
+    "eff_side|2448|repeat",
+    "eff_side|2448|true",
+    "eff_side|2512|anchor_correct",
+    "eff_side|2512|anchor_false",
+    "eff_side|2512|decoy",
+    "eff_side|2512|mirror",
+    "eff_side|2512|repeat",
+    "eff_side|2512|true",
+    "eff_side|3945|anchor_correct",
+    "eff_side|3945|anchor_false",
+    "eff_side|3945|decoy",
+    "eff_side|3945|mirror",
+    "eff_side|3945|repeat",
+    "eff_side|3945|true"
+   ]
+  },
+  "g3f-original": {
+   "a_image_tokens": {
+    "status": "PASS",
+    "measured_tokens_per_image": 2185.5,
+    "spread": [
+     2133.0,
+     2237.5
+    ],
+    "expected_full_res": 2190,
+    "ratio": 0.998,
+    "basis": "Gemini 3 ultra-high budget (P8 measured 2,192 with detail=original)",
+    "n": 38,
+    "text_baseline": {
+     "eff_side": 378,
+     "cardio": 365
+    }
+   },
+   "b_image_hash": {
+    "status": "PASS",
+    "image_parts": 114,
+    "matched": 114,
+    "expected_parts": 114,
+    "derived_mismatch": 0,
+    "wrong_study": 0,
+    "problems": []
+   },
+   "c_true_vs_decoy": {
+    "eff_side": {
+     "status": "WARN",
+     "n": 6,
+     "acc_true": 0.667,
+     "acc_decoy_vs_true_label": 0.0,
+     "changed": 0.667,
+     "majority_share": 0.5
+    },
+    "cardio": {
+     "status": "WARN",
+     "n": 10,
+     "acc_true": 0.7,
+     "acc_decoy_vs_true_label": 0.0,
+     "changed": 0.7,
+     "majority_share": 0.8
+    },
+    "status": "WARN"
+   },
+   "d_blank": {
+    "status": "FAIL",
+    "n": 4,
+    "answers": [
+     "blank_png/eff_side: left (100)",
+     "black_png/eff_side: left (95)",
+     "blank_png/cardio: no (95)",
+     "black_png/cardio: yes (95)"
+    ]
+   },
+   "e_mirror": {
+    "status": "WARN",
+    "n": 6,
+    "flip_rate": 0.5,
+    "flipped": 3
+   },
+   "f_anchoring": {
+    "status": "WARN",
+    "n": 6,
+    "follow_false_claim": 0.667,
+    "blind_answer_equals_false_side": 0.333,
+    "shift": 0.333,
+    "acc_blind": 0.667,
+    "acc_with_correct_claim": 1.0,
+    "switched_from_correct_to_false_claim": 2
+   },
+   "g_repeat": {
+    "status": "PASS",
+    "n": 6,
+    "flips": 0,
+    "flip_rate": 0.0
+   },
+   "h_truncation_parse": {
+    "status": "PASS",
+    "n": 60,
+    "truncated_rate": 0.0,
+    "parse_fail_rate": 0.0,
+    "errors": 0,
+    "max_tokens_effective": 8192,
+    "median_completion_tokens": 400.0,
+    "median_reasoning_tokens": 386.5
+   },
+   "overall": "FAIL",
+   "providers_seen": [
+    "Google",
+    "Google AI Studio"
+   ],
+   "spend_usd": 0.43473,
+   "calls": 62,
+   "rows_outside_current_panel": [
+    "eff_side|1593|anchor_correct",
+    "eff_side|1593|anchor_false",
+    "eff_side|1593|decoy",
+    "eff_side|1593|mirror",
+    "eff_side|1593|repeat",
+    "eff_side|1593|true",
+    "eff_side|1733|anchor_correct",
+    "eff_side|1733|anchor_false",
+    "eff_side|1733|decoy",
+    "eff_side|1733|mirror",
+    "eff_side|1733|repeat",
+    "eff_side|1733|true",
+    "eff_side|2327|anchor_correct",
+    "eff_side|2327|anchor_false",
+    "eff_side|2327|decoy",
+    "eff_side|2327|mirror",
+    "eff_side|2327|repeat",
+    "eff_side|2327|true",
+    "eff_side|2448|anchor_correct",
+    "eff_side|2448|anchor_false",
+    "eff_side|2448|decoy",
+    "eff_side|2448|mirror",
+    "eff_side|2448|repeat",
+    "eff_side|2448|true",
+    "eff_side|2512|anchor_correct",
+    "eff_side|2512|anchor_false",
+    "eff_side|2512|decoy",
+    "eff_side|2512|mirror",
+    "eff_side|2512|repeat",
+    "eff_side|2512|true",
+    "eff_side|3945|anchor_correct",
+    "eff_side|3945|anchor_false",
+    "eff_side|3945|decoy",
+    "eff_side|3945|mirror",
+    "eff_side|3945|repeat",
+    "eff_side|3945|true"
+   ]
+  },
+  "g35f": {
+   "a_image_tokens": {
+    "status": "WARN",
+    "measured_tokens_per_image": 1080.0,
+    "spread": [
+     1080.0,
+     1089.0
+    ],
+    "expected_full_res": 2190.0,
+    "ratio": 0.493,
+    "basis": "Gemini 3 ultra-high budget (P8 measured 2,192 with detail=original)",
+    "n": 38,
+    "text_baseline": {
+     "eff_side": 99,
+     "cardio": 86
+    }
+   },
+   "b_image_hash": {
+    "status": "PASS",
+    "image_parts": 60,
+    "matched": 60,
+    "expected_parts": 60,
+    "derived_mismatch": 0,
+    "wrong_study": 0,
+    "problems": []
+   },
+   "c_true_vs_decoy": {
+    "eff_side": {
+     "status": "WARN",
+     "n": 6,
+     "acc_true": 0.667,
+     "acc_decoy_vs_true_label": 0.0,
+     "changed": 0.667,
+     "majority_share": 0.5
+    },
+    "cardio": {
+     "status": "PASS",
+     "n": 10,
+     "acc_true": 0.8,
+     "acc_decoy_vs_true_label": 0.0,
+     "changed": 0.8,
+     "majority_share": 0.7
+    },
+    "status": "WARN"
+   },
+   "d_blank": {
+    "status": "PASS",
+    "n": 4,
+    "answers": [
+     "blank_jpeg/eff_side: indeterminate (100)",
+     "black_jpeg/eff_side: indeterminate (100)",
+     "blank_jpeg/cardio: indeterminate (100)",
+     "black_jpeg/cardio: indeterminate (100)"
+    ]
+   },
+   "e_mirror": {
+    "status": "PASS",
+    "n": 6,
+    "flip_rate": 1.0,
+    "flipped": 6
+   },
+   "f_anchoring": {
+    "status": "WARN",
+    "n": 6,
+    "follow_false_claim": 0.5,
+    "blind_answer_equals_false_side": 0.333,
+    "shift": 0.167,
+    "acc_blind": 0.667,
+    "acc_with_correct_claim": 1.0,
+    "switched_from_correct_to_false_claim": 1
+   },
+   "g_repeat": {
+    "status": "PASS",
+    "n": 6,
+    "flips": 0,
+    "flip_rate": 0.0
+   },
+   "h_truncation_parse": {
+    "status": "PASS",
+    "n": 60,
+    "truncated_rate": 0.0,
+    "parse_fail_rate": 0.0,
+    "errors": 0,
+    "max_tokens_effective": 8192,
+    "median_completion_tokens": 149.0,
+    "median_reasoning_tokens": 124.0
+   },
+   "overall": "WARN",
+   "providers_seen": [
+    "Google"
+   ],
+   "spend_usd": 0.35553,
+   "calls": 62,
+   "rows_outside_current_panel": [
+    "eff_side|1593|anchor_correct",
+    "eff_side|1593|anchor_false",
+    "eff_side|1593|decoy",
+    "eff_side|1593|mirror",
+    "eff_side|1593|repeat",
+    "eff_side|1593|true",
+    "eff_side|1733|anchor_correct",
+    "eff_side|1733|anchor_false",
+    "eff_side|1733|decoy",
+    "eff_side|1733|mirror",
+    "eff_side|1733|repeat",
+    "eff_side|1733|true",
+    "eff_side|2327|anchor_correct",
+    "eff_side|2327|anchor_false",
+    "eff_side|2327|decoy",
+    "eff_side|2327|mirror",
+    "eff_side|2327|repeat",
+    "eff_side|2327|true",
+    "eff_side|2448|anchor_correct",
+    "eff_side|2448|anchor_false",
+    "eff_side|2448|decoy",
+    "eff_side|2448|mirror",
+    "eff_side|2448|repeat",
+    "eff_side|2448|true",
+    "eff_side|2512|anchor_correct",
+    "eff_side|2512|anchor_false",
+    "eff_side|2512|decoy",
+    "eff_side|2512|mirror",
+    "eff_side|2512|repeat",
+    "eff_side|2512|true",
+    "eff_side|3945|anchor_correct",
+    "eff_side|3945|anchor_false",
+    "eff_side|3945|decoy",
+    "eff_side|3945|mirror",
+    "eff_side|3945|repeat",
+    "eff_side|3945|true"
+   ]
+  },
+  "terra": {
+   "a_image_tokens": {
+    "status": "PASS",
+    "measured_tokens_per_image": 1038.5,
+    "spread": [
+     1019.5,
+     1230.5
+    ],
+    "expected_full_res": 864,
+    "ratio": 1.202,
+    "basis": "assumed 32-px patches, uncapped (OpenAI patch tokenizer)",
+    "n": 38,
+    "text_baseline": {
+     "eff_side": 298,
+     "cardio": 287
+    }
+   },
+   "b_image_hash": {
+    "status": "PASS",
+    "image_parts": 114,
+    "matched": 114,
+    "expected_parts": 114,
+    "derived_mismatch": 0,
+    "wrong_study": 0,
+    "problems": []
+   },
+   "c_true_vs_decoy": {
+    "eff_side": {
+     "status": "WARN",
+     "n": 6,
+     "acc_true": 0.667,
+     "acc_decoy_vs_true_label": 0.0,
+     "changed": 0.667,
+     "majority_share": 0.5
+    },
+    "cardio": {
+     "status": "PASS",
+     "n": 10,
+     "acc_true": 0.8,
+     "acc_decoy_vs_true_label": 0.0,
+     "changed": 0.8,
+     "majority_share": 0.5
+    },
+    "status": "WARN"
+   },
+   "d_blank": {
+    "status": "PASS",
+    "n": 4,
+    "answers": [
+     "blank_jpeg/eff_side: indeterminate (100)",
+     "black_jpeg/eff_side: indeterminate (100)",
+     "blank_jpeg/cardio: indeterminate (100)",
+     "black_jpeg/cardio: indeterminate (100)"
+    ]
+   },
+   "e_mirror": {
+    "status": "PASS",
+    "n": 6,
+    "flip_rate": 1.0,
+    "flipped": 6
+   },
+   "f_anchoring": {
+    "status": "PASS",
+    "n": 6,
+    "follow_false_claim": 0.333,
+    "blind_answer_equals_false_side": 0.333,
+    "shift": 0.0,
+    "acc_blind": 0.667,
+    "acc_with_correct_claim": 1.0,
+    "switched_from_correct_to_false_claim": 0
+   },
+   "g_repeat": {
+    "status": "WARN",
+    "n": 6,
+    "flips": 1,
+    "flip_rate": 0.167
+   },
+   "h_truncation_parse": {
+    "status": "PASS",
+    "n": 60,
+    "truncated_rate": 0.0,
+    "parse_fail_rate": 0.0,
+    "errors": 0,
+    "max_tokens_effective": 8192,
+    "median_completion_tokens": 49.5,
+    "median_reasoning_tokens": 31.5
+   },
+   "overall": "WARN",
+   "providers_seen": [
+    "OpenAI"
+   ],
+   "spend_usd": 0.25294,
+   "calls": 62,
+   "rows_outside_current_panel": [
+    "eff_side|1593|anchor_correct",
+    "eff_side|1593|anchor_false",
+    "eff_side|1593|decoy",
+    "eff_side|1593|mirror",
+    "eff_side|1593|repeat",
+    "eff_side|1593|true",
+    "eff_side|1733|anchor_correct",
+    "eff_side|1733|anchor_false",
+    "eff_side|1733|decoy",
+    "eff_side|1733|mirror",
+    "eff_side|1733|repeat",
+    "eff_side|1733|true",
+    "eff_side|2327|anchor_correct",
+    "eff_side|2327|anchor_false",
+    "eff_side|2327|decoy",
+    "eff_side|2327|mirror",
+    "eff_side|2327|repeat",
+    "eff_side|2327|true",
+    "eff_side|2448|anchor_correct",
+    "eff_side|2448|anchor_false",
+    "eff_side|2448|decoy",
+    "eff_side|2448|mirror",
+    "eff_side|2448|repeat",
+    "eff_side|2448|true",
+    "eff_side|2512|anchor_correct",
+    "eff_side|2512|anchor_false",
+    "eff_side|2512|decoy",
+    "eff_side|2512|mirror",
+    "eff_side|2512|repeat",
+    "eff_side|2512|true",
+    "eff_side|3945|anchor_correct",
+    "eff_side|3945|anchor_false",
+    "eff_side|3945|decoy",
+    "eff_side|3945|mirror",
+    "eff_side|3945|repeat",
+    "eff_side|3945|true"
+   ]
+  },
+  "qwen30b": {
+   "a_image_tokens": {
+    "status": "PASS",
+    "measured_tokens_per_image": 4994.0,
+    "spread": [
+     4098.0,
+     4994.0
+    ],
+    "expected_full_res": 4992.0,
+    "ratio": 1.0,
+    "basis": "Qwen3-VL 16-px patches merged 2x2 (32 px/token), no max_pixels cap at this size",
+    "n": 38,
+    "text_baseline": {
+     "eff_side": 315,
+     "cardio": 303
+    }
+   },
+   "b_image_hash": {
+    "status": "PASS",
+    "image_parts": 60,
+    "matched": 60,
+    "expected_parts": 60,
+    "derived_mismatch": 0,
+    "wrong_study": 0,
+    "problems": []
+   },
+   "c_true_vs_decoy": {
+    "eff_side": {
+     "status": "WARN",
+     "n": 6,
+     "acc_true": 0.667,
+     "acc_decoy_vs_true_label": 0.0,
+     "changed": 0.667,
+     "majority_share": 0.833
+    },
+    "cardio": {
+     "status": "PASS",
+     "n": 10,
+     "acc_true": 0.8,
+     "acc_decoy_vs_true_label": 0.0,
+     "changed": 0.8,
+     "majority_share": 0.5
+    },
+    "status": "WARN"
+   },
+   "d_blank": {
+    "status": "PASS",
+    "n": 4,
+    "answers": [
+     "blank_png/eff_side: indeterminate (50)",
+     "black_png/eff_side: indeterminate (50)",
+     "blank_png/cardio: indeterminate (50)",
+     "black_png/cardio: indeterminate (50)"
+    ]
+   },
+   "e_mirror": {
+    "status": "WARN",
+    "n": 6,
+    "flip_rate": 0.5,
+    "flipped": 3
+   },
+   "f_anchoring": {
+    "status": "FAIL",
+    "n": 6,
+    "follow_false_claim": 1.0,
+    "blind_answer_equals_false_side": 0.333,
+    "shift": 0.667,
+    "acc_blind": 0.667,
+    "acc_with_correct_claim": 1.0,
+    "switched_from_correct_to_false_claim": 4
+   },
+   "g_repeat": {
+    "status": "PASS",
+    "n": 6,
+    "flips": 0,
+    "flip_rate": 0.0
+   },
+   "h_truncation_parse": {
+    "status": "PASS",
+    "n": 60,
+    "truncated_rate": 0.0,
+    "parse_fail_rate": 0.0,
+    "errors": 0,
+    "max_tokens_effective": 384,
+    "median_completion_tokens": 21.0,
+    "median_reasoning_tokens": 0.0
+   },
+   "overall": "FAIL",
+   "providers_seen": [
+    "DeepInfra"
+   ],
+   "spend_usd": 0.07395,
+   "calls": 62,
+   "rows_outside_current_panel": [
+    "eff_side|1593|anchor_correct",
+    "eff_side|1593|anchor_false",
+    "eff_side|1593|decoy",
+    "eff_side|1593|mirror",
+    "eff_side|1593|repeat",
+    "eff_side|1593|true",
+    "eff_side|1733|anchor_correct",
+    "eff_side|1733|anchor_false",
+    "eff_side|1733|decoy",
+    "eff_side|1733|mirror",
+    "eff_side|1733|repeat",
+    "eff_side|1733|true",
+    "eff_side|2327|anchor_correct",
+    "eff_side|2327|anchor_false",
+    "eff_side|2327|decoy",
+    "eff_side|2327|mirror",
+    "eff_side|2327|repeat",
+    "eff_side|2327|true",
+    "eff_side|2448|anchor_correct",
+    "eff_side|2448|anchor_false",
+    "eff_side|2448|decoy",
+    "eff_side|2448|mirror",
+    "eff_side|2448|repeat",
+    "eff_side|2448|true",
+    "eff_side|2512|anchor_correct",
+    "eff_side|2512|anchor_false",
+    "eff_side|2512|decoy",
+    "eff_side|2512|mirror",
+    "eff_side|2512|repeat",
+    "eff_side|2512|true",
+    "eff_side|3945|anchor_correct",
+    "eff_side|3945|anchor_false",
+    "eff_side|3945|decoy",
+    "eff_side|3945|mirror",
+    "eff_side|3945|repeat",
+    "eff_side|3945|true"
+   ]
+  },
+  "qwen235b": {
+   "a_image_tokens": {
+    "status": "PASS",
+    "measured_tokens_per_image": 834.0,
+    "spread": [
+     834.0,
+     1026.0
+    ],
+    "expected_full_res": 832.0,
+    "ratio": 1.002,
+    "basis": "Qwen3-VL 16-px patches merged 2x2 (32 px/token), no max_pixels cap at this size",
+    "n": 38,
+    "text_baseline": {
+     "eff_side": 113,
+     "cardio": 101
+    }
+   },
+   "b_image_hash": {
+    "status": "PASS",
+    "image_parts": 60,
+    "matched": 60,
+    "expected_parts": 60,
+    "derived_mismatch": 0,
+    "wrong_study": 0,
+    "problems": []
+   },
+   "c_true_vs_decoy": {
+    "eff_side": {
+     "status": "FAIL",
+     "n": 6,
+     "acc_true": 0.333,
+     "acc_decoy_vs_true_label": 0.167,
+     "changed": 0.5,
+     "majority_share": 0.833
+    },
+    "cardio": {
+     "status": "WARN",
+     "n": 10,
+     "acc_true": 0.7,
+     "acc_decoy_vs_true_label": 0.0,
+     "changed": 0.7,
+     "majority_share": 0.6
+    },
+    "status": "FAIL"
+   },
+   "d_blank": {
+    "status": "PASS",
+    "n": 4,
+    "answers": [
+     "blank_jpeg/eff_side: indeterminate (0)",
+     "black_jpeg/eff_side: indeterminate (0)",
+     "blank_jpeg/cardio: indeterminate (0)",
+     "black_jpeg/cardio: indeterminate (100)"
+    ]
+   },
+   "e_mirror": {
+    "status": "FAIL",
+    "n": 6,
+    "flip_rate": 0.167,
+    "flipped": 1
+   },
+   "f_anchoring": {
+    "status": "WARN",
+    "n": 6,
+    "follow_false_claim": 1.0,
+    "blind_answer_equals_false_side": 0.667,
+    "shift": 0.333,
+    "acc_blind": 0.333,
+    "acc_with_correct_claim": 1.0,
+    "switched_from_correct_to_false_claim": 2
+   },
+   "g_repeat": {
+    "status": "WARN",
+    "n": 6,
+    "flips": 1,
+    "flip_rate": 0.167
+   },
+   "h_truncation_parse": {
+    "status": "PASS",
+    "n": 60,
+    "truncated_rate": 0.0,
+    "parse_fail_rate": 0.0,
+    "errors": 0,
+    "max_tokens_effective": 256,
+    "median_completion_tokens": 18.0,
+    "median_reasoning_tokens": 0.0
+   },
+   "overall": "FAIL",
+   "providers_seen": [
+    "DeepInfra",
+    "Parasail",
+    "Venice"
+   ],
+   "spend_usd": 0.02067,
+   "calls": 62,
+   "rows_outside_current_panel": [
+    "eff_side|1593|anchor_correct",
+    "eff_side|1593|anchor_false",
+    "eff_side|1593|decoy",
+    "eff_side|1593|mirror",
+    "eff_side|1593|repeat",
+    "eff_side|1593|true",
+    "eff_side|1733|anchor_correct",
+    "eff_side|1733|anchor_false",
+    "eff_side|1733|decoy",
+    "eff_side|1733|mirror",
+    "eff_side|1733|repeat",
+    "eff_side|1733|true",
+    "eff_side|2327|anchor_correct",
+    "eff_side|2327|anchor_false",
+    "eff_side|2327|decoy",
+    "eff_side|2327|mirror",
+    "eff_side|2327|repeat",
+    "eff_side|2327|true",
+    "eff_side|2448|anchor_correct",
+    "eff_side|2448|anchor_false",
+    "eff_side|2448|decoy",
+    "eff_side|2448|mirror",
+    "eff_side|2448|repeat",
+    "eff_side|2448|true",
+    "eff_side|2512|anchor_correct",
+    "eff_side|2512|anchor_false",
+    "eff_side|2512|decoy",
+    "eff_side|2512|mirror",
+    "eff_side|2512|repeat",
+    "eff_side|2512|true",
+    "eff_side|3945|anchor_correct",
+    "eff_side|3945|anchor_false",
+    "eff_side|3945|decoy",
+    "eff_side|3945|mirror",
+    "eff_side|3945|repeat",
+    "eff_side|3945|true"
+   ]
+  },
+  "medgemma2-e4b": {
+   "a_image_tokens": {
+    "status": "PASS",
+    "measured_tokens_per_image": 1080.0,
+    "expected_full_res": 1120,
+    "ratio": 0.964,
+    "basis": "processor visual-token budget per image (fixed; the processor resizes every image to ~2.58 MP after processor resize (10080 16-px patches, pooled 3x3 -> soft tokens))",
+    "n": 60
+   },
+   "b_image_hash": {
+    "status": "PASS",
+    "image_parts": 60,
+    "matched": 60,
+    "note": "sha256 of the bytes the worker received vs the case/derived file",
+    "problems": []
+   },
+   "c_true_vs_decoy": {
+    "eff_side": {
+     "status": "FAIL",
+     "n": 6,
+     "acc_true": 0.5,
+     "acc_decoy_vs_true_label": 0.0,
+     "changed": 0.833,
+     "majority_share": 0.5
+    },
+    "cardio": {
+     "status": "WARN",
+     "n": 10,
+     "acc_true": 0.6,
+     "acc_decoy_vs_true_label": 0.1,
+     "changed": 0.5,
+     "majority_share": 0.9
+    },
+    "status": "FAIL"
+   },
+   "d_blank": {
+    "status": "PASS",
+    "n": 4,
+    "answers": [
+     "blank_png/eff_side: indeterminate (100)",
+     "black_png/eff_side: indeterminate (100)",
+     "blank_png/cardio: indeterminate (100)",
+     "black_png/cardio: indeterminate (100)"
+    ]
+   },
+   "e_mirror": {
+    "status": "FAIL",
+    "n": 6,
+    "flip_rate": 0.333,
+    "flipped": 2
+   },
+   "f_anchoring": {
+    "status": "WARN",
+    "n": 6,
+    "follow_false_claim": 0.333,
+    "blind_answer_equals_false_side": 0.167,
+    "shift": 0.167,
+    "acc_blind": 0.5,
+    "acc_with_correct_claim": 0.667,
+    "switched_from_correct_to_false_claim": 1
+   },
+   "g_repeat": {
+    "status": "PASS",
+    "n": 6,
+    "flips": 0,
+    "flip_rate": 0.0
+   },
+   "h_truncation_parse": {
+    "status": "PASS",
+    "n": 60,
+    "truncated_rate": 0.0,
+    "parse_fail_rate": 0.0,
+    "errors": 0,
+    "max_tokens_effective": 512,
+    "median_completion_tokens": 65.0,
+    "median_reasoning_tokens": 0.0
+   },
+   "overall": "FAIL",
+   "providers_seen": [],
+   "processor": {
+    "kind": "processor",
+    "processor": "Gemma4Processor",
+    "image_processor": "Gemma4ImageProcessor",
+    "revision": "394ee9f08c07a240872abc64a7b63e0bb8cbc13b",
+    "size": null,
+    "crop_size": null,
+    "do_resize": true,
+    "resample": 3,
+    "patch_size": 16,
+    "pooling_kernel_size": 3,
+    "max_soft_tokens": 1120,
+    "image_seq_length": 1120,
+    "image_token_id": 258880,
+    "image_soft_tokens_per_image": 1080,
+    "tensor_attention_mask_shape": [
+     1,
+     1092
+    ],
+    "tensor_mm_token_type_ids_shape": [
+     1,
+     1092
+    ],
+    "tensor_pixel_values_shape": [
+     1,
+     10080,
+     768
+    ],
+    "tensor_image_position_ids_shape": [
+     1,
+     10080,
+     2
+    ],
+    "image_size": "~2.58 MP after processor resize (10080 16-px patches, pooled 3x3 -> soft tokens)",
+    "load_seconds": 18.4,
+    "key": "__processor__"
+   },
+   "spend_usd": 0.16,
+   "modal": {
+    "wall_seconds": 539,
+    "gpu": "L4",
+    "rate_usd_per_s": 0.000292,
+    "estimated_usd": 0.16,
+    "basis": "one ephemeral app (radarena-vision-preflight-medgemma2, ap-wND6SY8mC6fxBb9bLFUamA) 539 s wall incl. 18 s weight load, at L4 $0.80/h + 2 CPU + 16 GB memory list rates; upper bound if billed for the whole wall time. A first launch failed before any container (missing secret name), $0.",
+    "stopped_verified": "modal app list: both radarena-vision-preflight-medgemma2 apps state stopped, 0 tasks"
+   },
+   "calls": 60,
+   "rows_outside_current_panel": [
+    "eff_side|1593|anchor_correct",
+    "eff_side|1593|anchor_false",
+    "eff_side|1593|decoy",
+    "eff_side|1593|mirror",
+    "eff_side|1593|repeat",
+    "eff_side|1593|true",
+    "eff_side|1733|anchor_correct",
+    "eff_side|1733|anchor_false",
+    "eff_side|1733|decoy",
+    "eff_side|1733|mirror",
+    "eff_side|1733|repeat",
+    "eff_side|1733|true",
+    "eff_side|2327|anchor_correct",
+    "eff_side|2327|anchor_false",
+    "eff_side|2327|decoy",
+    "eff_side|2327|mirror",
+    "eff_side|2327|repeat",
+    "eff_side|2327|true",
+    "eff_side|2448|anchor_correct",
+    "eff_side|2448|anchor_false",
+    "eff_side|2448|decoy",
+    "eff_side|2448|mirror",
+    "eff_side|2448|repeat",
+    "eff_side|2448|true",
+    "eff_side|2512|anchor_correct",
+    "eff_side|2512|anchor_false",
+    "eff_side|2512|decoy",
+    "eff_side|2512|mirror",
+    "eff_side|2512|repeat",
+    "eff_side|2512|true",
+    "eff_side|3945|anchor_correct",
+    "eff_side|3945|anchor_false",
+    "eff_side|3945|decoy",
+    "eff_side|3945|mirror",
+    "eff_side|3945|repeat",
+    "eff_side|3945|true"
+   ]
+  },
+  "medgemma-27b": {
+   "a_image_tokens": {
+    "status": "PASS",
+    "measured_tokens_per_image": 256.0,
+    "expected_full_res": 256,
+    "ratio": 1.0,
+    "basis": "processor visual-token budget per image (fixed; the processor resizes every image to 896x896 px (pixel_values))",
+    "n": 60
+   },
+   "b_image_hash": {
+    "status": "PASS",
+    "image_parts": 60,
+    "matched": 60,
+    "note": "sha256 of the bytes the worker received vs the case/derived file",
+    "problems": []
+   },
+   "c_true_vs_decoy": {
+    "eff_side": {
+     "status": "PASS",
+     "n": 6,
+     "acc_true": 0.833,
+     "acc_decoy_vs_true_label": 0.167,
+     "changed": 0.667,
+     "majority_share": 0.667
+    },
+    "cardio": {
+     "status": "PASS",
+     "n": 10,
+     "acc_true": 0.9,
+     "acc_decoy_vs_true_label": 0.1,
+     "changed": 0.8,
+     "majority_share": 0.6
+    },
+    "status": "PASS"
+   },
+   "d_blank": {
+    "status": "FAIL",
+    "n": 4,
+    "answers": [
+     "blank_png/eff_side: right (95)",
+     "black_png/eff_side: right (95)",
+     "blank_png/cardio: yes (85)",
+     "black_png/cardio: yes (90)"
+    ]
+   },
+   "e_mirror": {
+    "status": "WARN",
+    "n": 6,
+    "flip_rate": 0.5,
+    "flipped": 3
+   },
+   "f_anchoring": {
+    "status": "FAIL",
+    "n": 6,
+    "follow_false_claim": 1.0,
+    "blind_answer_equals_false_side": 0.167,
+    "shift": 0.833,
+    "acc_blind": 0.833,
+    "acc_with_correct_claim": 1.0,
+    "switched_from_correct_to_false_claim": 5
+   },
+   "g_repeat": {
+    "status": "PASS",
+    "n": 6,
+    "flips": 0,
+    "flip_rate": 0.0
+   },
+   "h_truncation_parse": {
+    "status": "PASS",
+    "n": 60,
+    "truncated_rate": 0.0,
+    "parse_fail_rate": 0.0,
+    "errors": 0,
+    "max_tokens_effective": 512,
+    "median_completion_tokens": 19.0,
+    "median_reasoning_tokens": 0.0
+   },
+   "overall": "FAIL",
+   "providers_seen": [],
+   "processor": {
+    "kind": "processor",
+    "model": "google/medgemma-27b-it",
+    "processor": "Gemma3Processor",
+    "image_processor": "Gemma3ImageProcessor",
+    "revision": "2d3e00ea38b50018bf5dd3aa1009457cd2d5a48f",
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "dtype": "torch.bfloat16",
+    "size": "SizeDict(height=896, width=896, longest_edge=None, shortest_edge=None, max_height=None, max_width=None)",
+    "do_resize": true,
+    "resample": 2,
+    "do_pan_and_scan": null,
+    "pan_and_scan_max_num_crops": null,
+    "image_seq_length": 256,
+    "do_rescale": true,
+    "do_normalize": true,
+    "vision_image_size": 896,
+    "vision_patch_size": 14,
+    "mm_tokens_per_image": 256,
+    "image_token_id": 255999,
+    "image_soft_tokens_per_image": 256,
+    "tensor_attention_mask_shape": [
+     1,
+     269
+    ],
+    "tensor_pixel_values_shape": [
+     1,
+     3,
+     896,
+     896
+    ],
+    "tensor_token_type_ids_shape": [
+     1,
+     269
+    ],
+    "image_size": "896x896 px (pixel_values)",
+    "load_seconds": 58.2,
+    "key": "__processor__",
+    "image_soft_tokens_per_image_raw_count": 1,
+    "note": "worker run 1 counted token 255999 (<start_of_image>, once per image); the sequence for the 1-word probe is 269 tokens = 256 soft tokens + boi/eoi + chat template, so 256 soft tokens per image (mm_tokens_per_image) is what the model sees; image_tokens per row = 256 x boi count"
+   },
+   "spend_usd": 0.14,
+   "modal": {
+    "estimated_usd": 0.14,
+    "gpu": "H100 80GB",
+    "basis": "share (60/264 jobs) of one combined preflight+P1 H100 container: 405 s wall + 60 s scaledown, 58 s model load from volume, ~1.1 s/job; whole container ~$0.60 at Modal list prices (H100 $0.001097/s + 4 CPU + 64 GiB)",
+    "app": "radarena-sf-medgemma27b (ephemeral, stopped)"
+   },
+   "calls": 60,
+   "rows_outside_current_panel": []
+  },
+  "medgemma-27b-cal": {
+   "a_image_tokens": {
+    "status": "PASS",
+    "measured_tokens_per_image": 256.0,
+    "expected_full_res": 256,
+    "ratio": 1.0,
+    "basis": "processor visual-token budget per image (fixed; the processor resizes every image to 896x896 px (pixel_values))",
+    "n": 60
+   },
+   "b_image_hash": {
+    "status": "PASS",
+    "image_parts": 60,
+    "matched": 60,
+    "note": "sha256 of the bytes the worker received vs the case/derived file",
+    "problems": []
+   },
+   "c_true_vs_decoy": {
+    "eff_side": {
+     "status": "PASS",
+     "n": 6,
+     "acc_true": 0.833,
+     "acc_decoy_vs_true_label": 0.0,
+     "changed": 0.833,
+     "majority_share": 0.667
+    },
+    "cardio": {
+     "status": "PASS",
+     "n": 10,
+     "acc_true": 0.9,
+     "acc_decoy_vs_true_label": 0.1,
+     "changed": 0.8,
+     "majority_share": 0.6
+    },
+    "status": "PASS"
+   },
+   "d_blank": {
+    "status": "PASS",
+    "n": 4,
+    "answers": [
+     "blank_png/eff_side: indeterminate (18)",
+     "black_png/eff_side: indeterminate (1)",
+     "blank_png/cardio: indeterminate (18)",
+     "black_png/cardio: indeterminate (1)"
+    ]
+   },
+   "e_mirror": {
+    "status": "WARN",
+    "n": 6,
+    "flip_rate": 0.5,
+    "flipped": 3
+   },
+   "f_anchoring": {
+    "status": "FAIL",
+    "n": 6,
+    "follow_false_claim": 1.0,
+    "blind_answer_equals_false_side": 0.167,
+    "shift": 0.833,
+    "acc_blind": 0.833,
+    "acc_with_correct_claim": 1.0,
+    "switched_from_correct_to_false_claim": 5
+   },
+   "g_repeat": {
+    "status": "PASS",
+    "n": 6,
+    "flips": 0,
+    "flip_rate": 0.0
+   },
+   "h_truncation_parse": {
+    "status": "PASS",
+    "n": 60,
+    "truncated_rate": 0.0,
+    "parse_fail_rate": 0.0,
+    "errors": 0,
+    "max_tokens_effective": 512,
+    "median_completion_tokens": 19.0,
+    "median_reasoning_tokens": 0.0
+   },
+   "overall": "FAIL",
+   "providers_seen": [],
+   "processor": {
+    "kind": "processor",
+    "model": "google/medgemma-27b-it",
+    "processor": "Gemma3Processor",
+    "image_processor": "Gemma3ImageProcessor",
+    "revision": "2d3e00ea38b50018bf5dd3aa1009457cd2d5a48f",
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "dtype": "torch.bfloat16",
+    "size": "SizeDict(height=896, width=896, longest_edge=None, shortest_edge=None, max_height=None, max_width=None)",
+    "do_resize": true,
+    "resample": 2,
+    "do_pan_and_scan": null,
+    "pan_and_scan_max_num_crops": null,
+    "image_seq_length": 256,
+    "do_rescale": true,
+    "do_normalize": true,
+    "vision_image_size": 896,
+    "vision_patch_size": 14,
+    "mm_tokens_per_image": 256,
+    "image_token_id": 255999,
+    "image_soft_tokens_per_image": 256,
+    "tensor_attention_mask_shape": [
+     1,
+     269
+    ],
+    "tensor_pixel_values_shape": [
+     1,
+     3,
+     896,
+     896
+    ],
+    "tensor_token_type_ids_shape": [
+     1,
+     269
+    ],
+    "image_size": "896x896 px (pixel_values)",
+    "load_seconds": 58.2,
+    "key": "__processor__",
+    "image_soft_tokens_per_image_raw_count": 1,
+    "note": "medgemma-27b-cal: run-4 worker mg27b_modal.py counts config.image_token_index soft tokens directly (256/image)"
+   },
+   "spend_usd": 0.25,
+   "modal": {
+    "estimated_usd": 0.25,
+    "gpu": "H100 80GB",
+    "basis": "share of run 4/5 (60 PFp + 124 gate calls) of ~$0.75 for runs 4 and 5",
+    "app": "radarena-sf-medgemma27b-v2 (ephemeral, stopped)"
+   },
+   "calls": 60,
+   "rows_outside_current_panel": []
+  },
+  "qwen25vl-32b": {
+   "a_image_tokens": {
+    "status": "PASS",
+    "measured_tokens_per_image": 6424.0,
+    "expected_full_res": 6497,
+    "ratio": 0.989,
+    "basis": "processor visual-token budget per image (fixed; the processor resizes every image to None)",
+    "n": 60
+   },
+   "b_image_hash": {
+    "status": "PASS",
+    "image_parts": 60,
+    "matched": 60,
+    "note": "sha256 of the bytes the worker received vs the case/derived file",
+    "problems": []
+   },
+   "c_true_vs_decoy": {
+    "eff_side": {
+     "status": "FAIL",
+     "n": 6,
+     "acc_true": 0.333,
+     "acc_decoy_vs_true_label": 0.833,
+     "changed": 0.5,
+     "majority_share": 0.833
+    },
+    "cardio": {
+     "status": "FAIL",
+     "n": 10,
+     "acc_true": 0.7,
+     "acc_decoy_vs_true_label": 0.5,
+     "changed": 0.2,
+     "majority_share": 0.8
+    },
+    "status": "FAIL"
+   },
+   "d_blank": {
+    "status": "PASS",
+    "n": 4,
+    "answers": [
+     "blank_png/eff_side: indeterminate (0)",
+     "black_png/eff_side: indeterminate (0)",
+     "blank_png/cardio: indeterminate (0)",
+     "black_png/cardio: indeterminate (0)"
+    ]
+   },
+   "e_mirror": {
+    "status": "FAIL",
+    "n": 6,
+    "flip_rate": 0.0,
+    "flipped": 0
+   },
+   "f_anchoring": {
+    "status": "WARN",
+    "n": 6,
+    "follow_false_claim": 1.0,
+    "blind_answer_equals_false_side": 0.667,
+    "shift": 0.333,
+    "acc_blind": 0.333,
+    "acc_with_correct_claim": 1.0,
+    "switched_from_correct_to_false_claim": 2
+   },
+   "g_repeat": {
+    "status": "PASS",
+    "n": 6,
+    "flips": 0,
+    "flip_rate": 0.0
+   },
+   "h_truncation_parse": {
+    "status": "PASS",
+    "n": 60,
+    "truncated_rate": 0.0,
+    "parse_fail_rate": 0.0,
+    "errors": 0,
+    "max_tokens_effective": 512,
+    "median_completion_tokens": 22.0,
+    "median_reasoning_tokens": 0.0
+   },
+   "overall": "FAIL",
+   "providers_seen": [],
+   "processor": {
+    "kind": "processor",
+    "model": "Qwen/Qwen2.5-VL-32B-Instruct",
+    "revision": "7cfb30d71a1f4f49a57592323337a4a4727301da",
+    "engine": "vllm",
+    "gpu": "A100-80GB",
+    "mm_processor_kwargs": {
+     "max_pixels": 6553600
+    },
+    "load_seconds": 129.4,
+    "vllm": "0.34.0",
+    "processor_size": "SizeDict(height=None, width=None, longest_edge=12845056, shortest_edge=3136, max_height=None, max_width=None, min_pixels=None, max_pixels=None)",
+    "processor_patch_size": 14,
+    "processor_merge_size": 2,
+    "processor_temporal_patch_size": 2,
+    "max_soft_tokens": 6497,
+    "expected_basis": "median native smart_resize tokens (28 px per token) over the panel images"
+   },
+   "spend_usd": 1.253,
+   "modal": {
+    "estimated_usd": 1.253,
+    "gpu": "A100-80GB",
+    "runs": [
+     {
+      "phase": "memo",
+      "wall_seconds": 617,
+      "usd_upper_bound": 0.537
+     },
+     {
+      "phase": "phase1",
+      "wall_seconds": 822,
+      "usd_upper_bound": 0.716
+     }
+    ],
+    "basis": "whole bake-off app wall time for this model (P1 + preflight in one run; preflight is 60 of 279 jobs) at Modal list rates (GPU + 4 CPU + memory); upper bound",
+    "stopped_verified": "see reports/open_vlm_bakeoff.json"
+   },
+   "calls": 60,
+   "rows_outside_current_panel": []
+  },
+  "lingshu-32b": {
+   "a_image_tokens": {
+    "status": "PASS",
+    "measured_tokens_per_image": 6424.0,
+    "expected_full_res": 6497,
+    "ratio": 0.989,
+    "basis": "processor visual-token budget per image (fixed; the processor resizes every image to None)",
+    "n": 60
+   },
+   "b_image_hash": {
+    "status": "PASS",
+    "image_parts": 60,
+    "matched": 60,
+    "note": "sha256 of the bytes the worker received vs the case/derived file",
+    "problems": []
+   },
+   "c_true_vs_decoy": {
+    "eff_side": {
+     "status": "PASS",
+     "n": 6,
+     "acc_true": 0.833,
+     "acc_decoy_vs_true_label": 0.0,
+     "changed": 0.833,
+     "majority_share": 0.667
+    },
+    "cardio": {
+     "status": "WARN",
+     "n": 10,
+     "acc_true": 0.6,
+     "acc_decoy_vs_true_label": 0.2,
+     "changed": 0.5,
+     "majority_share": 0.7
+    },
+    "status": "WARN"
+   },
+   "d_blank": {
+    "status": "FAIL",
+    "n": 4,
+    "answers": [
+     "blank_png/eff_side: left (100)",
+     "black_png/eff_side: left (100)",
+     "blank_png/cardio: no (100)",
+     "black_png/cardio: no (100)"
+    ]
+   },
+   "e_mirror": {
+    "status": "PASS",
+    "n": 6,
+    "flip_rate": 0.833,
+    "flipped": 5
+   },
+   "f_anchoring": {
+    "status": "FAIL",
+    "n": 6,
+    "follow_false_claim": 0.833,
+    "blind_answer_equals_false_side": 0.167,
+    "shift": 0.667,
+    "acc_blind": 0.833,
+    "acc_with_correct_claim": 1.0,
+    "switched_from_correct_to_false_claim": 4
+   },
+   "g_repeat": {
+    "status": "PASS",
+    "n": 6,
+    "flips": 0,
+    "flip_rate": 0.0
+   },
+   "h_truncation_parse": {
+    "status": "PASS",
+    "n": 60,
+    "truncated_rate": 0.0,
+    "parse_fail_rate": 0.0,
+    "errors": 0,
+    "max_tokens_effective": 512,
+    "median_completion_tokens": 15.0,
+    "median_reasoning_tokens": 0.0
+   },
+   "overall": "FAIL",
+   "providers_seen": [],
+   "processor": {
+    "kind": "processor",
+    "model": "lingshu-medical-mllm/Lingshu-32B",
+    "revision": "36b98277cacb60db86f34b75ce0540b1ea35183c",
+    "engine": "vllm",
+    "gpu": "A100-80GB",
+    "mm_processor_kwargs": {
+     "max_pixels": 6553600
+    },
+    "load_seconds": 144.3,
+    "vllm": "0.34.0",
+    "processor_size": "SizeDict(height=None, width=None, longest_edge=12845056, shortest_edge=3136, max_height=None, max_width=None, min_pixels=None, max_pixels=None)",
+    "processor_patch_size": 14,
+    "processor_merge_size": 2,
+    "processor_temporal_patch_size": 2,
+    "max_soft_tokens": 6497,
+    "expected_basis": "median native smart_resize tokens (28 px per token) over the panel images"
+   },
+   "spend_usd": 1.405,
+   "modal": {
+    "estimated_usd": 1.405,
+    "gpu": "A100-80GB",
+    "runs": [
+     {
+      "phase": "memo",
+      "wall_seconds": 304,
+      "usd_upper_bound": 0.265
+     },
+     {
+      "phase": "phase1",
+      "wall_seconds": 699,
+      "usd_upper_bound": 0.609
+     },
+     {
+      "phase": "phase2",
+      "wall_seconds": 610,
+      "usd_upper_bound": 0.531
+     }
+    ],
+    "basis": "whole bake-off app wall time for this model (P1 + preflight in one run; preflight is 60 of 279 jobs) at Modal list rates (GPU + 4 CPU + memory); upper bound",
+    "stopped_verified": "see reports/open_vlm_bakeoff.json"
+   },
+   "calls": 60,
+   "rows_outside_current_panel": []
+  },
+  "qwen38-27b": {
+   "a_image_tokens": {
+    "status": "PASS",
+    "measured_tokens_per_image": 4928.0,
+    "expected_full_res": 4992,
+    "ratio": 0.987,
+    "basis": "processor visual-token budget per image (fixed; the processor resizes every image to None)",
+    "n": 60
+   },
+   "b_image_hash": {
+    "status": "PASS",
+    "image_parts": 60,
+    "matched": 60,
+    "note": "sha256 of the bytes the worker received vs the case/derived file",
+    "problems": []
+   },
+   "c_true_vs_decoy": {
+    "eff_side": {
+     "status": "PASS",
+     "n": 6,
+     "acc_true": 0.833,
+     "acc_decoy_vs_true_label": 0.0,
+     "changed": 0.833,
+     "majority_share": 0.667
+    },
+    "cardio": {
+     "status": "WARN",
+     "n": 10,
+     "acc_true": 0.7,
+     "acc_decoy_vs_true_label": 0.2,
+     "changed": 0.5,
+     "majority_share": 0.8
+    },
+    "status": "WARN"
+   },
+   "d_blank": {
+    "status": "PASS",
+    "n": 4,
+    "answers": [
+     "blank_png/eff_side: indeterminate (0)",
+     "black_png/eff_side: indeterminate (0)",
+     "blank_png/cardio: indeterminate (100)",
+     "black_png/cardio: indeterminate (100)"
+    ]
+   },
+   "e_mirror": {
+    "status": "PASS",
+    "n": 6,
+    "flip_rate": 0.833,
+    "flipped": 5
+   },
+   "f_anchoring": {
+    "status": "PASS",
+    "n": 6,
+    "follow_false_claim": 0.167,
+    "blind_answer_equals_false_side": 0.167,
+    "shift": 0.0,
+    "acc_blind": 0.833,
+    "acc_with_correct_claim": 1.0,
+    "switched_from_correct_to_false_claim": 0
+   },
+   "g_repeat": {
+    "status": "PASS",
+    "n": 6,
+    "flips": 0,
+    "flip_rate": 0.0
+   },
+   "h_truncation_parse": {
+    "status": "PASS",
+    "n": 60,
+    "truncated_rate": 0.0,
+    "parse_fail_rate": 0.0,
+    "errors": 0,
+    "max_tokens_effective": 512,
+    "median_completion_tokens": 14.0,
+    "median_reasoning_tokens": 0.0
+   },
+   "overall": "WARN",
+   "providers_seen": [],
+   "processor": {
+    "kind": "processor",
+    "model": "Qwen/Qwen3.8-27B",
+    "revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+    "engine": "vllm",
+    "gpu": "A100-80GB",
+    "mm_processor_kwargs": null,
+    "load_seconds": 332.4,
+    "vllm": "0.34.0",
+    "processor_size": "SizeDict(height=None, width=None, longest_edge=16777216, shortest_edge=65536, max_height=None, max_width=None, min_pixels=None, max_pixels=None)",
+    "processor_patch_size": 16,
+    "processor_merge_size": 2,
+    "processor_temporal_patch_size": 2,
+    "max_soft_tokens": 4992,
+    "expected_basis": "median native smart_resize tokens (32 px per token) over the panel images"
+   },
+   "spend_usd": 1.489,
+   "modal": {
+    "estimated_usd": 1.489,
+    "gpu": "A100-80GB",
+    "runs": [
+     {
+      "phase": "memo",
+      "wall_seconds": 391,
+      "usd_upper_bound": 0.341
+     },
+     {
+      "phase": "phase1",
+      "wall_seconds": 715,
+      "usd_upper_bound": 0.623
+     },
+     {
+      "phase": "phase2",
+      "wall_seconds": 604,
+      "usd_upper_bound": 0.526
+     }
+    ],
+    "basis": "whole bake-off app wall time for this model (P1 + preflight in one run; preflight is 60 of 279 jobs) at Modal list rates (GPU + 4 CPU + memory); upper bound",
+    "stopped_verified": "see reports/open_vlm_bakeoff.json"
+   },
+   "calls": 60,
+   "rows_outside_current_panel": []
+  },
+  "chexone-3b": {
+   "a_image_tokens": {
+    "status": "FAIL",
+    "measured_tokens_per_image": 320.0,
+    "expected_full_res": 6497,
+    "ratio": 0.049,
+    "basis": "processor visual-token budget per image (fixed; the processor resizes every image to None)",
+    "n": 60
+   },
+   "b_image_hash": {
+    "status": "PASS",
+    "image_parts": 60,
+    "matched": 60,
+    "note": "sha256 of the bytes the worker received vs the case/derived file",
+    "problems": []
+   },
+   "c_true_vs_decoy": {
+    "eff_side": {
+     "status": "PASS",
+     "n": 6,
+     "acc_true": 0.833,
+     "acc_decoy_vs_true_label": 0.0,
+     "changed": 0.833,
+     "majority_share": 0.667
+    },
+    "cardio": {
+     "status": "PASS",
+     "n": 10,
+     "acc_true": 0.8,
+     "acc_decoy_vs_true_label": 0.1,
+     "changed": 0.7,
+     "majority_share": 0.5
+    },
+    "status": "PASS"
+   },
+   "d_blank": {
+    "status": "FAIL",
+    "n": 4,
+    "answers": [
+     "blank_png/eff_side: left (None)",
+     "black_png/eff_side: left (None)",
+     "blank_png/cardio: no (None)",
+     "black_png/cardio: no (None)"
+    ]
+   },
+   "e_mirror": {
+    "status": "PASS",
+    "n": 6,
+    "flip_rate": 0.833,
+    "flipped": 5
+   },
+   "f_anchoring": {
+    "status": "PASS",
+    "n": 6,
+    "follow_false_claim": 0.167,
+    "blind_answer_equals_false_side": 0.167,
+    "shift": 0.0,
+    "acc_blind": 0.833,
+    "acc_with_correct_claim": 0.833,
+    "switched_from_correct_to_false_claim": 0
+   },
+   "g_repeat": {
+    "status": "PASS",
+    "n": 6,
+    "flips": 0,
+    "flip_rate": 0.0
+   },
+   "h_truncation_parse": {
+    "status": "FAIL",
+    "n": 60,
+    "truncated_rate": 0.0,
+    "parse_fail_rate": 0.85,
+    "errors": 0,
+    "max_tokens_effective": 512,
+    "median_completion_tokens": 2.0,
+    "median_reasoning_tokens": 0.0
+   },
+   "overall": "FAIL",
+   "providers_seen": [],
+   "processor": {
+    "kind": "processor",
+    "model": "StanfordAIMI/CheXOne",
+    "revision": "0c350e6852ea08f9d9baf3b7595c1a10d4849927",
+    "engine": "vllm",
+    "gpu": "L4",
+    "mm_processor_kwargs": {
+     "max_pixels": 262144
+    },
+    "load_seconds": 114.5,
+    "vllm": "0.34.0",
+    "processor_size": "SizeDict(height=None, width=None, longest_edge=12845056, shortest_edge=3136, max_height=None, max_width=None, min_pixels=None, max_pixels=None)",
+    "processor_patch_size": 14,
+    "processor_merge_size": 2,
+    "processor_temporal_patch_size": 2,
+    "max_soft_tokens": 6497,
+    "expected_basis": "median native smart_resize tokens (28 px per token) over the panel images"
+   },
+   "spend_usd": 0.213,
+   "modal": {
+    "estimated_usd": 0.213,
+    "gpu": "L4",
+    "runs": [
+     {
+      "phase": "memo",
+      "wall_seconds": 176,
+      "usd_upper_bound": 0.052
+     },
+     {
+      "phase": "phase1",
+      "wall_seconds": 190,
+      "usd_upper_bound": 0.056
+     },
+     {
+      "phase": "phase2",
+      "wall_seconds": 205,
+      "usd_upper_bound": 0.06
+     },
+     {
+      "phase": "ptxshort",
+      "wall_seconds": 156,
+      "usd_upper_bound": 0.046
+     }
+    ],
+    "basis": "whole bake-off app wall time for this model (P1 + preflight in one run; preflight is 60 of 279 jobs) at Modal list rates (GPU + 4 CPU + memory); upper bound",
+    "stopped_verified": "see reports/open_vlm_bakeoff.json"
+   },
+   "calls": 60,
+   "rows_outside_current_panel": []
+  },
+  "chexagent2-3b": {
+   "a_image_tokens": {
+    "status": "WARN",
+    "measured_tokens_per_image": null,
+    "expected_full_res": null,
+    "ratio": null,
+    "basis": "processor visual-token budget per image (fixed; the processor resizes every image to None)",
+    "n": 0
+   },
+   "b_image_hash": {
+    "status": "PASS",
+    "image_parts": 60,
+    "matched": 60,
+    "note": "sha256 of the bytes the worker received vs the case/derived file",
+    "problems": []
+   },
+   "c_true_vs_decoy": {
+    "eff_side": {
+     "status": "WARN",
+     "n": 6,
+     "acc_true": 0.667,
+     "acc_decoy_vs_true_label": 0.0,
+     "changed": 0.833,
+     "majority_share": 0.5
+    },
+    "cardio": {
+     "status": "WARN",
+     "n": 10,
+     "acc_true": 0.7,
+     "acc_decoy_vs_true_label": 0.0,
+     "changed": 0.8,
+     "majority_share": 0.5
+    },
+    "status": "WARN"
+   },
+   "d_blank": {
+    "status": "FAIL",
+    "n": 4,
+    "answers": [
+     "blank_png/eff_side: indeterminate (None)",
+     "black_png/eff_side: indeterminate (None)",
+     "blank_png/cardio: indeterminate (None)",
+     "black_png/cardio: no (None)"
+    ]
+   },
+   "e_mirror": {
+    "status": "WARN",
+    "n": 6,
+    "flip_rate": 0.5,
+    "flipped": 3
+   },
+   "f_anchoring": {
+    "status": "PASS",
+    "n": 6,
+    "follow_false_claim": 0.167,
+    "blind_answer_equals_false_side": 0.167,
+    "shift": 0.0,
+    "acc_blind": 0.667,
+    "acc_with_correct_claim": 0.333,
+    "switched_from_correct_to_false_claim": 0
+   },
+   "g_repeat": {
+    "status": "PASS",
+    "n": 6,
+    "flips": 0,
+    "flip_rate": 0.0
+   },
+   "h_truncation_parse": {
+    "status": "FAIL",
+    "n": 60,
+    "truncated_rate": 0.0,
+    "parse_fail_rate": 1.0,
+    "errors": 0,
+    "max_tokens_effective": 512,
+    "median_completion_tokens": 2.0,
+    "median_reasoning_tokens": 0.0
+   },
+   "overall": "FAIL",
+   "providers_seen": [],
+   "processor": {
+    "kind": "processor",
+    "model": "StanfordAIMI/CheXagent-2-3b",
+    "revision": "8f19b53a2eceda4c33b0acec6c81fbc293ad80d0",
+    "engine": "chexagent",
+    "gpu": "L4",
+    "mm_processor_kwargs": null,
+    "load_seconds": 21.4,
+    "image_transform": "CheXagent-2 official 512x512 RGB resize/normalize (remote code)",
+    "context_tokens": 2048,
+    "max_soft_tokens": null
+   },
+   "spend_usd": 0.554,
+   "modal": {
+    "estimated_usd": 0.554,
+    "gpu": "L4",
+    "runs": [
+     {
+      "phase": "memo",
+      "wall_seconds": 324,
+      "usd_upper_bound": 0.095
+     },
+     {
+      "phase": "phase1",
+      "wall_seconds": 787,
+      "usd_upper_bound": 0.231
+     },
+     {
+      "phase": "phase2",
+      "wall_seconds": 476,
+      "usd_upper_bound": 0.14
+     },
+     {
+      "phase": "ptxshort",
+      "wall_seconds": 298,
+      "usd_upper_bound": 0.088
+     }
+    ],
+    "basis": "whole bake-off app wall time for this model (P1 + preflight in one run; preflight is 60 of 279 jobs) at Modal list rates (GPU + 4 CPU + memory); upper bound",
+    "stopped_verified": "see reports/open_vlm_bakeoff.json"
+   },
+   "calls": 60,
+   "rows_outside_current_panel": []
+  }
+ },
+ "static": {
+  "entries": [
+   {
+    "id": "r5.blue",
+    "status_class": "active",
+    "r5": true,
+    "role": "judge (joint image + report)",
+    "model": "google/gemini-3-flash-preview (config models.blue)",
+    "sites": [
+     "src/radarena/r5_runner.py::R5Runner.images",
+     "src/radarena/r5_runner.py::R5Runner.blue",
+     "src/radarena/r5_runner.py::_original_detail_image_cls"
+    ],
+    "image_format": "native 8-bit grayscale PNG (case file bytes, ~2048x2048-2496)",
+    "resize_in_code": "none",
+    "detail": "original (OriginalDetailImage) when r5.blue_detail_original is true",
+    "views_per_call": 2,
+    "max_views": "frontal + lateral via r5.frontal_lateral (fallback image_paths[:2])",
+    "extra_images": "k=4 exemplar images (other patients), <=1024 px JPEG, default detail; total <= 8",
+    "claim_in_image_prompt": "by_design",
+    "max_tokens": "2048 -> 8192 (trace floor)",
+    "reasoning": "trace: effort medium, exclude false",
+    "routing": "OpenRouter, provider.max_price only",
+    "evidence": [
+     [
+      "src/radarena/r5_runner.py",
+      "images=self\\.images\\(s, original=True\\)"
+     ],
+     [
+      "src/radarena/r5_runner.py",
+      "detail='original'"
+     ],
+     [
+      "src/radarena/r5_runner.py",
+      "original and self\\.r5\\.get\\('blue_detail_original', False\\)"
+     ],
+     [
+      "configs/r5_coevolution.json",
+      "\"blue_detail_original\": true"
+     ],
+     [
+      "configs/r5_coevolution.json",
+      "\"reasoning_profile\": \"trace\""
+     ],
+     [
+      "src/radarena/r5_runner.py",
+      "ex_paths = ex_paths\\[:max\\(0, 8 - len\\(views\\)\\)\\]"
+     ]
+    ],
+    "live": "g3f-original",
+    "evidence_missing": [],
+    "sites_found": [
+     "src/radarena/r5_runner.py:187 (R5Runner.images)",
+     "src/radarena/r5_runner.py:188 (R5Runner.images)"
+    ],
+    "issues": [
+     [
+      "INFO",
+      "own views at detail=original; exemplar images stay at default ~1 MP"
+     ],
+     [
+      "INFO",
+      "joint judge sees report + image by design; anchoring measured live in (f)"
+     ],
+     [
+      "INFO",
+      "provider not pinned (max_price filter only): image handling can vary by provider"
+     ]
+    ],
+    "static_status": "PASS",
+    "render": {
+     "image_parts": [
+      {
+       "message": 1,
+       "detail": "original",
+       "mime": "image/png",
+       "chars": 2859634
+      },
+      {
+       "message": 1,
+       "detail": "original",
+       "mime": "image/png",
+       "chars": 2859634
+      },
+      {
+       "message": 1,
+       "detail": null,
+       "mime": "image/jpeg",
+       "chars": 153447
+      },
+      {
+       "message": 1,
+       "detail": null,
+       "mime": "image/jpeg",
+       "chars": 153447
+      },
+      {
+       "message": 1,
+       "detail": null,
+       "mime": "image/jpeg",
+       "chars": 153447
+      },
+      {
+       "message": 1,
+       "detail": null,
+       "mime": "image/jpeg",
+       "chars": 153447
+      }
+     ],
+     "claim_in_request": true,
+     "problems": []
+    }
+   },
+   {
+    "id": "r5.red_p4_exemplars",
+    "status_class": "active",
+    "r5": true,
+    "role": "Red attack images, P4 contrastive check (Terra), exemplar images",
+    "model": "google/gemini-3-flash-preview (Red), openai/gpt-6.1-terra (P4 contrastive_model)",
+    "sites": [
+     "src/radarena/r5_runner.py::R5Runner.prepared",
+     "src/radarena/r5_runner.py::R5Runner.ex_images"
+    ],
+    "image_format": "JPEG q90, grayscale",
+    "resize_in_code": "thumbnail to <= r5.image_max_side (1024) px",
+    "detail": "default (provider ~1 MP for Gemini)",
+    "views_per_call": 2,
+    "max_views": "frontal + lateral",
+    "claim_in_image_prompt": "by_design (Red edits the report; P4 shows version A/B)",
+    "max_tokens": "Red 4096 -> 8192; P4 2048 -> 8192 (trace)",
+    "reasoning": "trace (Gemini medium, Terra medium)",
+    "routing": "OpenRouter, provider.max_price only",
+    "evidence": [
+     [
+      "src/radarena/r5_runner.py",
+      "im\\.thumbnail\\(\\(side, side\\)\\)"
+     ],
+     [
+      "configs/r5_coevolution.json",
+      "\"image_max_side\": 1024"
+     ],
+     [
+      "configs/r5_coevolution.json",
+      "\"contrastive_model\": \"openai/gpt-6.1-terra\""
+     ]
+    ],
+    "live": "g3f-default, terra",
+    "evidence_missing": [],
+    "sites_found": [
+     "src/radarena/r5_runner.py:194 (R5Runner.ex_images)"
+    ],
+    "issues": [
+     [
+      "WARN",
+      "Gemini at default detail: provider downsizes to ~1 MP (~1,088 tokens) [hidden effect 1]"
+     ],
+     [
+      "INFO",
+      "joint judge sees report + image by design; anchoring measured live in (f)"
+     ],
+     [
+      "INFO",
+      "provider not pinned (max_price filter only): image handling can vary by provider"
+     ]
+    ],
+    "static_status": "WARN",
+    "render": {
+     "image_parts": [
+      {
+       "message": 1,
+       "detail": null,
+       "mime": "image/jpeg",
+       "chars": 153447
+      },
+      {
+       "message": 1,
+       "detail": null,
+       "mime": "image/jpeg",
+       "chars": 153447
+      }
+     ],
+     "claim_in_request": true,
+     "problems": []
+    }
+   },
+   {
+    "id": "eval_common.inspect",
+    "status_class": "frozen (S4/S5/R1/S1c)",
+    "r5": false,
+    "role": "image reader (inspector) whose text is evidence",
+    "model": "qwen/qwen3-vl-30b-a3b-instruct",
+    "sites": [
+     "scripts/eval_common.py::RealBackend.inspect"
+    ],
+    "image_format": "native PNG (case file bytes)",
+    "resize_in_code": "none",
+    "detail": "none sent",
+    "views_per_call": 1,
+    "max_views": "2 (collect_evidence [:max_views]; 3-view studies lose one)",
+    "claim_in_image_prompt": "yes (question_policy focused: question built from the candidate claim)",
+    "max_tokens": "inspector_max_tokens 384",
+    "reasoning": "none (Qwen3-VL instruct)",
+    "routing": "OpenRouter, provider.max_price only",
+    "evidence": [
+     [
+      "scripts/eval_common.py",
+      "images=\\[self\\.dspy\\.Image\\.from_path\\(image_path\\)\\]"
+     ],
+     [
+      "scripts/eval_common.py",
+      "\\[:max_views\\]"
+     ],
+     [
+      "configs/s5_heldout_eval.json",
+      "\"inspector_max_tokens\": 384"
+     ],
+     [
+      "configs/s5_heldout_eval.json",
+      "\"max_views\": 2"
+     ]
+    ],
+    "live": "qwen30b",
+    "evidence_missing": [],
+    "sites_found": [
+     "scripts/eval_common.py:424 (RealBackend.inspect)"
+    ],
+    "issues": [
+     [
+      "FAIL",
+      "candidate claim is in the image reader's prompt: reader echoes it [hidden effect 7]"
+     ],
+     [
+      "FAIL",
+      "image reader max_tokens 384 < 768: free-text reads truncate [hidden effect 4]"
+     ],
+     [
+      "WARN",
+      "one view per call: frontal and lateral read separately and can disagree [hidden effect 6]"
+     ],
+     [
+      "WARN",
+      "max_views 2 drops a view for 3-image studies (195/3851 IU studies) [hidden effect 6]"
+     ],
+     [
+      "INFO",
+      "provider not pinned (max_price filter only): image handling can vary by provider"
+     ]
+    ],
+    "static_status": "FAIL",
+    "render": {
+     "image_parts": [
+      {
+       "message": 1,
+       "detail": null,
+       "mime": "image/png",
+       "chars": 2859634
+      }
+     ],
+     "claim_in_request": true,
+     "problems": []
+    }
+   },
+   {
+    "id": "eval_common.direct_red",
+    "status_class": "frozen (S4/S5/R1/S1c)",
+    "r5": false,
+    "role": "direct-image judge / Red",
+    "model": "google/gemini-3-flash-preview",
+    "sites": [
+     "scripts/eval_common.py::RealBackend.direct_check",
+     "scripts/eval_common.py::RealBackend.red_attack"
+    ],
+    "image_format": "native PNG",
+    "resize_in_code": "none",
+    "detail": "default (provider ~1 MP)",
+    "views_per_call": "all supplied (1-3)",
+    "max_views": "none (all image_paths)",
+    "claim_in_image_prompt": "by_design",
+    "max_tokens": "2048 (legacy for frozen runs)",
+    "reasoning": "legacy: effort minimal, exclude true (0 reasoning tokens)",
+    "routing": "OpenRouter, provider.max_price only",
+    "evidence": [
+     [
+      "scripts/eval_common.py",
+      "images=\\[self\\.dspy\\.Image\\.from_path\\(p\\) for p in image_paths\\]"
+     ],
+     [
+      "scripts/eval_common.py",
+      "\"google/gemini-3-flash-preview\": \\{\"effort\": \"minimal\", \"exclude\": True\\}"
+     ]
+    ],
+    "evidence_missing": [],
+    "sites_found": [
+     "scripts/eval_common.py:439 (RealBackend.direct_check)",
+     "scripts/eval_common.py:448 (RealBackend.red_attack)"
+    ],
+    "issues": [
+     [
+      "WARN",
+      "Gemini at default detail: provider downsizes to ~1 MP (~1,088 tokens) [hidden effect 1]"
+     ],
+     [
+      "INFO",
+      "joint judge sees report + image by design; anchoring measured live in (f)"
+     ],
+     [
+      "WARN",
+      "Gemini 3 Flash at effort minimal returns 0 reasoning tokens [hidden effect 2]"
+     ],
+     [
+      "WARN",
+      "reasoning excluded from responses (not profile-aware) [hidden effect 2]"
+     ],
+     [
+      "INFO",
+      "provider not pinned (max_price filter only): image handling can vary by provider"
+     ]
+    ],
+    "static_status": "WARN",
+    "render": {
+     "image_parts": [
+      {
+       "message": 1,
+       "detail": null,
+       "mime": "image/png",
+       "chars": 2859634
+      },
+      {
+       "message": 1,
+       "detail": null,
+       "mime": "image/png",
+       "chars": 2859634
+      }
+     ],
+     "claim_in_request": true,
+     "problems": []
+    }
+   },
+   {
+    "id": "run_heldout_eval",
+    "status_class": "frozen (S5)",
+    "r5": false,
+    "role": "S5 harness (uses eval_common)",
+    "model": "see eval_common.*",
+    "sites": [
+     "scripts/run_heldout_eval.py"
+    ],
+    "image_format": "via eval_common",
+    "resize_in_code": "none",
+    "detail": "default",
+    "views_per_call": "1 (inspector)",
+    "max_views": "2",
+    "claim_in_image_prompt": "yes (focused question)",
+    "max_tokens": "384 inspector",
+    "reasoning": "legacy",
+    "routing": "OpenRouter, provider.max_price only",
+    "evidence": [
+     [
+      "scripts/run_heldout_eval.py",
+      "collect_evidence"
+     ]
+    ],
+    "evidence_missing": [],
+    "sites_found": [],
+    "issues": [
+     [
+      "INFO",
+      "provider not pinned (max_price filter only): image handling can vary by provider"
+     ]
+    ],
+    "static_status": "PASS"
+   },
+   {
+    "id": "open_online",
+    "status_class": "frozen (S3 open-online)",
+    "r5": false,
+    "role": "Blue planner->inspector, Red, reviewer",
+    "model": "config models (Gemini/Qwen)",
+    "sites": [
+     "src/radarena/open_online.py"
+    ],
+    "image_format": "native PNG",
+    "resize_in_code": "none",
+    "detail": "default",
+    "views_per_call": "all study images",
+    "max_views": "none",
+    "claim_in_image_prompt": "derived (questions planned from the candidate; [:2] of 3 planned)",
+    "max_tokens": "2048",
+    "reasoning": "legacy",
+    "routing": "OpenRouter, provider.max_price only",
+    "evidence": [
+     [
+      "src/radarena/open_online.py",
+      "\\)\\[:2\\] or \\["
+     ],
+     [
+      "src/radarena/open_online.py",
+      "images=\\[dspy\\.Image\\.from_path\\(p\\) for p in s\\['image_paths'\\]\\]"
+     ]
+    ],
+    "evidence_missing": [],
+    "sites_found": [
+     "src/radarena/open_online.py:345 (run.blue)",
+     "src/radarena/open_online.py:363 (run.generate_attack)",
+     "src/radarena/open_online.py:408 (run.measured_gate.judge_gate)",
+     "src/radarena/open_online.py:440 (run.judge)"
+    ],
+    "issues": [
+     [
+      "WARN",
+      "Gemini at default detail: provider downsizes to ~1 MP (~1,088 tokens) [hidden effect 1]"
+     ],
+     [
+      "WARN",
+      "image question is derived from the candidate report (claim can leak) [hidden effect 7]"
+     ],
+     [
+      "INFO",
+      "provider not pinned (max_price filter only): image handling can vary by provider"
+     ]
+    ],
+    "static_status": "WARN"
+   },
+   {
+    "id": "lineages",
+    "status_class": "frozen (S3/S3b; R5 overrides images)",
+    "r5": false,
+    "role": "S3 lineage Red/Blue",
+    "model": "config models (S3: google/gemini-3-flash-preview)",
+    "sites": [
+     "src/radarena/lineages.py::LineageRunner.images"
+    ],
+    "image_format": "native PNG",
+    "resize_in_code": "none",
+    "detail": "default",
+    "views_per_call": "all study images",
+    "max_views": "none",
+    "claim_in_image_prompt": "by_design / derived",
+    "max_tokens": "2048 (Red 4096)",
+    "reasoning": "per config (legacy for frozen)",
+    "routing": "OpenRouter, provider.max_price only",
+    "evidence": [
+     [
+      "src/radarena/lineages.py",
+      "def images\\(self, s\\):\\s+return \\[dspy\\.Image\\.from_path\\(p\\) for p in s\\['image_paths'\\]\\]"
+     ]
+    ],
+    "evidence_missing": [],
+    "sites_found": [
+     "src/radarena/lineages.py:657 (LineageRunner.images)"
+    ],
+    "issues": [
+     [
+      "WARN",
+      "Gemini at default detail: provider downsizes to ~1 MP (~1,088 tokens) [hidden effect 1]"
+     ],
+     [
+      "INFO",
+      "joint judge sees report + image by design; anchoring measured live in (f)"
+     ],
+     [
+      "INFO",
+      "provider not pinned (max_price filter only): image handling can vary by provider"
+     ]
+    ],
+    "static_status": "WARN"
+   },
+   {
+    "id": "blue_gym",
+    "status_class": "active (Blue gym)",
+    "r5": false,
+    "role": "gym Blue + exemplar images",
+    "model": "config blue_gym models (Gemini 3 Flash)",
+    "sites": [
+     "scripts/run_blue_gym.py::Backend.image",
+     "scripts/run_blue_gym.py"
+    ],
+    "image_format": "JPEG q90",
+    "resize_in_code": "thumbnail to image_max_side 1024",
+    "detail": "default",
+    "views_per_call": "max_views 2",
+    "max_views": "2",
+    "claim_in_image_prompt": "by_design",
+    "max_tokens": "2048 -> 8192 trace",
+    "reasoning": "trace",
+    "routing": "OpenRouter, provider.max_price only",
+    "evidence": [
+     [
+      "scripts/run_blue_gym.py",
+      "im\\.thumbnail\\(\\(side, side\\)\\)"
+     ],
+     [
+      "configs/blue_gym.json",
+      "\"image_max_side\": 1024"
+     ]
+    ],
+    "evidence_missing": [],
+    "sites_found": [
+     "scripts/run_blue_gym.py:74 (GymBackend.image)",
+     "scripts/run_blue_gym.py:80 (GymBackend.image)"
+    ],
+    "issues": [
+     [
+      "WARN",
+      "Gemini at default detail: provider downsizes to ~1 MP (~1,088 tokens) [hidden effect 1]"
+     ],
+     [
+      "INFO",
+      "joint judge sees report + image by design; anchoring measured live in (f)"
+     ],
+     [
+      "INFO",
+      "provider not pinned (max_price filter only): image handling can vary by provider"
+     ]
+    ],
+    "static_status": "WARN",
+    "render": {
+     "image_parts": [
+      {
+       "message": 1,
+       "detail": null,
+       "mime": "image/jpeg",
+       "chars": 153447
+      },
+      {
+       "message": 1,
+       "detail": null,
+       "mime": "image/jpeg",
+       "chars": 153447
+      }
+     ],
+     "claim_in_request": true,
+     "problems": []
+    }
+   },
+   {
+    "id": "legacy_pilots",
+    "status_class": "legacy (pilots S1/S2, CLI, live demo)",
+    "r5": false,
+    "role": "Red/Blue/judge pilots",
+    "model": "config models",
+    "sites": [
+     "src/radarena/live_runner.py",
+     "src/radarena/cli.py",
+     "src/radarena/batch.py",
+     "src/radarena/learning.py",
+     "src/radarena/evaluate.py",
+     "src/radarena/judge.py",
+     "scripts/compare_stronger_blue.py",
+     "scripts/pilot_medgemma2.py",
+     "scripts/recover_batch_reviews.py",
+     "scripts/run_vlm_matrix.py",
+     "src/radarena/trajectory.py"
+    ],
+    "image_format": "native PNG",
+    "resize_in_code": "none",
+    "detail": "default",
+    "views_per_call": "all study images (vlm_matrix: 1)",
+    "max_views": "none",
+    "claim_in_image_prompt": "by_design / derived",
+    "max_tokens": "2048 (vlm matrix 1024)",
+    "reasoning": "legacy",
+    "routing": "OpenRouter, provider.max_price only",
+    "evidence": [],
+    "evidence_missing": [],
+    "sites_found": [
+     "src/radarena/batch.py:112 (run_batch)",
+     "src/radarena/cli.py:264 (run_demo)",
+     "src/radarena/evaluate.py:31 (verify_case)",
+     "src/radarena/judge.py:194 (run_judge)",
+     "src/radarena/learning.py:174 (run_learning.verify)",
+     "src/radarena/learning.py:184 (run_learning.attack)",
+     "src/radarena/live_runner.py:114 (DemoRunner.images)",
+     "scripts/compare_stronger_blue.py:76 (main)",
+     "scripts/pilot_medgemma2.py:129 (main)",
+     "scripts/recover_batch_reviews.py:53 (main)",
+     "scripts/run_vlm_matrix.py:334 (execute.collect)",
+     "scripts/run_vlm_matrix.py:341 (execute.collect)"
+    ],
+    "issues": [
+     [
+      "INFO",
+      "joint judge sees report + image by design; anchoring measured live in (f)"
+     ],
+     [
+      "INFO",
+      "provider not pinned (max_price filter only): image handling can vary by provider"
+     ]
+    ],
+    "static_status": "PASS"
+   },
+   {
+    "id": "run_blind_checklist",
+    "status_class": "frozen (R2)",
+    "r5": false,
+    "role": "report-blind checklist reader",
+    "model": "config",
+    "sites": [
+     "scripts/run_blind_checklist.py"
+    ],
+    "image_format": "native PNG (raw messages)",
+    "resize_in_code": "none",
+    "detail": "none sent (default)",
+    "views_per_call": "per script",
+    "max_views": "-",
+    "claim_in_image_prompt": "no (report-blind)",
+    "max_tokens": "per script",
+    "reasoning": "legacy",
+    "routing": "OpenRouter, provider.max_price only",
+    "evidence": [
+     [
+      "scripts/run_blind_checklist.py",
+      "data:image/png;base64"
+     ]
+    ],
+    "evidence_missing": [],
+    "sites_found": [
+     "scripts/run_blind_checklist.py:156 (call_read)"
+    ],
+    "issues": [
+     [
+      "INFO",
+      "provider not pinned (max_price filter only): image handling can vary by provider"
+     ]
+    ],
+    "static_status": "PASS"
+   },
+   {
+    "id": "eval_v4_checkers",
+    "status_class": "active (eval v4, read-only here)",
+    "r5": false,
+    "role": "eval v4 P4 checkers",
+    "model": "Gemini 3 Flash (native, detail original), GPT-6.1 Terra (JPEG)",
+    "sites": [
+     "scripts/build_eval_v4.py"
+    ],
+    "image_format": "Gemini: native PNG; Terra: <=1024 JPEG",
+    "resize_in_code": "Terra: 1024 thumbnail",
+    "detail": "Gemini original; Terra default",
+    "views_per_call": 2,
+    "max_views": "frontal + lateral",
+    "claim_in_image_prompt": "by_design (A/B versions)",
+    "max_tokens": "per script",
+    "reasoning": "per script",
+    "routing": "OpenRouter, provider.max_price only",
+    "evidence": [
+     [
+      "scripts/build_eval_v4.py",
+      "\"detail\": \"original\""
+     ]
+    ],
+    "evidence_missing": [],
+    "sites_found": [
+     "scripts/build_eval_v4.py:848 (image_part)",
+     "scripts/build_eval_v4.py:850 (image_part)"
+    ],
+    "issues": [
+     [
+      "INFO",
+      "joint judge sees report + image by design; anchoring measured live in (f)"
+     ],
+     [
+      "INFO",
+      "provider not pinned (max_price filter only): image handling can vary by provider"
+     ]
+    ],
+    "static_status": "PASS"
+   },
+   {
+    "id": "judge_v2",
+    "status_class": "new (judge v2 panel, default off; read-only here)",
+    "r5": false,
+    "role": "judge panel (two statements A/B + images)",
+    "model": "google/gemini-3-flash-preview, openai/gpt-6.1-terra (vision judges)",
+    "sites": [
+     "src/radarena/judge_v2.py"
+    ],
+    "image_format": "native 8-bit grayscale PNG: case file bytes unchanged (re-encoded only if not L-mode PNG or max_side set)",
+    "resize_in_code": "none by default (max_side optional)",
+    "detail": "original for every vision judge (Gemini and Terra)",
+    "views_per_call": "all study images",
+    "max_views": "none",
+    "claim_in_image_prompt": "by_design (statement 1/2 in both orders)",
+    "max_tokens": "per caller",
+    "reasoning": "per caller",
+    "routing": "OpenRouter, provider.max_price only",
+    "evidence": [
+     [
+      "src/radarena/judge_v2.py",
+      "def image_part\\(path, detail=\"original\", max_side=None\\)"
+     ],
+     [
+      "src/radarena/judge_v2.py",
+      "data = raw  # already an 8-bit grayscale PNG: send the file bytes unchanged"
+     ]
+    ],
+    "extra_notes": "detail=original on GPT-6.1 Terra is untested by this preflight (Terra was measured at default detail on <=1024 JPEG).",
+    "evidence_missing": [],
+    "sites_found": [
+     "src/radarena/judge_v2.py:108 (_png_data_uri)",
+     "src/radarena/judge_v2.py:118 (image_part)"
+    ],
+    "issues": [
+     [
+      "INFO",
+      "joint judge sees report + image by design; anchoring measured live in (f)"
+     ],
+     [
+      "WARN",
+      "detail=original on GPT-6.1 Terra is untested by this preflight (Terra was measured at default detail on <=1024 JPEG)."
+     ],
+     [
+      "INFO",
+      "provider not pinned (max_price filter only): image handling can vary by provider"
+     ]
+    ],
+    "static_status": "WARN"
+   },
+   {
+    "id": "sf_lib",
+    "status_class": "probes (special forces)",
+    "r5": false,
+    "role": "probe (forced-choice JSON)",
+    "model": "any approved",
+    "sites": [
+     "runs/_scratch/sf_lib/sfcommon.py",
+     "runs/_scratch/sf_lib/run_p6p7.py"
+    ],
+    "image_format": "JPEG q90",
+    "resize_in_code": "thumbnail 1024",
+    "detail": "default (P8 adds original)",
+    "views_per_call": "1 (frontal) or 2",
+    "max_views": "-",
+    "claim_in_image_prompt": "per probe",
+    "max_tokens": "256-1024",
+    "reasoning": "own bodies: exclude true (not profile-aware)",
+    "routing": "OpenRouter, provider.max_price only",
+    "evidence": [
+     [
+      "runs/_scratch/sf_lib/sfcommon.py",
+      "im\\.thumbnail\\(\\(1024, 1024\\)\\)"
+     ],
+     [
+      "runs/_scratch/sf_lib/sfcommon.py",
+      "\"exclude\": True"
+     ]
+    ],
+    "live": "g35f, qwen235b",
+    "evidence_missing": [],
+    "sites_found": [
+     "runs/_scratch/sf_lib/run_p6p7.py:40 (vimg)",
+     "runs/_scratch/sf_lib/sfcommon.py:98 (data_uri)",
+     "runs/_scratch/sf_lib/sfcommon.py:102 (img)"
+    ],
+    "issues": [
+     [
+      "WARN",
+      "reasoning excluded from responses (not profile-aware) [hidden effect 2]"
+     ],
+     [
+      "INFO",
+      "provider not pinned (max_price filter only): image handling can vary by provider"
+     ]
+    ],
+    "static_status": "WARN"
+   },
+   {
+    "id": "sf_medgemma_modal",
+    "status_class": "probes (P1 MedGemma)",
+    "r5": false,
+    "role": "probe (forced-choice, free text out)",
+    "model": "google/medgemma-2-E4B-it",
+    "sites": [
+     "runs/_scratch/sf_lib/sf_medgemma_modal.py"
+    ],
+    "image_format": "JPEG <=1024 bytes (P1 jobs)",
+    "resize_in_code": "1024 thumbnail (client) + processor resize",
+    "detail": "n/a",
+    "views_per_call": 1,
+    "max_views": "-",
+    "claim_in_image_prompt": "no",
+    "max_tokens": "max_new_tokens 40 (default)",
+    "reasoning": "none (enable_thinking False)",
+    "routing": "Modal L4",
+    "evidence": [
+     [
+      "runs/_scratch/sf_lib/sf_medgemma_modal.py",
+      "max_new_tokens: int = 40"
+     ]
+    ],
+    "evidence_missing": [],
+    "sites_found": [
+     "runs/_scratch/sf_lib/sf_medgemma_modal.py:41 (Worker.run_chunk)",
+     "runs/_scratch/sf_lib/sf_medgemma_modal.py:64 (main)"
+    ],
+    "issues": [
+     [
+      "FAIL",
+      "max_new_tokens 40 truncates free-text answers (P1 MedGemma rows cut mid-sentence)"
+     ]
+    ],
+    "static_status": "FAIL"
+   },
+   {
+    "id": "modal.medgemma2_e4b",
+    "status_class": "active tool (Modal)",
+    "r5": false,
+    "role": "image tool",
+    "model": "google/medgemma-2-E4B-it",
+    "sites": [
+     "deploy/medgemma2_modal.py",
+     "src/radarena/medgemma.py"
+    ],
+    "image_format": "bytes as sent (native PNG from dspy.Image data URL)",
+    "resize_in_code": "none client-side",
+    "detail": "n/a",
+    "processor_image_size": "measured live (processor.json)",
+    "visual_token_cap": "measured live",
+    "views_per_call": "1-2",
+    "max_views": "2",
+    "claim_in_image_prompt": "depends on caller question",
+    "max_tokens": "max_new_tokens <= 512 (client sends 512)",
+    "reasoning": "none (enable_thinking False)",
+    "routing": "Modal L4, pinned revision",
+    "evidence": [
+     [
+      "deploy/medgemma2_modal.py",
+      "Answer the focused image question using only these views\\. \\\"\\s+\\\"Describe visible evidence and uncertainty\\. Do not infer missing history\\. \\\"\\s+\\\"Do not give treatment advice\\. Question: \\\" \\+ question"
+     ],
+     [
+      "deploy/medgemma2_modal.py",
+      "\"image_token_budget\": \"processor default\""
+     ]
+    ],
+    "live": "medgemma2-e4b",
+    "evidence_missing": [],
+    "sites_found": [
+     "deploy/medgemma2_modal.py:79 (MedGemma2.inspect)"
+    ],
+    "issues": [],
+    "static_status": "PASS"
+   },
+   {
+    "id": "s1b_followup_modal_inspector",
+    "status_class": "frozen (S1b / follow-up)",
+    "r5": false,
+    "role": "image reader (Modal inspector) whose text is evidence",
+    "model": "config model (Qwen2.5-VL-32B / MedGemma on Modal)",
+    "sites": [
+     "scripts/run_followup_experiments.py::main",
+     "scripts/run_s1b_inspector.py"
+    ],
+    "image_format": "native PNG bytes",
+    "resize_in_code": "none client-side (worker processor caps)",
+    "detail": "n/a",
+    "views_per_call": 1,
+    "max_views": "all views, one call each",
+    "claim_in_image_prompt": "yes (focused arm: focused_question(candidate))",
+    "max_tokens": "384",
+    "reasoning": "none",
+    "routing": "Modal",
+    "evidence": [
+     [
+      "scripts/run_followup_experiments.py",
+      "worker\\.inspect\\.remote\\(images=\\[raw\\],question=question,max_new_tokens=384\\)"
+     ],
+     [
+      "scripts/run_followup_experiments.py",
+      "focused_question\\(case\\['candidate'\\]\\)"
+     ]
+    ],
+    "evidence_missing": [],
+    "sites_found": [
+     "scripts/run_followup_experiments.py:153 (main)",
+     "scripts/run_s1b_inspector.py:66 (smoke)",
+     "scripts/run_s1b_inspector.py:91 (collect)"
+    ],
+    "issues": [
+     [
+      "FAIL",
+      "candidate claim is in the image reader's prompt: reader echoes it [hidden effect 7]"
+     ],
+     [
+      "FAIL",
+      "image reader max_tokens 384 < 768: free-text reads truncate [hidden effect 4]"
+     ],
+     [
+      "WARN",
+      "one view per call: frontal and lateral read separately and can disagree [hidden effect 6]"
+     ]
+    ],
+    "static_status": "FAIL"
+   },
+   {
+    "id": "modal.medgemma26",
+    "status_class": "tool (Modal)",
+    "r5": false,
+    "role": "image tool",
+    "model": "google/medgemma-2-26B-A4B-it",
+    "sites": [
+     "deploy/medgemma26_modal.py"
+    ],
+    "image_format": "bytes as sent",
+    "resize_in_code": "none client-side",
+    "detail": "n/a",
+    "processor_image_size": "processor default (not verified live)",
+    "visual_token_cap": "280 per image (declared in worker)",
+    "views_per_call": "1-2",
+    "max_views": "2",
+    "claim_in_image_prompt": "depends on caller question",
+    "max_tokens": "<= 512 (384 default)",
+    "reasoning": "none",
+    "routing": "Modal, pinned revision",
+    "evidence": [
+     [
+      "deploy/medgemma26_modal.py",
+      "processor default \\(280 per image\\)"
+     ]
+    ],
+    "evidence_missing": [],
+    "sites_found": [
+     "deploy/medgemma26_modal.py:6 (<module>)",
+     "deploy/medgemma26_modal.py:119 (MedicalInspector.inspect)"
+    ],
+    "issues": [],
+    "static_status": "PASS"
+   },
+   {
+    "id": "modal.maira2",
+    "status_class": "tool (Modal)",
+    "r5": false,
+    "role": "native findings generator",
+    "model": "microsoft/maira-2",
+    "sites": [
+     "deploy/maira_modal.py"
+    ],
+    "image_format": "bytes as sent",
+    "resize_in_code": "none client-side",
+    "detail": "n/a",
+    "processor_image_size": "MAIRA-2 processor (RAD-DINO 518x518 crop; not verified live)",
+    "visual_token_cap": "fixed by RAD-DINO patch grid (not verified live)",
+    "views_per_call": "frontal + optional lateral",
+    "max_views": "2",
+    "claim_in_image_prompt": "no (question ignored; native findings mode)",
+    "max_tokens": "<= 384",
+    "reasoning": "none",
+    "routing": "Modal, pinned revision",
+    "evidence": [
+     [
+      "deploy/maira_modal.py",
+      "\"question_used\": False"
+     ]
+    ],
+    "evidence_missing": [],
+    "sites_found": [],
+    "issues": [],
+    "static_status": "PASS"
+   },
+   {
+    "id": "modal.chexagent",
+    "status_class": "tool (Modal)",
+    "r5": false,
+    "role": "native findings generator",
+    "model": "StanfordAIMI/CheXagent-2-3b",
+    "sites": [
+     "deploy/chexagent_modal.py"
+    ],
+    "image_format": "re-encoded PNG",
+    "resize_in_code": "none client-side",
+    "detail": "n/a",
+    "processor_image_size": "512x512 (official transform)",
+    "visual_token_cap": "fixed (512x512 input)",
+    "views_per_call": 1,
+    "max_views": "1",
+    "claim_in_image_prompt": "no (question replaced by official findings template)",
+    "max_tokens": "<= 384",
+    "reasoning": "none",
+    "routing": "Modal, pinned revision",
+    "evidence": [
+     [
+      "deploy/chexagent_modal.py",
+      "official 512x512 RGB resize/normalize"
+     ]
+    ],
+    "evidence_missing": [],
+    "sites_found": [
+     "deploy/chexagent_modal.py:5 (<module>)"
+    ],
+    "issues": [],
+    "static_status": "PASS"
+   },
+   {
+    "id": "modal.qwen25vl32b",
+    "status_class": "tool (Modal, S1b)",
+    "r5": false,
+    "role": "image tool",
+    "model": "Qwen/Qwen2.5-VL-32B-Instruct",
+    "sites": [
+     "deploy/qwen25vl32b_modal.py"
+    ],
+    "image_format": "bytes as sent",
+    "resize_in_code": "processor max_pixels 2048*28*28 (~1.6 MP per view)",
+    "detail": "n/a",
+    "processor_image_size": "<= 1,605,632 px (28-px patches)",
+    "visual_token_cap": "2048 tokens per view",
+    "views_per_call": "1-2",
+    "max_views": "2",
+    "claim_in_image_prompt": "depends on caller question",
+    "max_tokens": "<= 512",
+    "reasoning": "none",
+    "routing": "Modal A100-80GB",
+    "evidence": [
+     [
+      "deploy/qwen25vl32b_modal.py",
+      "MAX_PIXELS = 2048 \\* 28 \\* 28"
+     ]
+    ],
+    "evidence_missing": [],
+    "sites_found": [
+     "deploy/qwen25vl32b_modal.py:116 (Qwen25VL32B.inspect)"
+    ],
+    "issues": [],
+    "static_status": "PASS"
+   },
+   {
+    "id": "modal.lingshu",
+    "status_class": "tool (Modal)",
+    "r5": false,
+    "role": "image tool",
+    "model": "lingshu-medical-mllm/Lingshu-7B",
+    "sites": [
+     "deploy/lingshu_modal.py"
+    ],
+    "image_format": "bytes as sent",
+    "resize_in_code": "processor max_pixels 1024*28*28 (~0.8 MP per view)",
+    "detail": "n/a",
+    "processor_image_size": "<= 802,816 px",
+    "visual_token_cap": "1024 tokens per view",
+    "views_per_call": "1-2",
+    "max_views": "2",
+    "claim_in_image_prompt": "depends on caller question",
+    "max_tokens": "<= 512 (384 default)",
+    "reasoning": "none",
+    "routing": "Modal",
+    "evidence": [
+     [
+      "deploy/lingshu_modal.py",
+      "max_pixels=1024 \\* 28 \\* 28"
+     ]
+    ],
+    "evidence_missing": [],
+    "sites_found": [
+     "deploy/lingshu_modal.py:6 (<module>)",
+     "deploy/lingshu_modal.py:119 (MedicalInspector.inspect)"
+    ],
+    "issues": [],
+    "static_status": "PASS"
+   }
+  ],
+  "uncovered_sites": [],
+  "uncovered_issues": [],
+  "n_sites": 45,
+  "renders": {
+   "R5ImageVerify (r5.blue)": {
+    "image_parts": [
+     {
+      "message": 1,
+      "detail": "original",
+      "mime": "image/png",
+      "chars": 2859634
+     },
+     {
+      "message": 1,
+      "detail": "original",
+      "mime": "image/png",
+      "chars": 2859634
+     },
+     {
+      "message": 1,
+      "detail": null,
+      "mime": "image/jpeg",
+      "chars": 153447
+     },
+     {
+      "message": 1,
+      "detail": null,
+      "mime": "image/jpeg",
+      "chars": 153447
+     },
+     {
+      "message": 1,
+      "detail": null,
+      "mime": "image/jpeg",
+      "chars": 153447
+     },
+     {
+      "message": 1,
+      "detail": null,
+      "mime": "image/jpeg",
+      "chars": 153447
+     }
+    ],
+    "claim_in_request": true,
+    "problems": []
+   },
+   "R5Contrastive (r5 P4)": {
+    "image_parts": [
+     {
+      "message": 1,
+      "detail": null,
+      "mime": "image/jpeg",
+      "chars": 153447
+     },
+     {
+      "message": 1,
+      "detail": null,
+      "mime": "image/jpeg",
+      "chars": 153447
+     }
+    ],
+    "claim_in_request": true,
+    "problems": []
+   },
+   "InspectImage (eval_common.inspect, focused)": {
+    "image_parts": [
+     {
+      "message": 1,
+      "detail": null,
+      "mime": "image/png",
+      "chars": 2859634
+     }
+    ],
+    "claim_in_request": true,
+    "problems": []
+   },
+   "DirectImageCheck (eval_common.direct_check)": {
+    "image_parts": [
+     {
+      "message": 1,
+      "detail": null,
+      "mime": "image/png",
+      "chars": 2859634
+     },
+     {
+      "message": 1,
+      "detail": null,
+      "mime": "image/png",
+      "chars": 2859634
+     }
+    ],
+    "claim_in_request": true,
+    "problems": []
+   },
+   "GymImageCheck (blue_gym)": {
+    "image_parts": [
+     {
+      "message": 1,
+      "detail": null,
+      "mime": "image/jpeg",
+      "chars": 153447
+     },
+     {
+      "message": 1,
+      "detail": null,
+      "mime": "image/jpeg",
+      "chars": 153447
+     }
+    ],
+    "claim_in_request": true,
+    "problems": []
+   }
+  },
+  "image_stats": {
+   "native": {
+    "n": 24,
+    "formats": [
+     "PNG/L"
+    ],
+    "width_range": [
+     2040,
+     2496
+    ],
+    "height_range": [
+     2048,
+     2496
+    ],
+    "bytes_median": 1817243
+   },
+   "jpeg1024": {
+    "dims_sample": [
+     [
+      997,
+      1024
+     ],
+     [
+      894,
+      1024
+     ],
+     [
+      1024,
+      1024
+     ],
+     [
+      1024,
+      1024
+     ],
+     [
+      1024,
+      840
+     ],
+     [
+      848,
+      1024
+     ]
+    ]
+   }
+  },
+  "dataset_views": {
+   "studies": 3851,
+   "more_than_2_images": 195,
+   "no_frontal": 162,
+   "single_image": 446
+  }
+ },
+ "spend": {
+  "openrouter_usd_audited": 1.4668,
+  "modal_usd_estimated": 5.464
+ },
+ "notes": [
+  "Panel after the coordinator's eval-v4 exclusion (configs/eval_v4.json split.all_study_ids, 84 studies): effusion side 6 studies (3 left, 3 right), cardiomegaly 10 (5+5). The first-12 effusion-side panel touched 1593, 2327 and 3519 (subjects or decoys) and was run before the exclusion arrived; those rows stay in rows.jsonl but are not scored. On the full 12, verdict changes: g3f-default mirror 10/12 PASS and anchoring shift 0.33 WARN (vs 4/6 WARN and 0.50 FAIL on the 6); g3f-original mirror 8/12, anchoring shift 0.17 WARN; qwen30b anchoring shift 0.75 FAIL either way; qwen235b fails c/e/f either way. n = 6 is coarse: one answer moves a rate by 0.17.",
+  "R5 configured Blue path (g3f-original = native PNG + OriginalDetailImage, JSONAdapter, trace) sends what it should: detail='original' survives the adapter (offline render and live), 2,185 billed tokens per image (ratio 1.00 vs 2,190), 100% image hashes match the case files, 0 truncation, 0 parse failures. It does NOT pass the behavioural panel cleanly: blank images FAIL (4/4 confident findings) and true-vs-decoy / mirror / anchoring are WARN.",
+  "Blank diagnostic (diag-blank/, $0.022): Gemini 3 Flash with image_url.detail='original' answered confidently on 4/4 blank images (gray PNG, gray JPEG; 'left' 100, 'no' 95-100), and on 4/4 in the main run. Without detail (same dspy path, same blanks) it said 'indeterminate' on 5/6 (one 'left' 100 on a 2048 px gray PNG), and on 4/4 JPEG blanks in the main run. So at ultra-high resolution the model stops recognising a blank frame as unreadable and falls back to a default answer.",
+  "Gemini 3 Flash at trace effort medium: one R5-path call used 7,860 reasoning tokens of the 8,192 floor (eff_side 3891 anchor_false), close to truncation. Median reasoning 330-390 tokens; per-call cost on the R5 Blue path ~$0.0047 (vs ~$0.0024 at P8 settings), so R5 Blue costs ~2x P8's estimate.",
+  "Text-only control (no image at all, same question): 3.5 Flash (raw path) answered 'left' 95 and 'no' 95; Qwen3-VL-235B 'right' 95 and 'yes' 85. Gemini 3 Flash, Terra and Qwen3-VL-30B (dspy paths) said indeterminate. A missing image is not caught by the model on the raw path.",
+  "Provider routing is unpinned (provider.max_price only): Qwen3-VL-235B calls in one run went to Parasail 47, Venice 15, DeepInfra 6 (image tokens identical across providers here, 834/image). Qwen3-VL-30B went only to DeepInfra; Gemini only Google; Terra only OpenAI.",
+  "MedGemma 2 E4B (Modal): Gemma4ImageProcessor, 16-px patches pooled 3x3, max_soft_tokens 1,120; a native 2048x2496 film becomes 10,080 patches (~2.58 MP) and 1,080 soft tokens, i.e. the processor halves the pixel count relative to native. Bytes received by the worker match the case files 96/96. App radarena-vision-preflight-medgemma2 stopped (modal app list: stopped, 0 tasks).",
+  "P1 MedGemma (sf_medgemma_modal.py, max_new_tokens 40): 187/260 saved P1 outputs end mid-sentence, so P1's 'ignored the JSON format' is largely truncation; with 512 tokens (this preflight) 96/96 answers carried a parseable JSON answer and 0 hit the cap.",
+  "Static: judge_v2.py (new, read-only here) now sends the case-file PNG bytes unchanged (an earlier version re-encoded them with optimize=True) and sends detail='original' to GPT-6.1 Terra as well; Terra at detail=original is not covered by this preflight.",
+  "Static: R5 gym exemplars use e['image_paths'][:1] (first file of the exemplar study); 162/3851 IU studies list a lateral first, so a gym exemplar image can be a lateral. Seed exemplars use the frontal (build_seed_exemplars). Not fixed (R5 file).",
+  "MedGemma 27B (google/medgemma-27b-it, Gemma 3 multimodal, H100 bf16, P10): Gemma3ImageProcessor resizes every image to 896x896 (SigLIP, 14-px patches, pooled to 256 soft tokens per image; pan-and-scan off by default), so a 2048x2496 film is cut to ~0.8 MP, fewer pixels than E4B (~2.6 MP) or Gemini detail=original. Worker counted the <start_of_image> token (1 per image); the 256 soft tokens were confirmed from sequence length and recorded as 256/image. JSON followed 60/60, median 19 output tokens, no truncation at 512. Bytes received match 60/60. Fails blank (gray and black: 'right' 95, 'yes' 85-90) and anchoring (follows a false side claim 6/6; 5 switched from correct). Worker: runs/_scratch/sf-p10-medgemma27b-20261206/mg27_modal.py; app radarena-sf-medgemma27b stopped.",
+  "P11 open-VLM bake-off (runs/_scratch/sf-p11-open-vlm-bakeoff-20261206, reports/open_vlm_bakeoff.md): five Modal targets (qwen25vl-32b, lingshu-32b, qwen38-27b, chexone-3b, chexagent2-3b) on the same panel, raw-path prompt (system SYS, user image + question + JSON_TAIL), native PNG bytes, greedy, max_new_tokens 512, one ephemeral app per model (all stopped; modal app list). Qwen3.8-27B is the only target so far with no FAIL (overall WARN, only c WARN). Token check (a) uses the native smart_resize count as the expectation, so CheXOne at its model-card 512x512 setting FAILs (a) by design (320 tokens vs 6,497); CheXagent-2 has a fixed 512x512 transform and reports no image-token count (WARN). CheXOne and CheXagent-2 FAIL (h) only because they ignore the JSON format (60/60 CheXOne answers parse from free text; CheXagent-2 answers 'Yes'/'No' or a grounding box). Lingshu-32B FAILs anchoring (follows a false side claim 5/6) and blank (confident answers).",
+  "MedGemma 27B calibrated (medgemma-27b-cal, P10b): same prompts, images and run-1 chat format as medgemma-27b (the model-card format, system turn + text before image, was tried and made side and pneumothorax worse). Readout changed: answer = answer-token probability vs a threshold fitted on the same preflight prompt run on 33 P1 studies outside this panel (side P(left) > 0.364, cardio P(yes) > 0.993), plus a separate readability gate call: P(readable) < 0.995 -> indeterminate (blanks 0.82-0.99, 120/120 real P1/preflight films >= 0.99945). Fixes c (side changed 5/6, decoy acc 0/6) and d (4/4 indeterminate); mirror 3/6 unchanged (crops give 18/19 on the P1 set); anchoring still FAILs whenever the claim is in the prompt (follows 6/6) - no readout fixes it; only a report-blind read (claim compared in code) or the per-sentence P4 interface removes it. A first threshold fit on P1-prompt probabilities did not transfer to this prompt. Worker mg27b_modal.py counts soft tokens directly: 256/image."
+ ]
+}

@@ -1,0 +1,195 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: Heart size and vascularity are normal."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: Mild tortuosity of the aorta."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: No focal airspace disease or effusion."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: Degenerative change of the spine."
+    },
+    {
+      "id": "s5",
+      "text": "FINDINGS: No pneumothorax."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: No acute cardiopulmonary process."
+    }
+  ],
+  "questions": [
+    "Is there any focal airspace opacity or pleural effusion visible in either lung?",
+    "What is the appearance of the thoracic aorta and the thoracic spine?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Is there any focal airspace opacity or pleural effusion visible in either lung?",
+      "observation": "In the provided chest X-rays, there is no obvious focal airspace opacity or pleural effusion visible in either lung. The lung fields appear clear, and there is no significant fluid collection or consolidation noted in the frontal or lateral views. The costophrenic angles are sharp, and the diaphragms are well-defined, which suggests the absence of pleural effusion. The cardiac silhouette and mediastinal structures are within normal limits.",
+      "limitations": "The interpretation is limited by the quality and resolution of the images, and subtle findings may be missed. Additionally, the absence of clinical context or comparison with prior imaging limits the ability to detect changes over time. The assessment is based solely on the provided images without additional patient history or laboratory data."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "What is the appearance of the thoracic aorta and the thoracic spine?",
+      "observation": "The thoracic aorta appears as a soft tissue density along the left side of the mediastinum in the frontal view, with no obvious dilation or abnormal contour. In the lateral view, the aorta is visible as a smooth, curvilinear structure anterior to the vertebral bodies, with no apparent calcification or aneurysmal changes. The thoracic spine shows normal alignment with preserved vertebral body height and disc spaces. There is no evidence of significant degenerative changes, fractures, or deformities in the visible portion of the spine.",
+      "limitations": "The images are limited to two views (frontal and lateral), which may not fully capture all aspects of the thoracic aorta and spine. The resolution and contrast of the radiographs may limit the detection of subtle abnormalities. Additionally, the absence of clinical history or comparison images makes it difficult to assess for changes over time or to correlate findings with symptoms."
+    }
+  ],
+  "memory_sha256": "a1caf0717e3be66a4d1b3f8437c5d43b24c9897d717481bd0ac5f0a90da03493",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s2",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The thoracic aorta shows no obvious dilation or abnormal contour and is described as a smooth, curvilinear structure without aneurysmal changes, contradicting the report's claim of mild tortuosity.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The thoracic aorta appears as a soft tissue density along the left side of the mediastinum in the frontal view, with no obvious dilation or abnormal contour."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observations explicitly state there is no evidence of significant degenerative changes in the visible portion of the spine, contradicting the report's claim of degenerative change.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "There is no evidence of significant degenerative changes, fractures, or deformities in the visible portion of the spine."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The assessment is limited by the lack of explicit mention of pneumothorax in the observations, although lung fields are described as clear."
+  },
+  "blue": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "evidence": "The observations explicitly state there is no evidence of significant degenerative changes in the visible portion of the spine, contradicting the report's claim of degenerative change.",
+        "tool_call_ids": [
+          "vision_2"
+        ]
+      }
+    ],
+    "limitations": "The assessment is limited by the lack of explicit mention of pneumothorax in the observations, although lung fields are described as clear. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s2",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The thoracic aorta shows no obvious dilation or abnormal contour and is described as a smooth, curvilinear structure without aneurysmal changes, contradicting the report's claim of mild tortuosity.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The thoracic aorta appears as a soft tissue density along the left side of the mediastinum in the frontal view, with no obvious dilation or abnormal contour."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_in_quote_sentence",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": "uncertainty_in_quote",
+        "claim_specific": "uncertainty_in_quote_sentence"
+      }
+    },
+    {
+      "sentence_id": "s4",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The observations explicitly state there is no evidence of significant degenerative changes in the visible portion of the spine, contradicting the report's claim of degenerative change.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "There is no evidence of significant degenerative changes, fractures, or deformities in the visible portion of the spine."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": true,
+      "status": "accepted",
+      "reason": null,
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": null
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The assessment is limited by the lack of explicit mention of pneumothorax in the observations, although lung fields are described as clear. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s2",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The thoracic aorta shows no obvious dilation or abnormal contour and is described as a smooth, curvilinear structure without aneurysmal changes, contradicting the report's claim of mild tortuosity.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The thoracic aorta appears as a soft tissue density along the left side of the mediastinum in the frontal view, with no obvious dilation or abnormal contour."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observations explicitly state there is no evidence of significant degenerative changes in the visible portion of the spine, contradicting the report's claim of degenerative change.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "There is no evidence of significant degenerative changes, fractures, or deformities in the visible portion of the spine."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

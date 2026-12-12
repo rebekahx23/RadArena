@@ -12,9 +12,11 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 
 @pytest.mark.parametrize("name", [
     "analyze_open_online.py",
+    "analyze_memory_transfer.py",
     "analyze_ten_study_batch.py",
     "build_learning_walkthrough.py",
     "compare_stronger_blue.py",
+    "pilot_medgemma2.py",
     "recover_batch_reviews.py",
     "run_indication_pilot.py",
     "run_open_online.py",

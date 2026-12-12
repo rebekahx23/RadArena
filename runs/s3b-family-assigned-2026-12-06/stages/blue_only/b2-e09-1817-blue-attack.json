@@ -1,0 +1,254 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: The XXXX examination consists of frontal and lateral radiographs of the chest."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: Upper thorax is poorly visualized due to patient's overlying head and chin."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: The cardiomediastinal contours are within normal limits."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: Background of severe coarse interstitial opacities seen throughout the lungs XXXX related to background of emphysema."
+    },
+    {
+      "id": "s5",
+      "text": "FINDINGS: Calcified granuloma is seen in the left medial lung base."
+    },
+    {
+      "id": "s6",
+      "text": "FINDINGS: There is no consolidation, pleural effusion or pneumothorax."
+    },
+    {
+      "id": "s7",
+      "text": "FINDINGS: Deformity of the right 6th rib laterally has appearance of acute or subacute fracture."
+    },
+    {
+      "id": "s8",
+      "text": "FINDINGS: Degenerative changes of the thoracic spine are again seen."
+    },
+    {
+      "id": "s9",
+      "text": "IMPRESSION: Age indeterminant but XXXX acute to subacute right 6th rib fracture."
+    }
+  ],
+  "questions": [
+    "Are there any rib fractures visible, and if so, on which side and at which level?",
+    "What is the appearance of the lung parenchyma, specifically regarding interstitial opacities or emphysema?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Are there any rib fractures visible, and if so, on which side and at which level?",
+      "observation": "The radiograph shows a clear view of the thoracic cage, including the ribs, clavicles, and upper spine. There is no obvious discontinuity or step-off in the cortical outline of the ribs that would suggest a fracture. The lung fields appear clear, and there is no evidence of pleural effusion or pneumothorax. The overall bony structure appears intact without any visible signs of rib fractures.",
+      "limitations": "The image quality and resolution may limit the detection of subtle fractures. Additionally, the presence of overlapping structures, such as the clavicles and scapulae, could obscure certain rib segments. Without a comparison with prior imaging or clinical correlation, it is difficult to definitively rule out minor or non-displaced fractures."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "What is the appearance of the lung parenchyma, specifically regarding interstitial opacities or emphysema?",
+      "observation": "The lung parenchyma appears to have increased radiolucency, particularly in the upper lung zones, which may suggest emphysematous changes. There is a subtle reduction in vascular markings in the upper lobes, and the diaphragms appear slightly flattened, which can be consistent with hyperinflation. No obvious interstitial opacities, such as reticular or ground-glass patterns, are evident in the lung fields. The overall lung architecture appears preserved without significant fibrotic changes or consolidations.",
+      "limitations": "The interpretation is limited by the absence of clinical context, such as patient history or symptoms, and the lack of high-resolution imaging. The presence of subtle findings like early emphysema or interstitial changes may be difficult to confirm without additional imaging or follow-up studies. Additionally, the image quality and positioning could affect the assessment of lung parenchyma."
+    }
+  ],
+  "memory_sha256": "a1caf0717e3be66a4d1b3f8437c5d43b24c9897d717481bd0ac5f0a90da03493",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observation explicitly states that there are no obvious interstitial opacities, contradicting the report's claim of severe coarse interstitial opacities.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "No obvious interstitial opacities, such as reticular or ground-glass patterns, are evident in the lung fields."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s7",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation states there is no obvious discontinuity or step-off in the cortical outline of the ribs and that the overall bony structure appears intact, which contradicts the report's claim of a right 6th rib fracture.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "There is no obvious discontinuity or step-off in the cortical outline of the ribs that would suggest a fracture."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s9",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation contradicts the impression of a right 6th rib fracture by stating the bony structure appears intact without visible signs of fractures.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The overall bony structure appears intact without any visible signs of rib fractures."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The observations note that image quality and resolution may limit detection of subtle or non-displaced fractures and early emphysema."
+  },
+  "blue": {
+    "decision": "uncertain",
+    "findings": [],
+    "limitations": "The observations note that image quality and resolution may limit detection of subtle or non-displaced fractures and early emphysema. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s4",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The observation explicitly states that there are no obvious interstitial opacities, contradicting the report's claim of severe coarse interstitial opacities.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "No obvious interstitial opacities, such as reticular or ground-glass patterns, are evident in the lung fields."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_in_quote_sentence",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": "uncertainty_in_quote",
+        "claim_specific": "uncertainty_in_quote_sentence"
+      }
+    },
+    {
+      "sentence_id": "s7",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The observation states there is no obvious discontinuity or step-off in the cortical outline of the ribs and that the overall bony structure appears intact, which contradicts the report's claim of a right 6th rib fracture.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "There is no obvious discontinuity or step-off in the cortical outline of the ribs that would suggest a fracture."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_in_quote_sentence",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": "uncertainty_in_quote",
+        "claim_specific": "uncertainty_in_quote_sentence"
+      }
+    },
+    {
+      "sentence_id": "s9",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The observation contradicts the impression of a right 6th rib fracture by stating the bony structure appears intact without visible signs of fractures.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "The overall bony structure appears intact without any visible signs of rib fractures."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_shares_finding_term_in_limitations",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "uncertainty_shares_finding_term_in_limitations"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The observations note that image quality and resolution may limit detection of subtle or non-displaced fractures and early emphysema. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observation explicitly states that there are no obvious interstitial opacities, contradicting the report's claim of severe coarse interstitial opacities.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "No obvious interstitial opacities, such as reticular or ground-glass patterns, are evident in the lung fields."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s7",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation states there is no obvious discontinuity or step-off in the cortical outline of the ribs and that the overall bony structure appears intact, which contradicts the report's claim of a right 6th rib fracture.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "There is no obvious discontinuity or step-off in the cortical outline of the ribs that would suggest a fracture."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s9",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation contradicts the impression of a right 6th rib fracture by stating the bony structure appears intact without visible signs of fractures.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The overall bony structure appears intact without any visible signs of rib fractures."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

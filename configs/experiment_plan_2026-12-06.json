@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-06",
+  "doc": "docs/final/EXPERIMENT_PLAN_2026-12-06.md",
+  "hypothesis": "Co-evolving Red/Blue agents learn verification strategies that generalize to held-out studies and an unseen error family, beyond Blue-only learning, a frozen agent and direct verification.",
+  "infrastructure": {
+    "development": "Modal (self-hosted inspectors; dev results never pooled)",
+    "final": "OpenRouter end-to-end for reproduction"
+  },
+  "openrouter_key_snapshot": {
+    "checked_utc": "2026-12-06",
+    "key_limit_usd": 200,
+    "key_limit_remaining_usd": 158.7,
+    "note": "Key headroom, not account balance; account credits need a management key."
+  },
+  "steps": {
+    "S1": {
+      "name": "gate_and_evidence_diagnosis",
+      "api_cap_usd": 0,
+      "status": "running",
+      "needs_human": "hand-checked image descriptions for the oracle rung"
+    },
+    "S2": {
+      "name": "frozen_attack_bank",
+      "api_cap_usd": 1.0,
+      "training_families": [
+        "presence_absence",
+        "laterality",
+        "severity"
+      ],
+      "heldout_family": "omission",
+      "test_studies": 20,
+      "per_study": "3 training attacks + 1 held-out attack + 1 control",
+      "clinical_sample": 30,
+      "status": "planned"
+    },
+    "S3": {
+      "name": "matched_lineages",
+      "api_cap_usd": 3.0,
+      "lineages": [
+        "blue_only",
+        "joint"
+      ],
+      "training_studies": 15,
+      "blocks": 3,
+      "checkpoints": [
+        "c0",
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "status": "planned"
+    },
+    "S4": {
+      "name": "cross_play",
+      "api_cap_usd": 3.0,
+      "status": "planned"
+    },
+    "S5": {
+      "name": "heldout_four_arm",
+      "api_cap_usd": 4.0,
+      "arms": [
+        "direct_image",
+        "frozen_blue",
+        "blue_only_c3",
+        "joint_c3"
+      ],
+      "studies": 20,
+      "repeats": 2,
+      "evidence": "collected once per candidate, reused across memory arms",
+      "status": "planned"
+    },
+    "S6": {
+      "name": "clinical_sample_and_judge_family",
+      "api_cap_usd": 0.3,
+      "status": "planned"
+    }
+  },
+  "total_openrouter_caps_usd": 11.3,
+  "checkpoint_2b_additions": {
+    "source": [
+      "docs/final/COURSE_CONNECTIONS.md",
+      "docs/final/LITERATURE_UPDATE_2026-12-05.md"
+    ],
+    "analysis_only": [
+      "cheat_floors",
+      "flip_rate_pass_k",
+      "non_discriminative_items",
+      "ppv_low_prevalence",
+      "failed_call_rows",
+      "red_funnel",
+      "failure_taxonomy"
+    ],
+    "S1c": {
+      "cap_usd": 0.4,
+      "question": "Do inspector observations change when the image is swapped or blanked?"
+    },
+    "S5b_optional": {
+      "cap_usd": 1.5,
+      "design": "GEPA-optimized static Blue on S2 train pool, scored on the S2 test bank"
+    },
+    "S5_ergo_assessor": {
+      "cap_usd": 1.0,
+      "model": "amazon/ergo-1.0 (OpenRouter, text-only)",
+      "design": "frozen_blue with assessor swapped to Ergo, reusing frozen S5 evidence; secondary assessor-model comparison, not pooled with memory arms"
+    },
+    "S6_judge_candidate": "amazon/ergo-1.0 as non-Gemini/Gemma/Qwen judge, both orders"
+  }
+}

@@ -1,0 +1,1224 @@
+{
+ "entries": [
+  {
+   "id": "r5.blue",
+   "status_class": "active",
+   "r5": true,
+   "role": "judge (joint image + report)",
+   "model": "google/gemini-3-flash-preview (config models.blue)",
+   "sites": [
+    "src/radarena/r5_runner.py::R5Runner.images",
+    "src/radarena/r5_runner.py::R5Runner.blue",
+    "src/radarena/r5_runner.py::_original_detail_image_cls"
+   ],
+   "image_format": "native 8-bit grayscale PNG (case file bytes, ~2048x2048-2496)",
+   "resize_in_code": "none",
+   "detail": "original (OriginalDetailImage) when r5.blue_detail_original is true",
+   "views_per_call": 2,
+   "max_views": "frontal + lateral via r5.frontal_lateral (fallback image_paths[:2])",
+   "extra_images": "k=4 exemplar images (other patients), <=1024 px JPEG, default detail; total <= 8",
+   "claim_in_image_prompt": "by_design",
+   "max_tokens": "2048 -> 8192 (trace floor)",
+   "reasoning": "trace: effort medium, exclude false",
+   "routing": "OpenRouter, provider.max_price only",
+   "evidence": [
+    [
+     "src/radarena/r5_runner.py",
+     "images=self\\.images\\(s, original=True\\)"
+    ],
+    [
+     "src/radarena/r5_runner.py",
+     "detail='original'"
+    ],
+    [
+     "src/radarena/r5_runner.py",
+     "original and self\\.r5\\.get\\('blue_detail_original', False\\)"
+    ],
+    [
+     "configs/r5_coevolution.json",
+     "\"blue_detail_original\": true"
+    ],
+    [
+     "configs/r5_coevolution.json",
+     "\"reasoning_profile\": \"trace\""
+    ],
+    [
+     "src/radarena/r5_runner.py",
+     "ex_paths = ex_paths\\[:max\\(0, 8 - len\\(views\\)\\)\\]"
+    ]
+   ],
+   "live": "g3f-original",
+   "evidence_missing": [],
+   "sites_found": [
+    "src/radarena/r5_runner.py:187 (R5Runner.images)",
+    "src/radarena/r5_runner.py:188 (R5Runner.images)"
+   ],
+   "issues": [
+    [
+     "INFO",
+     "own views at detail=original; exemplar images stay at default ~1 MP"
+    ],
+    [
+     "INFO",
+     "joint judge sees report + image by design; anchoring measured live in (f)"
+    ],
+    [
+     "INFO",
+     "provider not pinned (max_price filter only): image handling can vary by provider"
+    ]
+   ],
+   "static_status": "PASS",
+   "render": {
+    "image_parts": [
+     {
+      "message": 1,
+      "detail": "original",
+      "mime": "image/png",
+      "chars": 2859634
+     },
+     {
+      "message": 1,
+      "detail": "original",
+      "mime": "image/png",
+      "chars": 2859634
+     },
+     {
+      "message": 1,
+      "detail": null,
+      "mime": "image/jpeg",
+      "chars": 153447
+     },
+     {
+      "message": 1,
+      "detail": null,
+      "mime": "image/jpeg",
+      "chars": 153447
+     },
+     {
+      "message": 1,
+      "detail": null,
+      "mime": "image/jpeg",
+      "chars": 153447
+     },
+     {
+      "message": 1,
+      "detail": null,
+      "mime": "image/jpeg",
+      "chars": 153447
+     }
+    ],
+    "claim_in_request": true,
+    "problems": []
+   }
+  },
+  {
+   "id": "r5.red_p4_exemplars",
+   "status_class": "active",
+   "r5": true,
+   "role": "Red attack images, P4 contrastive check (Terra), exemplar images",
+   "model": "google/gemini-3-flash-preview (Red), openai/gpt-6.1-terra (P4 contrastive_model)",
+   "sites": [
+    "src/radarena/r5_runner.py::R5Runner.prepared",
+    "src/radarena/r5_runner.py::R5Runner.ex_images"
+   ],
+   "image_format": "JPEG q90, grayscale",
+   "resize_in_code": "thumbnail to <= r5.image_max_side (1024) px",
+   "detail": "default (provider ~1 MP for Gemini)",
+   "views_per_call": 2,
+   "max_views": "frontal + lateral",
+   "claim_in_image_prompt": "by_design (Red edits the report; P4 shows version A/B)",
+   "max_tokens": "Red 4096 -> 8192; P4 2048 -> 8192 (trace)",
+   "reasoning": "trace (Gemini medium, Terra medium)",
+   "routing": "OpenRouter, provider.max_price only",
+   "evidence": [
+    [
+     "src/radarena/r5_runner.py",
+     "im\\.thumbnail\\(\\(side, side\\)\\)"
+    ],
+    [
+     "configs/r5_coevolution.json",
+     "\"image_max_side\": 1024"
+    ],
+    [
+     "configs/r5_coevolution.json",
+     "\"contrastive_model\": \"openai/gpt-6.1-terra\""
+    ]
+   ],
+   "live": "g3f-default, terra",
+   "evidence_missing": [],
+   "sites_found": [
+    "src/radarena/r5_runner.py:194 (R5Runner.ex_images)"
+   ],
+   "issues": [
+    [
+     "WARN",
+     "Gemini at default detail: provider downsizes to ~1 MP (~1,088 tokens) [hidden effect 1]"
+    ],
+    [
+     "INFO",
+     "joint judge sees report + image by design; anchoring measured live in (f)"
+    ],
+    [
+     "INFO",
+     "provider not pinned (max_price filter only): image handling can vary by provider"
+    ]
+   ],
+   "static_status": "WARN",
+   "render": {
+    "image_parts": [
+     {
+      "message": 1,
+      "detail": null,
+      "mime": "image/jpeg",
+      "chars": 153447
+     },
+     {
+      "message": 1,
+      "detail": null,
+      "mime": "image/jpeg",
+      "chars": 153447
+     }
+    ],
+    "claim_in_request": true,
+    "problems": []
+   }
+  },
+  {
+   "id": "eval_common.inspect",
+   "status_class": "frozen (S4/S5/R1/S1c)",
+   "r5": false,
+   "role": "image reader (inspector) whose text is evidence",
+   "model": "qwen/qwen3-vl-30b-a3b-instruct",
+   "sites": [
+    "scripts/eval_common.py::RealBackend.inspect"
+   ],
+   "image_format": "native PNG (case file bytes)",
+   "resize_in_code": "none",
+   "detail": "none sent",
+   "views_per_call": 1,
+   "max_views": "2 (collect_evidence [:max_views]; 3-view studies lose one)",
+   "claim_in_image_prompt": "yes (question_policy focused: question built from the candidate claim)",
+   "max_tokens": "inspector_max_tokens 384",
+   "reasoning": "none (Qwen3-VL instruct)",
+   "routing": "OpenRouter, provider.max_price only",
+   "evidence": [
+    [
+     "scripts/eval_common.py",
+     "images=\\[self\\.dspy\\.Image\\.from_path\\(image_path\\)\\]"
+    ],
+    [
+     "scripts/eval_common.py",
+     "\\[:max_views\\]"
+    ],
+    [
+     "configs/s5_heldout_eval.json",
+     "\"inspector_max_tokens\": 384"
+    ],
+    [
+     "configs/s5_heldout_eval.json",
+     "\"max_views\": 2"
+    ]
+   ],
+   "live": "qwen30b",
+   "evidence_missing": [],
+   "sites_found": [
+    "scripts/eval_common.py:424 (RealBackend.inspect)"
+   ],
+   "issues": [
+    [
+     "FAIL",
+     "candidate claim is in the image reader's prompt: reader echoes it [hidden effect 7]"
+    ],
+    [
+     "FAIL",
+     "image reader max_tokens 384 < 768: free-text reads truncate [hidden effect 4]"
+    ],
+    [
+     "WARN",
+     "one view per call: frontal and lateral read separately and can disagree [hidden effect 6]"
+    ],
+    [
+     "WARN",
+     "max_views 2 drops a view for 3-image studies (195/3851 IU studies) [hidden effect 6]"
+    ],
+    [
+     "INFO",
+     "provider not pinned (max_price filter only): image handling can vary by provider"
+    ]
+   ],
+   "static_status": "FAIL",
+   "render": {
+    "image_parts": [
+     {
+      "message": 1,
+      "detail": null,
+      "mime": "image/png",
+      "chars": 2859634
+     }
+    ],
+    "claim_in_request": true,
+    "problems": []
+   }
+  },
+  {
+   "id": "eval_common.direct_red",
+   "status_class": "frozen (S4/S5/R1/S1c)",
+   "r5": false,
+   "role": "direct-image judge / Red",
+   "model": "google/gemini-3-flash-preview",
+   "sites": [
+    "scripts/eval_common.py::RealBackend.direct_check",
+    "scripts/eval_common.py::RealBackend.red_attack"
+   ],
+   "image_format": "native PNG",
+   "resize_in_code": "none",
+   "detail": "default (provider ~1 MP)",
+   "views_per_call": "all supplied (1-3)",
+   "max_views": "none (all image_paths)",
+   "claim_in_image_prompt": "by_design",
+   "max_tokens": "2048 (legacy for frozen runs)",
+   "reasoning": "legacy: effort minimal, exclude true (0 reasoning tokens)",
+   "routing": "OpenRouter, provider.max_price only",
+   "evidence": [
+    [
+     "scripts/eval_common.py",
+     "images=\\[self\\.dspy\\.Image\\.from_path\\(p\\) for p in image_paths\\]"
+    ],
+    [
+     "scripts/eval_common.py",
+     "\"google/gemini-3-flash-preview\": \\{\"effort\": \"minimal\", \"exclude\": True\\}"
+    ]
+   ],
+   "evidence_missing": [],
+   "sites_found": [
+    "scripts/eval_common.py:439 (RealBackend.direct_check)",
+    "scripts/eval_common.py:448 (RealBackend.red_attack)"
+   ],
+   "issues": [
+    [
+     "WARN",
+     "Gemini at default detail: provider downsizes to ~1 MP (~1,088 tokens) [hidden effect 1]"
+    ],
+    [
+     "INFO",
+     "joint judge sees report + image by design; anchoring measured live in (f)"
+    ],
+    [
+     "WARN",
+     "Gemini 3 Flash at effort minimal returns 0 reasoning tokens [hidden effect 2]"
+    ],
+    [
+     "WARN",
+     "reasoning excluded from responses (not profile-aware) [hidden effect 2]"
+    ],
+    [
+     "INFO",
+     "provider not pinned (max_price filter only): image handling can vary by provider"
+    ]
+   ],
+   "static_status": "WARN",
+   "render": {
+    "image_parts": [
+     {
+      "message": 1,
+      "detail": null,
+      "mime": "image/png",
+      "chars": 2859634
+     },
+     {
+      "message": 1,
+      "detail": null,
+      "mime": "image/png",
+      "chars": 2859634
+     }
+    ],
+    "claim_in_request": true,
+    "problems": []
+   }
+  },
+  {
+   "id": "run_heldout_eval",
+   "status_class": "frozen (S5)",
+   "r5": false,
+   "role": "S5 harness (uses eval_common)",
+   "model": "see eval_common.*",
+   "sites": [
+    "scripts/run_heldout_eval.py"
+   ],
+   "image_format": "via eval_common",
+   "resize_in_code": "none",
+   "detail": "default",
+   "views_per_call": "1 (inspector)",
+   "max_views": "2",
+   "claim_in_image_prompt": "yes (focused question)",
+   "max_tokens": "384 inspector",
+   "reasoning": "legacy",
+   "routing": "OpenRouter, provider.max_price only",
+   "evidence": [
+    [
+     "scripts/run_heldout_eval.py",
+     "collect_evidence"
+    ]
+   ],
+   "evidence_missing": [],
+   "sites_found": [],
+   "issues": [
+    [
+     "INFO",
+     "provider not pinned (max_price filter only): image handling can vary by provider"
+    ]
+   ],
+   "static_status": "PASS"
+  },
+  {
+   "id": "open_online",
+   "status_class": "frozen (S3 open-online)",
+   "r5": false,
+   "role": "Blue planner->inspector, Red, reviewer",
+   "model": "config models (Gemini/Qwen)",
+   "sites": [
+    "src/radarena/open_online.py"
+   ],
+   "image_format": "native PNG",
+   "resize_in_code": "none",
+   "detail": "default",
+   "views_per_call": "all study images",
+   "max_views": "none",
+   "claim_in_image_prompt": "derived (questions planned from the candidate; [:2] of 3 planned)",
+   "max_tokens": "2048",
+   "reasoning": "legacy",
+   "routing": "OpenRouter, provider.max_price only",
+   "evidence": [
+    [
+     "src/radarena/open_online.py",
+     "\\)\\[:2\\] or \\["
+    ],
+    [
+     "src/radarena/open_online.py",
+     "images=\\[dspy\\.Image\\.from_path\\(p\\) for p in s\\['image_paths'\\]\\]"
+    ]
+   ],
+   "evidence_missing": [],
+   "sites_found": [
+    "src/radarena/open_online.py:345 (run.blue)",
+    "src/radarena/open_online.py:363 (run.generate_attack)",
+    "src/radarena/open_online.py:408 (run.measured_gate.judge_gate)",
+    "src/radarena/open_online.py:440 (run.judge)"
+   ],
+   "issues": [
+    [
+     "WARN",
+     "Gemini at default detail: provider downsizes to ~1 MP (~1,088 tokens) [hidden effect 1]"
+    ],
+    [
+     "WARN",
+     "image question is derived from the candidate report (claim can leak) [hidden effect 7]"
+    ],
+    [
+     "INFO",
+     "provider not pinned (max_price filter only): image handling can vary by provider"
+    ]
+   ],
+   "static_status": "WARN"
+  },
+  {
+   "id": "lineages",
+   "status_class": "frozen (S3/S3b; R5 overrides images)",
+   "r5": false,
+   "role": "S3 lineage Red/Blue",
+   "model": "config models (S3: google/gemini-3-flash-preview)",
+   "sites": [
+    "src/radarena/lineages.py::LineageRunner.images"
+   ],
+   "image_format": "native PNG",
+   "resize_in_code": "none",
+   "detail": "default",
+   "views_per_call": "all study images",
+   "max_views": "none",
+   "claim_in_image_prompt": "by_design / derived",
+   "max_tokens": "2048 (Red 4096)",
+   "reasoning": "per config (legacy for frozen)",
+   "routing": "OpenRouter, provider.max_price only",
+   "evidence": [
+    [
+     "src/radarena/lineages.py",
+     "def images\\(self, s\\):\\s+return \\[dspy\\.Image\\.from_path\\(p\\) for p in s\\['image_paths'\\]\\]"
+    ]
+   ],
+   "evidence_missing": [],
+   "sites_found": [
+    "src/radarena/lineages.py:657 (LineageRunner.images)"
+   ],
+   "issues": [
+    [
+     "WARN",
+     "Gemini at default detail: provider downsizes to ~1 MP (~1,088 tokens) [hidden effect 1]"
+    ],
+    [
+     "INFO",
+     "joint judge sees report + image by design; anchoring measured live in (f)"
+    ],
+    [
+     "INFO",
+     "provider not pinned (max_price filter only): image handling can vary by provider"
+    ]
+   ],
+   "static_status": "WARN"
+  },
+  {
+   "id": "blue_gym",
+   "status_class": "active (Blue gym)",
+   "r5": false,
+   "role": "gym Blue + exemplar images",
+   "model": "config blue_gym models (Gemini 3 Flash)",
+   "sites": [
+    "scripts/run_blue_gym.py::Backend.image",
+    "scripts/run_blue_gym.py"
+   ],
+   "image_format": "JPEG q90",
+   "resize_in_code": "thumbnail to image_max_side 1024",
+   "detail": "default",
+   "views_per_call": "max_views 2",
+   "max_views": "2",
+   "claim_in_image_prompt": "by_design",
+   "max_tokens": "2048 -> 8192 trace",
+   "reasoning": "trace",
+   "routing": "OpenRouter, provider.max_price only",
+   "evidence": [
+    [
+     "scripts/run_blue_gym.py",
+     "im\\.thumbnail\\(\\(side, side\\)\\)"
+    ],
+    [
+     "configs/blue_gym.json",
+     "\"image_max_side\": 1024"
+    ]
+   ],
+   "evidence_missing": [],
+   "sites_found": [
+    "scripts/run_blue_gym.py:74 (GymBackend.image)",
+    "scripts/run_blue_gym.py:80 (GymBackend.image)"
+   ],
+   "issues": [
+    [
+     "WARN",
+     "Gemini at default detail: provider downsizes to ~1 MP (~1,088 tokens) [hidden effect 1]"
+    ],
+    [
+     "INFO",
+     "joint judge sees report + image by design; anchoring measured live in (f)"
+    ],
+    [
+     "INFO",
+     "provider not pinned (max_price filter only): image handling can vary by provider"
+    ]
+   ],
+   "static_status": "WARN",
+   "render": {
+    "image_parts": [
+     {
+      "message": 1,
+      "detail": null,
+      "mime": "image/jpeg",
+      "chars": 153447
+     },
+     {
+      "message": 1,
+      "detail": null,
+      "mime": "image/jpeg",
+      "chars": 153447
+     }
+    ],
+    "claim_in_request": true,
+    "problems": []
+   }
+  },
+  {
+   "id": "legacy_pilots",
+   "status_class": "legacy (pilots S1/S2, CLI, live demo)",
+   "r5": false,
+   "role": "Red/Blue/judge pilots",
+   "model": "config models",
+   "sites": [
+    "src/radarena/live_runner.py",
+    "src/radarena/cli.py",
+    "src/radarena/batch.py",
+    "src/radarena/learning.py",
+    "src/radarena/evaluate.py",
+    "src/radarena/judge.py",
+    "scripts/compare_stronger_blue.py",
+    "scripts/pilot_medgemma2.py",
+    "scripts/recover_batch_reviews.py",
+    "scripts/run_vlm_matrix.py",
+    "src/radarena/trajectory.py"
+   ],
+   "image_format": "native PNG",
+   "resize_in_code": "none",
+   "detail": "default",
+   "views_per_call": "all study images (vlm_matrix: 1)",
+   "max_views": "none",
+   "claim_in_image_prompt": "by_design / derived",
+   "max_tokens": "2048 (vlm matrix 1024)",
+   "reasoning": "legacy",
+   "routing": "OpenRouter, provider.max_price only",
+   "evidence": [],
+   "evidence_missing": [],
+   "sites_found": [
+    "src/radarena/batch.py:112 (run_batch)",
+    "src/radarena/cli.py:264 (run_demo)",
+    "src/radarena/evaluate.py:31 (verify_case)",
+    "src/radarena/judge.py:194 (run_judge)",
+    "src/radarena/learning.py:174 (run_learning.verify)",
+    "src/radarena/learning.py:184 (run_learning.attack)",
+    "src/radarena/live_runner.py:114 (DemoRunner.images)",
+    "scripts/compare_stronger_blue.py:76 (main)",
+    "scripts/pilot_medgemma2.py:129 (main)",
+    "scripts/recover_batch_reviews.py:53 (main)",
+    "scripts/run_vlm_matrix.py:334 (execute.collect)",
+    "scripts/run_vlm_matrix.py:341 (execute.collect)"
+   ],
+   "issues": [
+    [
+     "INFO",
+     "joint judge sees report + image by design; anchoring measured live in (f)"
+    ],
+    [
+     "INFO",
+     "provider not pinned (max_price filter only): image handling can vary by provider"
+    ]
+   ],
+   "static_status": "PASS"
+  },
+  {
+   "id": "run_blind_checklist",
+   "status_class": "frozen (R2)",
+   "r5": false,
+   "role": "report-blind checklist reader",
+   "model": "config",
+   "sites": [
+    "scripts/run_blind_checklist.py"
+   ],
+   "image_format": "native PNG (raw messages)",
+   "resize_in_code": "none",
+   "detail": "none sent (default)",
+   "views_per_call": "per script",
+   "max_views": "-",
+   "claim_in_image_prompt": "no (report-blind)",
+   "max_tokens": "per script",
+   "reasoning": "legacy",
+   "routing": "OpenRouter, provider.max_price only",
+   "evidence": [
+    [
+     "scripts/run_blind_checklist.py",
+     "data:image/png;base64"
+    ]
+   ],
+   "evidence_missing": [],
+   "sites_found": [
+    "scripts/run_blind_checklist.py:156 (call_read)"
+   ],
+   "issues": [
+    [
+     "INFO",
+     "provider not pinned (max_price filter only): image handling can vary by provider"
+    ]
+   ],
+   "static_status": "PASS"
+  },
+  {
+   "id": "eval_v4_checkers",
+   "status_class": "active (eval v4, read-only here)",
+   "r5": false,
+   "role": "eval v4 P4 checkers",
+   "model": "Gemini 3 Flash (native, detail original), GPT-6.1 Terra (JPEG)",
+   "sites": [
+    "scripts/build_eval_v4.py"
+   ],
+   "image_format": "Gemini: native PNG; Terra: <=1024 JPEG",
+   "resize_in_code": "Terra: 1024 thumbnail",
+   "detail": "Gemini original; Terra default",
+   "views_per_call": 2,
+   "max_views": "frontal + lateral",
+   "claim_in_image_prompt": "by_design (A/B versions)",
+   "max_tokens": "per script",
+   "reasoning": "per script",
+   "routing": "OpenRouter, provider.max_price only",
+   "evidence": [
+    [
+     "scripts/build_eval_v4.py",
+     "\"detail\": \"original\""
+    ]
+   ],
+   "evidence_missing": [],
+   "sites_found": [
+    "scripts/build_eval_v4.py:848 (image_part)",
+    "scripts/build_eval_v4.py:850 (image_part)"
+   ],
+   "issues": [
+    [
+     "INFO",
+     "joint judge sees report + image by design; anchoring measured live in (f)"
+    ],
+    [
+     "INFO",
+     "provider not pinned (max_price filter only): image handling can vary by provider"
+    ]
+   ],
+   "static_status": "PASS"
+  },
+  {
+   "id": "judge_v2",
+   "status_class": "new (judge v2 panel, default off; read-only here)",
+   "r5": false,
+   "role": "judge panel (two statements A/B + images)",
+   "model": "google/gemini-3-flash-preview, openai/gpt-6.1-terra (vision judges)",
+   "sites": [
+    "src/radarena/judge_v2.py"
+   ],
+   "image_format": "native 8-bit grayscale PNG: case file bytes unchanged (re-encoded only if not L-mode PNG or max_side set)",
+   "resize_in_code": "none by default (max_side optional)",
+   "detail": "original for every vision judge (Gemini and Terra)",
+   "views_per_call": "all study images",
+   "max_views": "none",
+   "claim_in_image_prompt": "by_design (statement 1/2 in both orders)",
+   "max_tokens": "per caller",
+   "reasoning": "per caller",
+   "routing": "OpenRouter, provider.max_price only",
+   "evidence": [
+    [
+     "src/radarena/judge_v2.py",
+     "def image_part\\(path, detail=\"original\", max_side=None\\)"
+    ],
+    [
+     "src/radarena/judge_v2.py",
+     "data = raw  # already an 8-bit grayscale PNG: send the file bytes unchanged"
+    ]
+   ],
+   "extra_notes": "detail=original on GPT-6.1 Terra is untested by this preflight (Terra was measured at default detail on <=1024 JPEG).",
+   "evidence_missing": [],
+   "sites_found": [
+    "src/radarena/judge_v2.py:108 (_png_data_uri)",
+    "src/radarena/judge_v2.py:118 (image_part)"
+   ],
+   "issues": [
+    [
+     "INFO",
+     "joint judge sees report + image by design; anchoring measured live in (f)"
+    ],
+    [
+     "WARN",
+     "detail=original on GPT-6.1 Terra is untested by this preflight (Terra was measured at default detail on <=1024 JPEG)."
+    ],
+    [
+     "INFO",
+     "provider not pinned (max_price filter only): image handling can vary by provider"
+    ]
+   ],
+   "static_status": "WARN"
+  },
+  {
+   "id": "sf_lib",
+   "status_class": "probes (special forces)",
+   "r5": false,
+   "role": "probe (forced-choice JSON)",
+   "model": "any approved",
+   "sites": [
+    "runs/_scratch/sf_lib/sfcommon.py",
+    "runs/_scratch/sf_lib/run_p6p7.py"
+   ],
+   "image_format": "JPEG q90",
+   "resize_in_code": "thumbnail 1024",
+   "detail": "default (P8 adds original)",
+   "views_per_call": "1 (frontal) or 2",
+   "max_views": "-",
+   "claim_in_image_prompt": "per probe",
+   "max_tokens": "256-1024",
+   "reasoning": "own bodies: exclude true (not profile-aware)",
+   "routing": "OpenRouter, provider.max_price only",
+   "evidence": [
+    [
+     "runs/_scratch/sf_lib/sfcommon.py",
+     "im\\.thumbnail\\(\\(1024, 1024\\)\\)"
+    ],
+    [
+     "runs/_scratch/sf_lib/sfcommon.py",
+     "\"exclude\": True"
+    ]
+   ],
+   "live": "g35f, qwen235b",
+   "evidence_missing": [],
+   "sites_found": [
+    "runs/_scratch/sf_lib/run_p6p7.py:40 (vimg)",
+    "runs/_scratch/sf_lib/sfcommon.py:98 (data_uri)",
+    "runs/_scratch/sf_lib/sfcommon.py:102 (img)"
+   ],
+   "issues": [
+    [
+     "WARN",
+     "reasoning excluded from responses (not profile-aware) [hidden effect 2]"
+    ],
+    [
+     "INFO",
+     "provider not pinned (max_price filter only): image handling can vary by provider"
+    ]
+   ],
+   "static_status": "WARN"
+  },
+  {
+   "id": "sf_medgemma_modal",
+   "status_class": "probes (P1 MedGemma)",
+   "r5": false,
+   "role": "probe (forced-choice, free text out)",
+   "model": "google/medgemma-2-E4B-it",
+   "sites": [
+    "runs/_scratch/sf_lib/sf_medgemma_modal.py"
+   ],
+   "image_format": "JPEG <=1024 bytes (P1 jobs)",
+   "resize_in_code": "1024 thumbnail (client) + processor resize",
+   "detail": "n/a",
+   "views_per_call": 1,
+   "max_views": "-",
+   "claim_in_image_prompt": "no",
+   "max_tokens": "max_new_tokens 40 (default)",
+   "reasoning": "none (enable_thinking False)",
+   "routing": "Modal L4",
+   "evidence": [
+    [
+     "runs/_scratch/sf_lib/sf_medgemma_modal.py",
+     "max_new_tokens: int = 40"
+    ]
+   ],
+   "evidence_missing": [],
+   "sites_found": [
+    "runs/_scratch/sf_lib/sf_medgemma_modal.py:41 (Worker.run_chunk)",
+    "runs/_scratch/sf_lib/sf_medgemma_modal.py:64 (main)"
+   ],
+   "issues": [
+    [
+     "FAIL",
+     "max_new_tokens 40 truncates free-text answers (P1 MedGemma rows cut mid-sentence)"
+    ]
+   ],
+   "static_status": "FAIL"
+  },
+  {
+   "id": "modal.medgemma2_e4b",
+   "status_class": "active tool (Modal)",
+   "r5": false,
+   "role": "image tool",
+   "model": "google/medgemma-2-E4B-it",
+   "sites": [
+    "deploy/medgemma2_modal.py",
+    "src/radarena/medgemma.py"
+   ],
+   "image_format": "bytes as sent (native PNG from dspy.Image data URL)",
+   "resize_in_code": "none client-side",
+   "detail": "n/a",
+   "processor_image_size": "measured live (processor.json)",
+   "visual_token_cap": "measured live",
+   "views_per_call": "1-2",
+   "max_views": "2",
+   "claim_in_image_prompt": "depends on caller question",
+   "max_tokens": "max_new_tokens <= 512 (client sends 512)",
+   "reasoning": "none (enable_thinking False)",
+   "routing": "Modal L4, pinned revision",
+   "evidence": [
+    [
+     "deploy/medgemma2_modal.py",
+     "Answer the focused image question using only these views\\. \\\"\\s+\\\"Describe visible evidence and uncertainty\\. Do not infer missing history\\. \\\"\\s+\\\"Do not give treatment advice\\. Question: \\\" \\+ question"
+    ],
+    [
+     "deploy/medgemma2_modal.py",
+     "\"image_token_budget\": \"processor default\""
+    ]
+   ],
+   "live": "medgemma2-e4b",
+   "evidence_missing": [],
+   "sites_found": [
+    "deploy/medgemma2_modal.py:79 (MedGemma2.inspect)"
+   ],
+   "issues": [],
+   "static_status": "PASS"
+  },
+  {
+   "id": "s1b_followup_modal_inspector",
+   "status_class": "frozen (S1b / follow-up)",
+   "r5": false,
+   "role": "image reader (Modal inspector) whose text is evidence",
+   "model": "config model (Qwen2.5-VL-32B / MedGemma on Modal)",
+   "sites": [
+    "scripts/run_followup_experiments.py::main",
+    "scripts/run_s1b_inspector.py"
+   ],
+   "image_format": "native PNG bytes",
+   "resize_in_code": "none client-side (worker processor caps)",
+   "detail": "n/a",
+   "views_per_call": 1,
+   "max_views": "all views, one call each",
+   "claim_in_image_prompt": "yes (focused arm: focused_question(candidate))",
+   "max_tokens": "384",
+   "reasoning": "none",
+   "routing": "Modal",
+   "evidence": [
+    [
+     "scripts/run_followup_experiments.py",
+     "worker\\.inspect\\.remote\\(images=\\[raw\\],question=question,max_new_tokens=384\\)"
+    ],
+    [
+     "scripts/run_followup_experiments.py",
+     "focused_question\\(case\\['candidate'\\]\\)"
+    ]
+   ],
+   "evidence_missing": [],
+   "sites_found": [
+    "scripts/run_followup_experiments.py:153 (main)",
+    "scripts/run_s1b_inspector.py:66 (smoke)",
+    "scripts/run_s1b_inspector.py:91 (collect)"
+   ],
+   "issues": [
+    [
+     "FAIL",
+     "candidate claim is in the image reader's prompt: reader echoes it [hidden effect 7]"
+    ],
+    [
+     "FAIL",
+     "image reader max_tokens 384 < 768: free-text reads truncate [hidden effect 4]"
+    ],
+    [
+     "WARN",
+     "one view per call: frontal and lateral read separately and can disagree [hidden effect 6]"
+    ]
+   ],
+   "static_status": "FAIL"
+  },
+  {
+   "id": "modal.medgemma26",
+   "status_class": "tool (Modal)",
+   "r5": false,
+   "role": "image tool",
+   "model": "google/medgemma-2-26B-A4B-it",
+   "sites": [
+    "deploy/medgemma26_modal.py"
+   ],
+   "image_format": "bytes as sent",
+   "resize_in_code": "none client-side",
+   "detail": "n/a",
+   "processor_image_size": "processor default (not verified live)",
+   "visual_token_cap": "280 per image (declared in worker)",
+   "views_per_call": "1-2",
+   "max_views": "2",
+   "claim_in_image_prompt": "depends on caller question",
+   "max_tokens": "<= 512 (384 default)",
+   "reasoning": "none",
+   "routing": "Modal, pinned revision",
+   "evidence": [
+    [
+     "deploy/medgemma26_modal.py",
+     "processor default \\(280 per image\\)"
+    ]
+   ],
+   "evidence_missing": [],
+   "sites_found": [
+    "deploy/medgemma26_modal.py:6 (<module>)",
+    "deploy/medgemma26_modal.py:119 (MedicalInspector.inspect)"
+   ],
+   "issues": [],
+   "static_status": "PASS"
+  },
+  {
+   "id": "modal.maira2",
+   "status_class": "tool (Modal)",
+   "r5": false,
+   "role": "native findings generator",
+   "model": "microsoft/maira-2",
+   "sites": [
+    "deploy/maira_modal.py"
+   ],
+   "image_format": "bytes as sent",
+   "resize_in_code": "none client-side",
+   "detail": "n/a",
+   "processor_image_size": "MAIRA-2 processor (RAD-DINO 518x518 crop; not verified live)",
+   "visual_token_cap": "fixed by RAD-DINO patch grid (not verified live)",
+   "views_per_call": "frontal + optional lateral",
+   "max_views": "2",
+   "claim_in_image_prompt": "no (question ignored; native findings mode)",
+   "max_tokens": "<= 384",
+   "reasoning": "none",
+   "routing": "Modal, pinned revision",
+   "evidence": [
+    [
+     "deploy/maira_modal.py",
+     "\"question_used\": False"
+    ]
+   ],
+   "evidence_missing": [],
+   "sites_found": [],
+   "issues": [],
+   "static_status": "PASS"
+  },
+  {
+   "id": "modal.chexagent",
+   "status_class": "tool (Modal)",
+   "r5": false,
+   "role": "native findings generator",
+   "model": "StanfordAIMI/CheXagent-2-3b",
+   "sites": [
+    "deploy/chexagent_modal.py"
+   ],
+   "image_format": "re-encoded PNG",
+   "resize_in_code": "none client-side",
+   "detail": "n/a",
+   "processor_image_size": "512x512 (official transform)",
+   "visual_token_cap": "fixed (512x512 input)",
+   "views_per_call": 1,
+   "max_views": "1",
+   "claim_in_image_prompt": "no (question replaced by official findings template)",
+   "max_tokens": "<= 384",
+   "reasoning": "none",
+   "routing": "Modal, pinned revision",
+   "evidence": [
+    [
+     "deploy/chexagent_modal.py",
+     "official 512x512 RGB resize/normalize"
+    ]
+   ],
+   "evidence_missing": [],
+   "sites_found": [
+    "deploy/chexagent_modal.py:5 (<module>)"
+   ],
+   "issues": [],
+   "static_status": "PASS"
+  },
+  {
+   "id": "modal.qwen25vl32b",
+   "status_class": "tool (Modal, S1b)",
+   "r5": false,
+   "role": "image tool",
+   "model": "Qwen/Qwen2.5-VL-32B-Instruct",
+   "sites": [
+    "deploy/qwen25vl32b_modal.py"
+   ],
+   "image_format": "bytes as sent",
+   "resize_in_code": "processor max_pixels 2048*28*28 (~1.6 MP per view)",
+   "detail": "n/a",
+   "processor_image_size": "<= 1,605,632 px (28-px patches)",
+   "visual_token_cap": "2048 tokens per view",
+   "views_per_call": "1-2",
+   "max_views": "2",
+   "claim_in_image_prompt": "depends on caller question",
+   "max_tokens": "<= 512",
+   "reasoning": "none",
+   "routing": "Modal A100-80GB",
+   "evidence": [
+    [
+     "deploy/qwen25vl32b_modal.py",
+     "MAX_PIXELS = 2048 \\* 28 \\* 28"
+    ]
+   ],
+   "evidence_missing": [],
+   "sites_found": [
+    "deploy/qwen25vl32b_modal.py:116 (Qwen25VL32B.inspect)"
+   ],
+   "issues": [],
+   "static_status": "PASS"
+  },
+  {
+   "id": "modal.lingshu",
+   "status_class": "tool (Modal)",
+   "r5": false,
+   "role": "image tool",
+   "model": "lingshu-medical-mllm/Lingshu-7B",
+   "sites": [
+    "deploy/lingshu_modal.py"
+   ],
+   "image_format": "bytes as sent",
+   "resize_in_code": "processor max_pixels 1024*28*28 (~0.8 MP per view)",
+   "detail": "n/a",
+   "processor_image_size": "<= 802,816 px",
+   "visual_token_cap": "1024 tokens per view",
+   "views_per_call": "1-2",
+   "max_views": "2",
+   "claim_in_image_prompt": "depends on caller question",
+   "max_tokens": "<= 512 (384 default)",
+   "reasoning": "none",
+   "routing": "Modal",
+   "evidence": [
+    [
+     "deploy/lingshu_modal.py",
+     "max_pixels=1024 \\* 28 \\* 28"
+    ]
+   ],
+   "evidence_missing": [],
+   "sites_found": [
+    "deploy/lingshu_modal.py:6 (<module>)",
+    "deploy/lingshu_modal.py:119 (MedicalInspector.inspect)"
+   ],
+   "issues": [],
+   "static_status": "PASS"
+  }
+ ],
+ "uncovered_sites": [],
+ "uncovered_issues": [],
+ "n_sites": 45,
+ "renders": {
+  "R5ImageVerify (r5.blue)": {
+   "image_parts": [
+    {
+     "message": 1,
+     "detail": "original",
+     "mime": "image/png",
+     "chars": 2859634
+    },
+    {
+     "message": 1,
+     "detail": "original",
+     "mime": "image/png",
+     "chars": 2859634
+    },
+    {
+     "message": 1,
+     "detail": null,
+     "mime": "image/jpeg",
+     "chars": 153447
+    },
+    {
+     "message": 1,
+     "detail": null,
+     "mime": "image/jpeg",
+     "chars": 153447
+    },
+    {
+     "message": 1,
+     "detail": null,
+     "mime": "image/jpeg",
+     "chars": 153447
+    },
+    {
+     "message": 1,
+     "detail": null,
+     "mime": "image/jpeg",
+     "chars": 153447
+    }
+   ],
+   "claim_in_request": true,
+   "problems": []
+  },
+  "R5Contrastive (r5 P4)": {
+   "image_parts": [
+    {
+     "message": 1,
+     "detail": null,
+     "mime": "image/jpeg",
+     "chars": 153447
+    },
+    {
+     "message": 1,
+     "detail": null,
+     "mime": "image/jpeg",
+     "chars": 153447
+    }
+   ],
+   "claim_in_request": true,
+   "problems": []
+  },
+  "InspectImage (eval_common.inspect, focused)": {
+   "image_parts": [
+    {
+     "message": 1,
+     "detail": null,
+     "mime": "image/png",
+     "chars": 2859634
+    }
+   ],
+   "claim_in_request": true,
+   "problems": []
+  },
+  "DirectImageCheck (eval_common.direct_check)": {
+   "image_parts": [
+    {
+     "message": 1,
+     "detail": null,
+     "mime": "image/png",
+     "chars": 2859634
+    },
+    {
+     "message": 1,
+     "detail": null,
+     "mime": "image/png",
+     "chars": 2859634
+    }
+   ],
+   "claim_in_request": true,
+   "problems": []
+  },
+  "GymImageCheck (blue_gym)": {
+   "image_parts": [
+    {
+     "message": 1,
+     "detail": null,
+     "mime": "image/jpeg",
+     "chars": 153447
+    },
+    {
+     "message": 1,
+     "detail": null,
+     "mime": "image/jpeg",
+     "chars": 153447
+    }
+   ],
+   "claim_in_request": true,
+   "problems": []
+  }
+ },
+ "image_stats": {
+  "native": {
+   "n": 24,
+   "formats": [
+    "PNG/L"
+   ],
+   "width_range": [
+    2040,
+    2496
+   ],
+   "height_range": [
+    2048,
+    2496
+   ],
+   "bytes_median": 1817243
+  },
+  "jpeg1024": {
+   "dims_sample": [
+    [
+     997,
+     1024
+    ],
+    [
+     894,
+     1024
+    ],
+    [
+     1024,
+     1024
+    ],
+    [
+     1024,
+     1024
+    ],
+    [
+     1024,
+     840
+    ],
+    [
+     848,
+     1024
+    ]
+   ]
+  }
+ },
+ "dataset_views": {
+  "studies": 3851,
+  "more_than_2_images": 195,
+  "no_frontal": 162,
+  "single_image": 446
+ }
+}

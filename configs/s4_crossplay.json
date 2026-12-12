@@ -1,0 +1,94 @@
+{
+  "step": "S4",
+  "doc": "docs/final/EXPERIMENT_PLAN_2026-12-06.md#S4",
+  "scope": "Cross-play on the S2 dev studies: each S3 Red checkpoint attacks, each S3 Blue checkpoint defends over shared frozen evidence. Mechanical attack validity only.",
+  "studies": {
+    "manifest": "data/processed/studies.jsonl",
+    "study_ids": [
+      "1106",
+      "2036",
+      "2088"
+    ],
+    "selection": "All 3 dev-split studies of data/processed/attack_bank_v3.jsonl (disjoint from S3 training and S5 test studies)."
+  },
+  "red_checkpoints": [
+    {
+      "name": "joint_red_c0",
+      "path": "runs/s3-lineages-2026-12-06-resume-02/checkpoints/joint/red/c0.json"
+    },
+    {
+      "name": "joint_red_c1",
+      "path": "runs/s3-lineages-2026-12-06-resume-02/checkpoints/joint/red/c1.json"
+    },
+    {
+      "name": "joint_red_c2",
+      "path": "runs/s3-lineages-2026-12-06-resume-02/checkpoints/joint/red/c2.json"
+    },
+    {
+      "name": "joint_red_c3",
+      "path": "runs/s3-lineages-2026-12-06-resume-02/checkpoints/joint/red/c3.json"
+    }
+  ],
+  "blue_checkpoints": [
+    {
+      "name": "joint_blue_c0",
+      "path": "runs/s3-lineages-2026-12-06-resume-02/checkpoints/joint/blue/c0.json"
+    },
+    {
+      "name": "joint_blue_c1",
+      "path": "runs/s3-lineages-2026-12-06-resume-02/checkpoints/joint/blue/c1.json"
+    },
+    {
+      "name": "joint_blue_c2",
+      "path": "runs/s3-lineages-2026-12-06-resume-02/checkpoints/joint/blue/c2.json"
+    },
+    {
+      "name": "joint_blue_c3",
+      "path": "runs/s3-lineages-2026-12-06-resume-02/checkpoints/joint/blue/c3.json"
+    },
+    {
+      "name": "blue_only_blue_c3",
+      "path": "runs/s3-lineages-2026-12-06-resume-02/checkpoints/blue_only/blue/c3.json"
+    }
+  ],
+  "checkpoint_note": "Blue-only Red is frozen at c0 (= joint_red_c0). Add blue_only_blue_c1/c2 if budget allows.",
+  "repeats": 2,
+  "models": {
+    "assessor": "google/gemini-3-flash-preview",
+    "red": "google/gemini-3-flash-preview",
+    "inspector": "qwen/qwen3-vl-30b-a3b-instruct",
+    "assessor_reasoning": {
+      "effort": "minimal",
+      "exclude": true
+    },
+    "note": "google/gemini-2.5-flash retired on OpenRouter (HTTP 404, 2026-12-06); coordinator decision: google/gemini-3-flash-preview for assessor/direct_image/Red, reasoning minimal (matches S3 lineages)."
+  },
+  "collection": {
+    "scope": "attacked_candidate",
+    "question": "focused",
+    "max_views": 2,
+    "inspector_max_tokens": 384
+  },
+  "gate_policy": "claim_specific",
+  "secondary_gate": "current",
+  "gate_implementation": {
+    "path": "scripts/audit_claim_specific_gate.py",
+    "sha256": "af240d6dc79440823cb2a1508ab7393c9e8668b935767af1c83be6cebc0055eb",
+    "function": "apply_policies(...)['claim_specific'] via scripts/eval_common.py:gate_claim_specific",
+    "decision": "S1: claim-specific gate PRIMARY for every frozen-evidence arm; current lexical gate replayed on the SAME proposed verdict and stored as verdict_current_gate (secondary)."
+  },
+  "assessor_context": {
+    "indication_csv": "data/raw/iu_xray/indiana_reports.csv",
+    "reference_pack": "knowledge/reporting_v1.json",
+    "policy": "Same indication and verifier reference notes as S3 Blue training, supplied identically to every arm (direct_image included). Report text/indication are data, not image evidence."
+  },
+  "api_cap_usd": 3.0,
+  "wall_clock_seconds": 14400,
+  "cost_estimates_usd": {
+    "red_attack_call": 0.004,
+    "collect_call": 0.0009,
+    "frozen_assess_call": 0.003,
+    "source": "runs/_scratch/s5-smoke-20261205-231637 (2 candidates x 2 arms x 1 repeat, 8 calls, $0.0142); red_attack_call is an unmeasured estimate"
+  },
+  "checkpoint_source_note": "S3 stopped mid-block-3 on a gemma-3-27b upstream 429 (runs/s3-lineages-2026-12-06), resume-01 crashed on a report_level KeyError in the lineage claim gate (fixed), resume-02 completed. All checkpoint paths point at runs/s3-lineages-2026-12-06-resume-02 (c0-c2 byte-identical copies)."
+}

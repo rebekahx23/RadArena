@@ -1,0 +1,19 @@
+{
+ "version": "lora-blue-v1",
+ "doc": "reports/lora_blue.md",
+ "split": "configs/lora_blue_split.json",
+ "data": "runs/lora-blue-2026-12-06/ (scripts/lora_build_data.py)",
+ "model_stage1": {"repo": "Qwen/Qwen3-VL-8B-Instruct", "revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+                  "lora": "language-model linear layers only (q,k,v,o,gate,up,down), vision tower frozen", "dtype": "bf16",
+                  "gpu": "H100 (2.4x faster per item than A100-80GB in the smoke)"},
+ "image_budget": "frontal 1024 px and lateral 768 px longest edge (multiples of 32), native processor (no further resize); 1,408 visual tokens per study",
+ "readout": "answer-letter log-probabilities at the first assistant token (no sampling)",
+ "selection_rule_fixed_before_results": {
+   "data": "dev_select only (100 studies)",
+   "candidates": ["M1 lr 1e-4 epoch 1", "M1 lr 1e-4 epoch 2", "M2 lr 3e-4 epoch 1"],
+   "metric": "A/B balanced accuracy on trained families = mean(true_pick_original, decoy_pick_edited)",
+   "constraint": "decoy_drop (true_pick_original - decoy_pick_original) must not fall below the base model's",
+   "tiebreak": "blind-question balanced accuracy (all_blind)"
+ },
+ "eval_v4": "scored exactly once, for the selected adapter only, after the dev_report numbers are written"
+}

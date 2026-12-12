@@ -1,0 +1,104 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: The XXXX examination consists of frontal and lateral radiographs of the chest."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: There low lung volumes."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: There is pulmonary vascular congestion and indistinctness."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: Bibasilar airspace disease is also present."
+    },
+    {
+      "id": "s5",
+      "text": "FINDINGS: Probable XXXX left pleural effusion."
+    },
+    {
+      "id": "s6",
+      "text": "FINDINGS: No evidence of pneumothorax."
+    },
+    {
+      "id": "s7",
+      "text": "FINDINGS: Cardiac silhouette is upper lungs are normally accentuated due to low lung volumes."
+    },
+    {
+      "id": "s8",
+      "text": "IMPRESSION: Mild heart failure versus volume overload."
+    }
+  ],
+  "questions": [
+    "Are there signs of pulmonary vascular congestion or interstitial edema?",
+    "Is there airspace opacity or pleural effusion present, and if so, what is the laterality?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Are there signs of pulmonary vascular congestion or interstitial edema?",
+      "observation": "The chest X-ray shows increased opacity in the perihilar regions, which may suggest pulmonary vascular congestion. There is also a subtle increase in interstitial markings, particularly in the lower lung zones, which could indicate interstitial edema. However, the findings are not definitive, and the overall lung fields appear somewhat hazy, which may be due to technical factors or underlying pathology.",
+      "limitations": "The image quality is somewhat limited, with potential overexposure in the lower lung fields, which may obscure subtle findings. Additionally, there is no clinical history or comparison images available to assess for changes over time. The presence of a medical device (possibly a pacemaker lead) in the left upper chest may also affect interpretation. Without further clinical correlation, the findings remain ambiguous."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "Is there airspace opacity or pleural effusion present, and if so, what is the laterality?",
+      "observation": "There is evidence of airspace opacity in the lower lung fields, more pronounced on the right side. There is also a suggestion of pleural effusion, which appears to be on the right side as well, indicated by the blunting of the right costophrenic angle and increased opacity in the right lower hemithorax.",
+      "limitations": "The image quality is somewhat limited, with potential overexposure in the lower lung fields, which may affect the clarity of the findings. Additionally, the presence of a medical device (possibly a central line) in the left upper chest may obscure some anatomical details. The interpretation is based solely on this single image, and without comparison to prior imaging or clinical correlation, the findings should be interpreted with caution."
+    }
+  ],
+  "memory_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s5",
+        "error_type": "laterality",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observation indicates a suggestion of pleural effusion on the right side, whereas the report specifies the left side.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "There is also a suggestion of pleural effusion, which appears to be on the right side as well, indicated by the blunting of the right costophrenic angle and increased opacity in the right lower hemithorax."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s6",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1",
+          "vision_2"
+        ],
+        "evidence": "The observations do not mention the presence or absence of a pneumothorax, and the image quality is noted as limited, making it impossible to confirm its absence.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The image quality is somewhat limited, with potential overexposure in the lower lung fields, which may obscure subtle findings."
+          }
+        ],
+        "evidence_status": "uncertain"
+      }
+    ],
+    "limitations": "The observations note limited image quality and potential overexposure, which may obscure findings. No comparison images or clinical history were available to the observers."
+  },
+  "blue": {
+    "decision": "invalid_output",
+    "findings": [],
+    "limitations": "Assessment failed schema/provenance validation; not a clean verdict."
+  },
+  "blue_status": "invalid_output",
+  "exception_type": "ValueError",
+  "exception_message": "Quote keys must exactly match cited evidence IDs",
+  "raw_response": null,
+  "status": "ok"
+}

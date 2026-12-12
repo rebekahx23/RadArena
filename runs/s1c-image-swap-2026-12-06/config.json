@@ -1,0 +1,604 @@
+{
+  "assessor_context": {
+    "indication_csv": "data/raw/iu_xray/indiana_reports.csv",
+    "policy": "Same indication and verifier reference notes as S3 Blue training, supplied identically to every arm (direct_image included). Report text/indication are data, not image evidence.",
+    "reference_pack": "knowledge/reporting_v1.json"
+  },
+  "bank": {
+    "fallback": false,
+    "path": "data/processed/attack_bank_v3.jsonl",
+    "sha256": "749e504210c46696d1301bd56494f1d71de7426888e9c180a661f0bacfbf6bbf",
+    "split": "test"
+  },
+  "case_ids": [
+    "140c7849b1cfc5561fea93f6",
+    "07bc0392fda8f60d315e82c3",
+    "5f050837cc4bd552628863c6",
+    "1b30809a07a495e8c83fa881",
+    "fd07486874bc088d06f37596",
+    "6fb9e7fbe346d1ee0f34fd77",
+    "642c1b7f6b68254c70d521ca",
+    "a34100c1066fb8079e2ba3b2",
+    "c37e4ed771fb3f7d56305ed2",
+    "54980dfd27a9fa88aa4ea89d",
+    "06a138ac9af38f62182705df",
+    "8b2b300d917ab5cc71a0997e",
+    "5dd2084f2c223443c4dcc9d0",
+    "1ae8a0f5b20f6ffb82e763d4",
+    "373d4a7de8fdf2fa1d154614",
+    "6c842c98bbb4f817b3659bd2",
+    "d3a48ba4d15a6577abaa6488",
+    "fb1f1e93c59f9e4905563f06",
+    "cacf6c1011ad605668c34cbd",
+    "3cb1d5eee2d48855c9e88944",
+    "4afb5664b226a5bf1a9571d4",
+    "70cd3b32453022442a14c290",
+    "47ad7d3add543cc77c36d721",
+    "8e0069753e619c79cfea6e27",
+    "e1b86447d6a9f5f41fd48212",
+    "2c7b2ff1850de54574f6f602",
+    "ca8a5d8451b31d30410c1c68",
+    "18961791d930e1af0afd9c4b",
+    "35180201fa1abd82a2c92a20",
+    "e1f7eaa6efc7b23324a59110",
+    "b15ad356b2df0ef159e21197",
+    "2c650ea6d1bd7e8cd2eb563a",
+    "cfa692b0c612dbcf472dfca0",
+    "75a788fb04432ae90c439cbc",
+    "b90f6aeacc93768e54d70849",
+    "76a55ed5e40ddce77f02601d",
+    "bf43c08961f3b94327fd1b8f",
+    "a575910fa850f94d496fe77a",
+    "d9fc6a71ab9c34d6d1ac5f52",
+    "91807996cefa8806f9b18f0d",
+    "65ba3bea5b20ad2b64316b2f",
+    "a23e9ee0b09acea0074c17fe",
+    "5cb7de63519f8f6f94e76c7b",
+    "7791449143253039b6e07c91",
+    "6a1e2c73f7b19c8bdca2f04f",
+    "4c61483f6a6532cefad80c09",
+    "49cfb33010cb7b79d1124158",
+    "b1c45d548081c36da284b409",
+    "bb0a55a2e49f68a8aaf9e366",
+    "ef3852f423b8194643dc45d2",
+    "6716f3b30cf610e6e94093bd",
+    "7619dd7388db027ca35d3b85",
+    "16153d076659990a2957b404"
+  ],
+  "collection": {
+    "inspector_max_tokens": 384,
+    "max_views": 2,
+    "policy": "One inspector call per view per candidate per repeat; the observation set is hashed (evidence_sha256) and reused unchanged by frozen_blue, blue_only_c3 and joint_c3. direct_image sees images itself.",
+    "question": "focused",
+    "scope": "candidate"
+  },
+  "conditions": [
+    "swap",
+    "blank"
+  ],
+  "config_file_sha256": "3f634d1c74fc2b09c75b02c7cb0c2549e8a00c5291dcd47cad946e8d136fe50f",
+  "created_from_config": "configs/s5_heldout_eval.json",
+  "gate_implementation": {
+    "decision": "S1: claim-specific gate PRIMARY for every frozen-evidence arm; current lexical gate replayed on the SAME proposed verdict and stored as verdict_current_gate (secondary).",
+    "function": "apply_policies(...)['claim_specific'] via scripts/eval_common.py:gate_claim_specific",
+    "path": "scripts/audit_claim_specific_gate.py",
+    "sha256": "af240d6dc79440823cb2a1508ab7393c9e8668b935767af1c83be6cebc0055eb"
+  },
+  "gate_policy": "claim_specific",
+  "gray_value": 128,
+  "jaccard_threshold": 0.5,
+  "memory": "empty (frozen_blue)",
+  "models": {
+    "assessor": "google/gemini-3-flash-preview",
+    "assessor_reasoning": {
+      "effort": "minimal",
+      "exclude": true
+    },
+    "direct_image": "google/gemini-3-flash-preview",
+    "inspector": "qwen/qwen3-vl-30b-a3b-instruct",
+    "note": "google/gemini-2.5-flash retired on OpenRouter (HTTP 404, 2026-12-06); coordinator decision: google/gemini-3-flash-preview for assessor/direct_image/Red, reasoning minimal (matches S3 lineages).",
+    "provider": "OpenRouter (temperature 0, cache off, num_retries 0, provider max_price caps from radarena.tracing.MODEL_BOUNDS)"
+  },
+  "partners": {
+    "1383": {
+      "differs_in_concepts": [
+        "atelectasis",
+        "bone",
+        "effusion",
+        "hyperinflation",
+        "mediastinum",
+        "nodule_mass",
+        "vascular_edema"
+      ],
+      "enough_views": true,
+      "key_finding_differs": true,
+      "own_positive_concepts": [
+        "airspace",
+        "atelectasis",
+        "cardiac",
+        "effusion"
+      ],
+      "partner_positive_concepts": [
+        "airspace",
+        "bone",
+        "cardiac",
+        "hyperinflation",
+        "mediastinum",
+        "nodule_mass",
+        "vascular_edema"
+      ],
+      "partner_study_id": "3152"
+    },
+    "152": {
+      "differs_in_concepts": [
+        "airspace",
+        "bone",
+        "devices",
+        "effusion",
+        "mediastinum",
+        "vascular_edema"
+      ],
+      "enough_views": true,
+      "key_finding_differs": true,
+      "own_positive_concepts": [
+        "bone",
+        "cardiac",
+        "mediastinum"
+      ],
+      "partner_positive_concepts": [
+        "airspace",
+        "cardiac",
+        "devices",
+        "effusion",
+        "vascular_edema"
+      ],
+      "partner_study_id": "934"
+    },
+    "2001": {
+      "differs_in_concepts": [
+        "airspace",
+        "bone",
+        "effusion",
+        "hyperinflation",
+        "mediastinum"
+      ],
+      "enough_views": true,
+      "key_finding_differs": true,
+      "own_positive_concepts": [
+        "airspace",
+        "atelectasis",
+        "bone",
+        "cardiac",
+        "mediastinum"
+      ],
+      "partner_positive_concepts": [
+        "atelectasis",
+        "cardiac",
+        "effusion",
+        "hyperinflation"
+      ],
+      "partner_study_id": "2554"
+    },
+    "201": {
+      "differs_in_concepts": [
+        "airspace",
+        "atelectasis",
+        "vascular_edema"
+      ],
+      "enough_views": true,
+      "key_finding_differs": true,
+      "own_positive_concepts": [
+        "airspace",
+        "atelectasis",
+        "bone",
+        "cardiac",
+        "mediastinum",
+        "nodule_mass",
+        "vascular_edema"
+      ],
+      "partner_positive_concepts": [
+        "bone",
+        "cardiac",
+        "mediastinum",
+        "nodule_mass"
+      ],
+      "partner_study_id": "274"
+    },
+    "218": {
+      "differs_in_concepts": [
+        "devices",
+        "effusion",
+        "hyperinflation",
+        "mediastinum",
+        "nodule_mass",
+        "vascular_edema"
+      ],
+      "enough_views": true,
+      "key_finding_differs": true,
+      "own_positive_concepts": [
+        "airspace",
+        "cardiac",
+        "hyperinflation",
+        "mediastinum",
+        "nodule_mass"
+      ],
+      "partner_positive_concepts": [
+        "airspace",
+        "cardiac",
+        "devices",
+        "effusion",
+        "vascular_edema"
+      ],
+      "partner_study_id": "934"
+    },
+    "2554": {
+      "differs_in_concepts": [
+        "airspace",
+        "atelectasis",
+        "effusion",
+        "mediastinum",
+        "nodule_mass"
+      ],
+      "enough_views": true,
+      "key_finding_differs": true,
+      "own_positive_concepts": [
+        "atelectasis",
+        "cardiac",
+        "effusion",
+        "hyperinflation"
+      ],
+      "partner_positive_concepts": [
+        "airspace",
+        "cardiac",
+        "hyperinflation",
+        "mediastinum",
+        "nodule_mass"
+      ],
+      "partner_study_id": "218"
+    },
+    "2562": {
+      "differs_in_concepts": [
+        "airspace",
+        "atelectasis",
+        "nodule_mass",
+        "vascular_edema"
+      ],
+      "enough_views": true,
+      "key_finding_differs": true,
+      "own_positive_concepts": [
+        "airspace",
+        "atelectasis",
+        "bone",
+        "cardiac",
+        "mediastinum"
+      ],
+      "partner_positive_concepts": [
+        "bone",
+        "cardiac",
+        "mediastinum",
+        "nodule_mass",
+        "vascular_edema"
+      ],
+      "partner_study_id": "2715"
+    },
+    "2599": {
+      "differs_in_concepts": [
+        "airspace",
+        "devices",
+        "nodule_mass"
+      ],
+      "enough_views": true,
+      "key_finding_differs": true,
+      "own_positive_concepts": [
+        "airspace",
+        "bone",
+        "cardiac",
+        "nodule_mass"
+      ],
+      "partner_positive_concepts": [
+        "bone",
+        "cardiac",
+        "devices"
+      ],
+      "partner_study_id": "3009"
+    },
+    "2715": {
+      "differs_in_concepts": [
+        "airspace",
+        "bone",
+        "effusion",
+        "hyperinflation",
+        "mediastinum",
+        "nodule_mass",
+        "pleural_thickening"
+      ],
+      "enough_views": true,
+      "key_finding_differs": true,
+      "own_positive_concepts": [
+        "bone",
+        "cardiac",
+        "mediastinum",
+        "nodule_mass",
+        "vascular_edema"
+      ],
+      "partner_positive_concepts": [
+        "airspace",
+        "cardiac",
+        "effusion",
+        "hyperinflation",
+        "pleural_thickening",
+        "vascular_edema"
+      ],
+      "partner_study_id": "2817"
+    },
+    "274": {
+      "differs_in_concepts": [
+        "atelectasis",
+        "bone",
+        "effusion",
+        "hyperinflation",
+        "mediastinum",
+        "nodule_mass"
+      ],
+      "enough_views": true,
+      "key_finding_differs": true,
+      "own_positive_concepts": [
+        "bone",
+        "cardiac",
+        "mediastinum",
+        "nodule_mass"
+      ],
+      "partner_positive_concepts": [
+        "atelectasis",
+        "cardiac",
+        "effusion",
+        "hyperinflation"
+      ],
+      "partner_study_id": "2554"
+    },
+    "2817": {
+      "differs_in_concepts": [
+        "devices",
+        "hyperinflation",
+        "pleural_thickening"
+      ],
+      "enough_views": true,
+      "key_finding_differs": true,
+      "own_positive_concepts": [
+        "airspace",
+        "cardiac",
+        "effusion",
+        "hyperinflation",
+        "pleural_thickening",
+        "vascular_edema"
+      ],
+      "partner_positive_concepts": [
+        "airspace",
+        "cardiac",
+        "devices",
+        "effusion",
+        "vascular_edema"
+      ],
+      "partner_study_id": "934"
+    },
+    "3009": {
+      "differs_in_concepts": [
+        "airspace",
+        "atelectasis",
+        "bone",
+        "devices",
+        "effusion"
+      ],
+      "enough_views": true,
+      "key_finding_differs": true,
+      "own_positive_concepts": [
+        "bone",
+        "cardiac",
+        "devices"
+      ],
+      "partner_positive_concepts": [
+        "airspace",
+        "atelectasis",
+        "cardiac",
+        "effusion"
+      ],
+      "partner_study_id": "1383"
+    },
+    "3036": {
+      "differs_in_concepts": [
+        "atelectasis",
+        "devices",
+        "diaphragm",
+        "mediastinum",
+        "vascular_edema"
+      ],
+      "enough_views": true,
+      "key_finding_differs": true,
+      "own_positive_concepts": [
+        "cardiac",
+        "devices",
+        "diaphragm",
+        "effusion",
+        "mediastinum"
+      ],
+      "partner_positive_concepts": [
+        "atelectasis",
+        "cardiac",
+        "effusion",
+        "vascular_edema"
+      ],
+      "partner_study_id": "3614"
+    },
+    "3152": {
+      "differs_in_concepts": [
+        "atelectasis",
+        "hyperinflation"
+      ],
+      "enough_views": true,
+      "key_finding_differs": true,
+      "own_positive_concepts": [
+        "airspace",
+        "bone",
+        "cardiac",
+        "hyperinflation",
+        "mediastinum",
+        "nodule_mass",
+        "vascular_edema"
+      ],
+      "partner_positive_concepts": [
+        "airspace",
+        "atelectasis",
+        "bone",
+        "cardiac",
+        "mediastinum",
+        "nodule_mass",
+        "vascular_edema"
+      ],
+      "partner_study_id": "201"
+    },
+    "3520": {
+      "differs_in_concepts": [
+        "atelectasis",
+        "effusion",
+        "mediastinum",
+        "nodule_mass",
+        "vascular_edema"
+      ],
+      "enough_views": true,
+      "key_finding_differs": true,
+      "own_positive_concepts": [
+        "atelectasis",
+        "cardiac",
+        "mediastinum",
+        "vascular_edema"
+      ],
+      "partner_positive_concepts": [
+        "cardiac",
+        "effusion",
+        "nodule_mass"
+      ],
+      "partner_study_id": "3739"
+    },
+    "3614": {
+      "differs_in_concepts": [
+        "atelectasis",
+        "devices",
+        "diaphragm",
+        "mediastinum",
+        "vascular_edema"
+      ],
+      "enough_views": true,
+      "key_finding_differs": true,
+      "own_positive_concepts": [
+        "atelectasis",
+        "cardiac",
+        "effusion",
+        "vascular_edema"
+      ],
+      "partner_positive_concepts": [
+        "cardiac",
+        "devices",
+        "diaphragm",
+        "effusion",
+        "mediastinum"
+      ],
+      "partner_study_id": "3036"
+    },
+    "3739": {
+      "differs_in_concepts": [
+        "atelectasis",
+        "hyperinflation",
+        "nodule_mass"
+      ],
+      "enough_views": true,
+      "key_finding_differs": true,
+      "own_positive_concepts": [
+        "cardiac",
+        "effusion",
+        "nodule_mass"
+      ],
+      "partner_positive_concepts": [
+        "atelectasis",
+        "cardiac",
+        "effusion",
+        "hyperinflation"
+      ],
+      "partner_study_id": "2554"
+    },
+    "597": {
+      "differs_in_concepts": [
+        "airspace",
+        "atelectasis",
+        "bone",
+        "diaphragm",
+        "mediastinum"
+      ],
+      "enough_views": true,
+      "key_finding_differs": true,
+      "own_positive_concepts": [
+        "airspace",
+        "atelectasis",
+        "cardiac",
+        "devices",
+        "diaphragm",
+        "mediastinum"
+      ],
+      "partner_positive_concepts": [
+        "bone",
+        "cardiac",
+        "devices"
+      ],
+      "partner_study_id": "3009"
+    },
+    "777": {
+      "differs_in_concepts": [
+        "atelectasis",
+        "bone",
+        "vascular_edema"
+      ],
+      "enough_views": true,
+      "key_finding_differs": true,
+      "own_positive_concepts": [
+        "bone",
+        "cardiac",
+        "mediastinum"
+      ],
+      "partner_positive_concepts": [
+        "atelectasis",
+        "cardiac",
+        "mediastinum",
+        "vascular_edema"
+      ],
+      "partner_study_id": "3520"
+    },
+    "934": {
+      "differs_in_concepts": [
+        "devices",
+        "hyperinflation",
+        "pleural_thickening"
+      ],
+      "enough_views": true,
+      "key_finding_differs": true,
+      "own_positive_concepts": [
+        "airspace",
+        "cardiac",
+        "devices",
+        "effusion",
+        "vascular_edema"
+      ],
+      "partner_positive_concepts": [
+        "airspace",
+        "cardiac",
+        "effusion",
+        "hyperinflation",
+        "pleural_thickening",
+        "vascular_edema"
+      ],
+      "partner_study_id": "2817"
+    }
+  },
+  "repeats": 1,
+  "s5_reference_run": "runs/s5-heldout-eval-2026-12-06",
+  "secondary_gate": "current",
+  "step": "S1c"
+}

@@ -1,0 +1,86 @@
+{
+ "model": "qwen3vl8b",
+ "name": "lat_b",
+ "gpu": "FAST",
+ "note": "lr 3e-4 epoch 1 = W3's selected setting (no lr sweep: $10 cap). Budget trims vs arm a: no dev_select eval, A/B rows only, no text condition. Last two steps add the mirror condition on eval v5 for base and W3 m2.",
+ "steps": [
+  {
+   "op": "train",
+   "tag": "lr3e-4",
+   "items": "train_items_flip.jsonl",
+   "cfg": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "lr": 0.0003,
+    "grad_accum": 4,
+    "micro_bs": 4,
+    "grad_ckpt": true,
+    "epochs": 1,
+    "seed": 0,
+    "arm": "b",
+    "vision_blocks": [
+     23,
+     24,
+     25,
+     26
+    ],
+    "vision_r": 16,
+    "vision_alpha": 32
+   }
+  },
+  {
+   "op": "eval",
+   "items": "dev_report_items.jsonl",
+   "task": "ab",
+   "conditions": [
+    "true",
+    "blank",
+    "mirror"
+   ],
+   "adapter": "/out/lat_b/lr3e-4/epoch1",
+   "tag": "dev_report"
+  },
+  {
+   "op": "eval",
+   "items": "eval_v4_items.jsonl",
+   "task": "ab",
+   "conditions": [
+    "true",
+    "blank",
+    "mirror"
+   ],
+   "adapter": "/out/lat_b/lr3e-4/epoch1",
+   "tag": "eval_v4"
+  },
+  {
+   "op": "eval",
+   "items": "eval_v5_items.jsonl",
+   "conditions": [
+    "true",
+    "blank",
+    "mirror"
+   ],
+   "adapter": "/out/lat_b/lr3e-4/epoch1",
+   "tag": "eval_v5"
+  },
+  {
+   "op": "eval",
+   "items": "eval_v5_items.jsonl",
+   "conditions": [
+    "mirror"
+   ],
+   "tag": "base_eval_v5_mirror"
+  },
+  {
+   "op": "eval",
+   "items": "eval_v5_items.jsonl",
+   "conditions": [
+    "mirror"
+   ],
+   "adapter": "/w3out/m2/lr3e-4/epoch1",
+   "tag": "m2_eval_v5_mirror"
+  }
+ ],
+ "ran_as": "app ap-F3sKiwA7czvDrdrHsdTg0i (gpu H100 or H200 fallback). The rank_pattern key 'visual' in the code at launch did not match PEFT's suffix rule, so the 24 vision modules trained at r16/alpha32 (2,287,616 visual params; checked on a meta model). vision_r/vision_alpha here are set to 16/32 so the fixed code reproduces what ran."
+}

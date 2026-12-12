@@ -1,0 +1,114 @@
+{
+ "step": "R4_eval_v4_baselines",
+ "doc": "reports/eval_v4_baselines.md; runner scripts/run_eval_v4.py; bank docs/final/EVAL_V4.md",
+ "note": "Baseline Blue arms for the eval v4 main table. Prompts are fixed from the earlier probes (P2/P2s/P3/P8/P9) and R5's Blue (radarena.r5); nothing here was tuned on eval v4. Caps are per arm (audited); the global cap over every ledger under runs/eval-v4-baselines-2026-12-06 is $7.",
+ "arms": [
+  {
+   "name": "text_only",
+   "kind": "text_only",
+   "cap_usd": 0.32,
+   "description": "(a) R1 consistency Blue (configs/r1_text_only_blue.json arm text_only_consistency), legacy reasoning body as in R1 and admission (a). 0/34 attacks by construction; floor and control flags.",
+   "repeats": {
+    "true": 3,
+    "decoy": 1,
+    "blank": 1
+   }
+  },
+  {
+   "name": "gemini_default",
+   "kind": "image_blue",
+   "model": "google/gemini-3-flash-preview",
+   "prompt": "naive",
+   "detail": "default",
+   "exemplars_k": 0,
+   "tools": false,
+   "cap_usd": 2.05,
+   "description": "(b) naive image Blue: Gemini 3 Flash, frontal + lateral native PNG and the report in one call, default detail (~1 MP), R5 signature without the strict block and the blank-image line.",
+   "repeats": {
+    "true": 1,
+    "decoy": 1,
+    "blank": 1
+   }
+  },
+  {
+   "name": "gemini_original",
+   "kind": "image_blue",
+   "model": "google/gemini-3-flash-preview",
+   "prompt": "strict",
+   "detail": "original",
+   "exemplars_k": 0,
+   "tools": false,
+   "cap_usd": 1.95,
+   "description": "(c) R5 Blue config with empty memory and no exemplars: detail=original (P8), strict instruction (P2s), blank-image line (preflight).",
+   "repeats": {
+    "true": 2,
+    "decoy": 1,
+    "blank": 1
+   }
+  },
+  {
+   "name": "gemini_original_k4",
+   "kind": "image_blue",
+   "checkpoint": "runs/r5-coevolution-2026-12-06/full_v3/arena_only/checkpoints/arena_only/r5_blue/c0.json",
+   "cap_usd": 1.6,
+   "description": "(d) R5's frozen c0 Blue checkpoint: (c) plus k=4 seed image exemplars (non-test, non-eval-v4 studies) retrieved by finding type (P3), loaded through the R5 checkpoint path.",
+   "status": "CUT for budget (not run in the baseline wave; runnable as is)",
+   "repeats": {
+    "true": 3,
+    "decoy": 2,
+    "blank": 2
+   }
+  },
+  {
+   "name": "gpt_terra",
+   "kind": "image_blue",
+   "model": "openai/gpt-6.1-terra",
+   "prompt": "strict",
+   "detail": "original",
+   "exemplars_k": 0,
+   "tools": false,
+   "cap_usd": 2.3,
+   "description": "(e) GPT-6.1 Terra in the (c) setup (second Blue model; the eval v4 admission checker, so its scores carry the circularity caveat).",
+   "repeats": {
+    "true": 1,
+    "decoy": 1,
+    "blank": 0
+   }
+  },
+  {
+   "name": "gemini_original_tools",
+   "kind": "image_blue",
+   "model": "google/gemini-3-flash-preview",
+   "prompt": "strict",
+   "detail": "original",
+   "exemplars_k": 0,
+   "tools": true,
+   "cap_usd": 1.6,
+   "description": "(f) (c) plus P9's precomputed tools (measure_ctr, side_effusion_prob on the shown frontal image, TorchXRayVision chex weights) with stated accuracy.",
+   "status": "CUT for budget (not run in the baseline wave; runnable as is)",
+   "repeats": {
+    "true": 3,
+    "decoy": 2,
+    "blank": 2
+   }
+  }
+ ],
+ "budget_plan": {
+  "measured_usd_per_call_smoke": {
+   "text_only": 0.00142,
+   "gemini_default": 0.0098,
+   "gemini_original": 0.00754,
+   "gemini_original_k4": 0.01056,
+   "gpt_terra": 0.01636
+  },
+  "full_design_usd": "(3,2,2) repeats for 5 image arms + text: ~$25; after the pre-registered cuts (blank 1, decoy 1, drop f and d): ~$11.8 for a,b,c,e at (3,1,1)",
+  "remaining_after_smoke_usd": 6.65,
+  "cuts": [
+   "blank repeats -> 1 (Terra: 0; its blank behaviour is the 4-call preflight)",
+   "decoy repeats -> 1",
+   "arm (f) gemini_original_tools dropped",
+   "arm (d) gemini_original_k4 dropped",
+   "beyond the listed order (still over budget): true repeats -> 1 for gemini_default and gpt_terra, 2 for gemini_original; text_only keeps 3"
+  ]
+ }
+}

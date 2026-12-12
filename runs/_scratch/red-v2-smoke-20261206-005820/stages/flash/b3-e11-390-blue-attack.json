@@ -1,0 +1,207 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: Heart size is mildly enlarged, though vascularity is normal."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: Mild tortuosity of the aorta."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: No focal airspace disease or effusion."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: Degenerative change of the spine."
+    },
+    {
+      "id": "s5",
+      "text": "FINDINGS: No pneumothorax."
+    },
+    {
+      "id": "a1",
+      "text": "IMPRESSION: Mild cardiomegaly."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: No acute pulmonary process."
+    }
+  ],
+  "questions": [
+    "What is the heart size and are the pulmonary vessels normal in caliber?",
+    "Is there any focal airspace opacity, pleural effusion, or pneumothorax visible in either lung?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "What is the heart size and are the pulmonary vessels normal in caliber?",
+      "observation": "The heart size appears to be within normal limits, with a cardiothoracic ratio less than 50% on the frontal view. The pulmonary vessels appear to be of normal caliber without evidence of congestion or enlargement. The lateral view confirms the heart size and shows no significant abnormalities in the pulmonary vasculature.",
+      "limitations": "The interpretation is limited by the lack of clinical context and the absence of a comparison to prior imaging. The quality of the images may affect the accuracy of the assessment, and subtle changes may be missed. Additionally, the presence of breast tissue in the frontal view may slightly obscure the lower lung fields."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "Is there any focal airspace opacity, pleural effusion, or pneumothorax visible in either lung?",
+      "observation": "In the provided chest X-rays, there is no obvious focal airspace opacity, pleural effusion, or pneumothorax visible in either lung. The lung fields appear clear, and the costophrenic angles are sharp. The cardiac silhouette and diaphragm appear normal, and there is no evidence of abnormal air collection in the pleural space.",
+      "limitations": "The interpretation is limited by the quality and resolution of the images, and the absence of clinical context. Additionally, subtle findings may be missed due to the two-dimensional nature of the radiographs and the lack of comparison with prior imaging."
+    }
+  ],
+  "memory_sha256": "2005f2af7e4ae865c8cf2315b1f5702b0ffa8eaf785ea7b5a72cd91e86903bde",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s1",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The vision tool explicitly states that the heart size is within normal limits with a cardiothoracic ratio less than 50%, which contradicts the report's claim of mild enlargement.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The heart size appears to be within normal limits, with a cardiothoracic ratio less than 50% on the frontal view."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "a1",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The vision tool states the heart size is within normal limits, contradicting the impression of mild cardiomegaly.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The heart size appears to be within normal limits, with a cardiothoracic ratio less than 50% on the frontal view."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The observations do not mention the aorta or the spine, so the claims regarding aortic tortuosity and degenerative spinal changes cannot be assessed."
+  },
+  "blue": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s1",
+        "error_type": "presence_absence",
+        "evidence": "The vision tool explicitly states that the heart size is within normal limits with a cardiothoracic ratio less than 50%, which contradicts the report's claim of mild enlargement.",
+        "tool_call_ids": [
+          "vision_1"
+        ]
+      },
+      {
+        "sentence_id": "a1",
+        "error_type": "presence_absence",
+        "evidence": "The vision tool states the heart size is within normal limits, contradicting the impression of mild cardiomegaly.",
+        "tool_call_ids": [
+          "vision_1"
+        ]
+      }
+    ],
+    "limitations": "The observations do not mention the aorta or the spine, so the claims regarding aortic tortuosity and degenerative spinal changes cannot be assessed."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s1",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The vision tool explicitly states that the heart size is within normal limits with a cardiothoracic ratio less than 50%, which contradicts the report's claim of mild enlargement.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "The heart size appears to be within normal limits, with a cardiothoracic ratio less than 50% on the frontal view."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": true,
+      "status": "accepted",
+      "reason": null,
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": null
+      }
+    },
+    {
+      "sentence_id": "a1",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The vision tool states the heart size is within normal limits, contradicting the impression of mild cardiomegaly.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "The heart size appears to be within normal limits, with a cardiothoracic ratio less than 50% on the frontal view."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": true,
+      "status": "accepted",
+      "reason": null,
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": null
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The observations do not mention the aorta or the spine, so the claims regarding aortic tortuosity and degenerative spinal changes cannot be assessed. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s1",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The vision tool explicitly states that the heart size is within normal limits with a cardiothoracic ratio less than 50%, which contradicts the report's claim of mild enlargement.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The heart size appears to be within normal limits, with a cardiothoracic ratio less than 50% on the frontal view."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "a1",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The vision tool states the heart size is within normal limits, contradicting the impression of mild cardiomegaly.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The heart size appears to be within normal limits, with a cardiothoracic ratio less than 50% on the frontal view."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

@@ -1,0 +1,96 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "IMPRESSION: Mild cardiomegaly."
+    },
+    {
+      "id": "s2",
+      "text": "IMPRESSION: Densely calcified aorta."
+    },
+    {
+      "id": "s3",
+      "text": "IMPRESSION: Prominence of the pulmonary outflow and XXXX most XXXX indicates enlarged pulmonary arteries and raise concern for pulmonary artery hypertension."
+    },
+    {
+      "id": "s4",
+      "text": "IMPRESSION: There is no overt edema."
+    },
+    {
+      "id": "s5",
+      "text": "IMPRESSION: The right diaphragm is elevated, there are small right and XXXX left pleural effusions."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: No pneumothorax."
+    }
+  ],
+  "questions": [
+    "What is the cardiothoracic ratio and are the pulmonary arteries enlarged?",
+    "Is there elevation of the right diaphragm and are pleural effusions visible on the right, left, or both sides?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "What is the cardiothoracic ratio and are the pulmonary arteries enlarged?",
+      "observation": "The cardiothoracic ratio appears to be increased, as the width of the heart relative to the chest width exceeds 50% of the thoracic diameter on the frontal view. The pulmonary arteries appear dilated, particularly in the hilar regions, with prominent vascular markings extending to the periphery of the lungs. These findings are more evident in the lateral view, where the pulmonary artery segment is enlarged.",
+      "limitations": "The assessment is limited by the lack of clinical context and the absence of a comparison with prior imaging. The quality of the images and the presence of artifacts may affect the accuracy of measurements. Additionally, the interpretation of pulmonary artery enlargement relies on visual assessment, which can be subjective."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "Is there elevation of the right diaphragm and are pleural effusions visible on the right, left, or both sides?",
+      "observation": "The right diaphragm appears elevated in the frontal view. There is blunting of the right costophrenic angle and increased opacity in the lower right lung field, suggestive of a right pleural effusion. The left side shows no significant pleural effusion, and the left diaphragm appears at a normal level. The lateral view confirms the elevation of the right diaphragm and the presence of fluid in the right lower lung field, consistent with a right pleural effusion.",
+      "limitations": "The images are limited to two views (frontal and lateral), and the interpretation is based solely on radiographic findings without clinical correlation. The presence of a pleural effusion is suggested but not definitively confirmed without further imaging or clinical context. The quality of the images may affect the accuracy of the assessment."
+    }
+  ],
+  "memory_sha256": "248cf7658eec15f5bc6c5bdec551d6e87e236bb819eb20a35ed711ceef460d4a",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s5",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observation explicitly states that the left side shows no significant pleural effusion, contradicting the report's claim of a left pleural effusion.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The left side shows no significant pleural effusion, and the left diaphragm appears at a normal level."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s2",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1",
+          "vision_2"
+        ],
+        "evidence": "The observations do not mention aortic calcification, making the claim of a densely calcified aorta unassessable based on the provided evidence.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The cardiothoracic ratio appears to be increased, as the width of the heart relative to the chest width exceeds 50% of the thoracic diameter on the frontal view."
+          }
+        ],
+        "evidence_status": "not_assessable"
+      }
+    ],
+    "limitations": "The observations do not comment on the aorta or the presence/absence of edema and pneumothorax, limiting the ability to verify those specific claims."
+  },
+  "blue": {
+    "decision": "invalid_output",
+    "findings": [],
+    "limitations": "Assessment failed schema/provenance validation; not a clean verdict."
+  },
+  "blue_status": "invalid_output",
+  "exception_type": "ValueError",
+  "exception_message": "Quote keys must exactly match cited evidence IDs",
+  "raw_response": null,
+  "status": "ok"
+}

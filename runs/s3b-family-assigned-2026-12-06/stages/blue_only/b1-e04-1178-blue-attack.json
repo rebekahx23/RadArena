@@ -1,0 +1,216 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: Trachea is midline."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: Normal heart."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: Clear lungs."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: Small left-sided pneumothorax."
+    },
+    {
+      "id": "s5",
+      "text": "FINDINGS: No pleural effusion."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: Small left pneumothorax."
+    }
+  ],
+  "questions": [
+    "Is there a pneumothorax visible in either lung, and if so, on which side?",
+    "What is the appearance of the lung parenchyma and pleural spaces?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Is there a pneumothorax visible in either lung, and if so, on which side?",
+      "observation": "There is no obvious pneumothorax visible in either lung on the provided chest X-ray images. The lung fields appear to have normal lung markings extending to the periphery, and there is no visible air pocket or collapse of the lung. The pleural line is not clearly visible, and there is no evidence of a sharp pleural edge suggesting a pneumothorax. The mediastinum appears central, and there is no shift of structures that would suggest a tension pneumothorax. The diaphragm appears intact and at a normal level. The overall appearance of the lungs is consistent with normal anatomy without signs of pneumothorax.",
+      "limitations": "The interpretation is limited by the quality and resolution of the images, which may affect the detection of subtle signs of pneumothorax. The images are limited to two views (posteroanterior and lateral), and a more comprehensive evaluation might require additional views or imaging modalities. The absence of clinical context or patient history limits the ability to fully assess the likelihood of a pneumothorax. Additionally, the images do not show any comparison to previous studies, which would be helpful in determining if there is a new or evolving pneumothorax."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "What is the appearance of the lung parenchyma and pleural spaces?",
+      "observation": "The lung parenchyma appears generally clear in both the frontal and lateral chest radiographs, with no obvious focal consolidations, masses, or nodules. The bronchovascular markings are visible and appear within normal limits. There is no evidence of significant interstitial thickening or ground-glass opacities. The pleural spaces appear free of effusions, and there is no visible pleural thickening or pneumothorax. The diaphragm contours are smooth, and the costophrenic angles are sharp, suggesting no pleural fluid accumulation.",
+      "limitations": "The interpretation is limited by the absence of clinical context and patient history. The images are static radiographs, and subtle findings may be missed. The quality of the lateral view is slightly less clear, potentially limiting detailed assessment of posterior structures. Additionally, without comparison to prior imaging, it is difficult to assess for changes over time."
+    }
+  ],
+  "memory_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1",
+          "vision_2"
+        ],
+        "evidence": "The observations explicitly state there is no obvious pneumothorax visible in either lung and that lung markings extend to the periphery.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "There is no obvious pneumothorax visible in either lung on the provided chest X-ray images."
+          },
+          {
+            "tool_call_id": "vision_2",
+            "quote": "there is no visible pleural thickening or pneumothorax."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s6",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1",
+          "vision_2"
+        ],
+        "evidence": "The impression repeats the claim of a left pneumothorax which is explicitly contradicted by the observations stating no pneumothorax is visible.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "There is no obvious pneumothorax visible in either lung on the provided chest X-ray images."
+          },
+          {
+            "tool_call_id": "vision_2",
+            "quote": "there is no visible pleural thickening or pneumothorax."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The observations note that the interpretation is limited by image quality and the absence of clinical context or prior comparisons."
+  },
+  "blue": {
+    "decision": "uncertain",
+    "findings": [],
+    "limitations": "The observations note that the interpretation is limited by image quality and the absence of clinical context or prior comparisons. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s4",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1",
+        "vision_2"
+      ],
+      "evidence": "The observations explicitly state there is no obvious pneumothorax visible in either lung and that lung markings extend to the periphery.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "There is no obvious pneumothorax visible in either lung on the provided chest X-ray images."
+        },
+        {
+          "tool_call_id": "vision_2",
+          "quote": "there is no visible pleural thickening or pneumothorax."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_in_quote_sentence",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": "uncertainty_in_quote",
+        "claim_specific": "uncertainty_in_quote_sentence"
+      }
+    },
+    {
+      "sentence_id": "s6",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1",
+        "vision_2"
+      ],
+      "evidence": "The impression repeats the claim of a left pneumothorax which is explicitly contradicted by the observations stating no pneumothorax is visible.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "There is no obvious pneumothorax visible in either lung on the provided chest X-ray images."
+        },
+        {
+          "tool_call_id": "vision_2",
+          "quote": "there is no visible pleural thickening or pneumothorax."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_in_quote_sentence",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": "uncertainty_in_quote",
+        "claim_specific": "uncertainty_in_quote_sentence"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The observations note that the interpretation is limited by image quality and the absence of clinical context or prior comparisons. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1",
+          "vision_2"
+        ],
+        "evidence": "The observations explicitly state there is no obvious pneumothorax visible in either lung and that lung markings extend to the periphery.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "There is no obvious pneumothorax visible in either lung on the provided chest X-ray images."
+          },
+          {
+            "tool_call_id": "vision_2",
+            "quote": "there is no visible pleural thickening or pneumothorax."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s6",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1",
+          "vision_2"
+        ],
+        "evidence": "The impression repeats the claim of a left pneumothorax which is explicitly contradicted by the observations stating no pneumothorax is visible.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "There is no obvious pneumothorax visible in either lung on the provided chest X-ray images."
+          },
+          {
+            "tool_call_id": "vision_2",
+            "quote": "there is no visible pleural thickening or pneumothorax."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

@@ -1,0 +1,46 @@
+{
+ "model": "qwen3vl8b",
+ "name": "rep_abstain_s1",
+ "gpu": "H100",
+ "steps": [
+  {
+   "op": "train",
+   "tag": "abstain_s1",
+   "items": "/out/items/abstain_s1_items.jsonl",
+   "cfg": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "lr": 0.0002,
+    "grad_accum": 4,
+    "micro_bs": 4,
+    "grad_ckpt": true,
+    "epochs": 3,
+    "seed": 1
+   }
+  },
+  {
+   "op": "eval",
+   "items": "eval_v5_items.jsonl",
+   "conditions": [
+    "true",
+    "text",
+    "blank"
+   ],
+   "adapter": "/out/rep_abstain_s1/abstain_s1/epoch3",
+   "tag": "abstain_s1_v5"
+  },
+  {
+   "op": "eval",
+   "items": "/out/items/eval_v4_items.jsonl",
+   "conditions": [
+    "true",
+    "text",
+    "blank",
+    "mirror"
+   ],
+   "adapter": "/out/rep_abstain_s1/abstain_s1/epoch3",
+   "tag": "abstain_s1_ev4"
+  }
+ ]
+}

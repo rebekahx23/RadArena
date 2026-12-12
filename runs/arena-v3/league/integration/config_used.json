@@ -1,0 +1,95 @@
+{
+ "aggregator_models": [
+  "qwen38-27b"
+ ],
+ "aggregator_note": "Refits use aggregator.ABLATIONS[C1_ABLATION] restricted to Qwen features + tools: c0 is Qwen-only, so the loop needs only one warm container (MedGemma would add ~$0.25 load + ~$0.2/round of rows, over the $2 cap).",
+ "baseline_refit": true,
+ "blue_c0": "c0",
+ "cap_note": "T4 integration budget: $2 Modal. A stage is refused if spent + estimate > cap.",
+ "cap_usd": 2.0,
+ "ckpt_prefix": "v3loop-",
+ "components": {
+  "functions": {
+   "blue_c0": "radarena.arena_v3.loop:real_blue_c0",
+   "controls": null,
+   "extra_blues": "radarena.arena_v3.loop:real_extra_blues",
+   "fit_blue": "radarena.arena_v3.loop:real_fit_blue",
+   "pools": "radarena.arena_v3.loop:real_pools",
+   "red_search": "radarena.arena_v3.loop:real_red_search",
+   "round_session": null,
+   "score": "radarena.arena_v3.loop:real_score"
+  },
+  "kind": "real",
+  "kind_note": "mock = synthetic dry-run world. Set to real and fill functions once T1/T2/T3 entry points pass their smoke tests.",
+  "mock": {
+   "n_dev": 150,
+   "n_train": 200,
+   "red_items": 24,
+   "seed": 0
+  }
+ },
+ "dev_modes": [
+  "true",
+  "decoy",
+  "blank"
+ ],
+ "doc": "docs/final/ARENA_V3_SPEC.md; loop src/radarena/arena_v3/loop.py; league src/radarena/arena_v3/league.py",
+ "experiment": "arena_v3_spike",
+ "extra_blues": [],
+ "label_noise_tau": 0.25,
+ "n_boot": 500,
+ "out": "runs/arena-v3/league/integration",
+ "pools": {
+  "dev_frozen": "runs/arena-v3/pools/dev_frozen.visibility.jsonl",
+  "train": "runs/arena-v3/pools/train.visibility.jsonl"
+ },
+ "pools_note": "T1 pools with visibility tags (spec Visibility). Train restricted to the 800 items T2 scored (raw cache present).",
+ "red": {
+  "batch": 75,
+  "budget_items": 150,
+  "control_modes": [
+   "blank"
+  ],
+  "faint_cap": 0.1,
+  "fitness": "image",
+  "n_init": 75,
+  "retire_k": 3,
+  "scorer": "t2",
+  "targeting": false,
+  "visibility": "readers"
+ },
+ "red_budget_usd": 0.0,
+ "red_cpu_worker": true,
+ "red_note": "budget_items = admitted items scored on the true image per round. Every T2 score() call that misses the cache starts a Modal run (~$0.45 load overhead per model), so small batches are expensive.",
+ "rounds": 3,
+ "run_name": "arena-v3-int",
+ "score_call_max_usd": 0.6,
+ "seed": 329,
+ "session_models": [
+  "qwen38-27b"
+ ],
+ "session_note": "One warm container per model per round via T2 scorer.session(); run under uv run --with modal==1.7.0. Idle cost charged as stage session_idle.",
+ "session_scaledown_s": 240,
+ "session_scope": "run",
+ "splits": "configs/arena_v3_splits.json",
+ "stage_estimates_note": "red_search estimate covers GPU wall time while Red searches (~$0.5-0.6 per round at 150 items); the stage is refused if spent + estimate > cap.",
+ "stage_estimates_usd": {
+  "fit_blue": 0.05,
+  "per_item_score": 0.0011,
+  "red_search": 0.6,
+  "session_idle": 0.05
+ },
+ "standardize_margins": true,
+ "train_add_max": 200,
+ "train_ids_from": {
+  "key": "train_items_scored",
+  "path": "runs/arena-v3/blue/eval.json"
+ },
+ "train_margin_max": 0.5,
+ "train_margin_max_sd": 0.5,
+ "train_margin_note": "Admitted items join training if margin <= 0.5 x the current Blue dev SD (train_margin_max_sd) and their stratum is in train_visibility.",
+ "train_visibility": [
+  "visible"
+ ],
+ "train_visibility_note": "Visibility statuses whose low-margin admitted items join Blue training (spec \"Visibility\"); missing visibility = unknown."
+}

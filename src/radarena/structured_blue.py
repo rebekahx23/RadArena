@@ -67,8 +67,8 @@ def derive_verdict(assessments, candidate, evidence_ids, limitations):
 
 
 class StructuredBlueVerifier(BlueVerifier):
-    def __init__(self,text_lm=None,vision_lm=None,max_checks=3):
-        super().__init__(text_lm,vision_lm,max_checks)
+    def __init__(self,text_lm=None,vision_lm=None,max_checks=3,*,image_tool=None):
+        super().__init__(text_lm,vision_lm,max_checks,image_tool=image_tool)
         self.plan = dspy.Predict(PlanEvidence)
         self.assess = dspy.Predict(AssessEvidence)
         if text_lm is not None:

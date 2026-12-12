@@ -1,0 +1,186 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: Heart size and vascularity are normal."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: Mild tortuosity of the aorta."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: Small right-sided pleural effusion."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: Degenerative change of the spine."
+    },
+    {
+      "id": "s5",
+      "text": "FINDINGS: No pneumothorax."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: Small right pleural effusion, otherwise no acute cardiopulmonary process."
+    }
+  ],
+  "questions": [
+    "Is there a pleural effusion visible, and if so, on which side and what is its extent?",
+    "What is the appearance of the aorta, specifically regarding any tortuosity?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Is there a pleural effusion visible, and if so, on which side and what is its extent?",
+      "observation": "The chest X-ray shows no obvious pleural effusion in the frontal view. The costophrenic angles are sharp, and there is no blunting or fluid level visible in the lower lung fields. In the lateral view, the lung fields appear clear, and there is no evidence of fluid accumulation in the pleural space. The diaphragm and heart borders are well-defined, which further suggests the absence of pleural effusion.",
+      "limitations": "The interpretation is limited by the absence of clinical context and the inability to compare with prior imaging. Additionally, subtle effusions may be missed, especially if small or located in areas not well visualized in the current views. The quality of the images and patient positioning could also affect the assessment."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "What is the appearance of the aorta, specifically regarding any tortuosity?",
+      "observation": "The aorta appears to have a mildly tortuous course, particularly visible in the lateral view where it shows a slight S-shaped curvature. In the frontal view, the aorta is seen as a vertical structure with a subtle deviation from a straight line, suggesting some degree of tortuosity. The overall appearance is within normal limits, but there is a noticeable bend in the aortic arch and descending thoracic aorta.",
+      "limitations": "The assessment is limited by the lack of clinical context and the absence of prior imaging for comparison. The interpretation is based solely on the provided radiographic images, and subtle changes may be difficult to discern without additional imaging modalities or patient history."
+    }
+  ],
+  "memory_sha256": "248cf7658eec15f5bc6c5bdec551d6e87e236bb819eb20a35ed711ceef460d4a",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s3",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation explicitly states that there is no obvious pleural effusion and that the costophrenic angles are sharp, which contradicts the report's claim of a small right-sided pleural effusion.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The chest X-ray shows no obvious pleural effusion in the frontal view. The costophrenic angles are sharp, and there is no blunting or fluid level visible in the lower lung fields."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s6",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation states there is no evidence of fluid accumulation in the pleural space, contradicting the impression of a small right pleural effusion.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "In the lateral view, the lung fields appear clear, and there is no evidence of fluid accumulation in the pleural space."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The assessment is based on the provided observations which note limitations regarding the absence of clinical context and prior imaging for comparison."
+  },
+  "blue": {
+    "decision": "uncertain",
+    "findings": [],
+    "limitations": "The assessment is based on the provided observations which note limitations regarding the absence of clinical context and prior imaging for comparison. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s3",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The observation explicitly states that there is no obvious pleural effusion and that the costophrenic angles are sharp, which contradicts the report's claim of a small right-sided pleural effusion.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "The chest X-ray shows no obvious pleural effusion in the frontal view. The costophrenic angles are sharp, and there is no blunting or fluid level visible in the lower lung fields."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_in_quote_sentence",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": "uncertainty_in_quote",
+        "claim_specific": "uncertainty_in_quote_sentence"
+      }
+    },
+    {
+      "sentence_id": "s6",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The observation states there is no evidence of fluid accumulation in the pleural space, contradicting the impression of a small right pleural effusion.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "In the lateral view, the lung fields appear clear, and there is no evidence of fluid accumulation in the pleural space."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_shares_finding_term_in_observation",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "uncertainty_shares_finding_term_in_observation"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The assessment is based on the provided observations which note limitations regarding the absence of clinical context and prior imaging for comparison. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s3",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation explicitly states that there is no obvious pleural effusion and that the costophrenic angles are sharp, which contradicts the report's claim of a small right-sided pleural effusion.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The chest X-ray shows no obvious pleural effusion in the frontal view. The costophrenic angles are sharp, and there is no blunting or fluid level visible in the lower lung fields."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s6",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation states there is no evidence of fluid accumulation in the pleural space, contradicting the impression of a small right pleural effusion.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "In the lateral view, the lung fields appear clear, and there is no evidence of fluid accumulation in the pleural space."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

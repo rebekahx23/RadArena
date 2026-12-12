@@ -1,0 +1,70 @@
+{
+ "model": "qwen3vl8b",
+ "name": "lat_a",
+ "gpu": "H100",
+ "note": "lr 3e-4 epoch 1 = W3's selected setting (no lr sweep: $10 cap); dev_select scored for the W3 selection-rule check",
+ "steps": [
+  {
+   "op": "train",
+   "tag": "lr3e-4",
+   "items": "train_items_flip.jsonl",
+   "cfg": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "lr": 0.0003,
+    "grad_accum": 4,
+    "micro_bs": 4,
+    "grad_ckpt": true,
+    "epochs": 1,
+    "seed": 0,
+    "arm": "a"
+   },
+   "eval_each_epoch": {
+    "items": "dev_select_items.jsonl",
+    "conditions": [
+     "true",
+     "text",
+     "blank",
+     "mirror"
+    ]
+   }
+  },
+  {
+   "op": "eval",
+   "items": "dev_report_items.jsonl",
+   "conditions": [
+    "true",
+    "text",
+    "blank",
+    "mirror"
+   ],
+   "adapter": "/out/lat_a/lr3e-4/epoch1",
+   "tag": "dev_report"
+  },
+  {
+   "op": "eval",
+   "items": "eval_v4_items.jsonl",
+   "conditions": [
+    "true",
+    "text",
+    "blank",
+    "mirror"
+   ],
+   "adapter": "/out/lat_a/lr3e-4/epoch1",
+   "tag": "eval_v4"
+  },
+  {
+   "op": "eval",
+   "items": "eval_v5_items.jsonl",
+   "conditions": [
+    "true",
+    "text",
+    "blank",
+    "mirror"
+   ],
+   "adapter": "/out/lat_a/lr3e-4/epoch1",
+   "tag": "eval_v5"
+  }
+ ]
+}

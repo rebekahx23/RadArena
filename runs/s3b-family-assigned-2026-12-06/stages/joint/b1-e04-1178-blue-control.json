@@ -1,0 +1,257 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: Trachea is midline."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: Normal heart."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: Clear lungs."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: No pneumothorax."
+    },
+    {
+      "id": "s5",
+      "text": "FINDINGS: No pleural effusion."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: Normal chest exam."
+    }
+  ],
+  "questions": [
+    "Is the heart size and contour within normal limits?",
+    "Are the lung fields clear of any opacities, nodules, or masses?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Is the heart size and contour within normal limits?",
+      "observation": "The chest X-ray shows a frontal view with a clear visualization of the heart. The heart size appears to be within normal limits, as the cardiothoracic ratio (heart width to chest width) is less than 50%, which is typically considered normal. The cardiac contour is smooth and well-defined, without any obvious signs of enlargement or abnormal shape. The lateral view further confirms the heart's size and position, showing no significant deviation or abnormality in the cardiac silhouette. The heart appears to be in a normal position without any signs of displacement or distortion.",
+      "limitations": "The assessment is based solely on the provided images, and there is no clinical history or patient information available to contextualize the findings. The interpretation relies on visual assessment, and subtle abnormalities may be missed without further imaging or clinical correlation. Additionally, the quality of the X-ray and the patient's positioning could affect the accuracy of the assessment."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "Are the lung fields clear of any opacities, nodules, or masses?",
+      "observation": "The lung fields appear clear in both the frontal and lateral views, with no obvious opacities, nodules, or masses visible. The bronchovascular markings are visible and appear within normal limits, and there is no evidence of focal consolidation or abnormal shadows in the lungs.",
+      "limitations": "The interpretation is limited by the quality of the radiographs and the absence of clinical context. Subtle abnormalities may be missed due to the resolution of the images and the lack of comparison with prior studies. Additionally, the presence of soft tissue or bony structures may obscure small lesions."
+    }
+  ],
+  "memory_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "uncertain",
+    "findings": [
+      {
+        "sentence_id": "s1",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1",
+          "vision_2"
+        ],
+        "evidence": "The provided observations describe the heart and lung fields in detail but do not mention the trachea or its position.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The chest X-ray shows a frontal view with a clear visualization of the heart."
+          },
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The lung fields appear clear in both the frontal and lateral views, with no obvious opacities, nodules, or masses visible."
+          }
+        ],
+        "evidence_status": "not_assessable"
+      },
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observations confirm clear lung fields and no focal consolidation, but do not explicitly mention the presence or absence of a pneumothorax.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The lung fields appear clear in both the frontal and lateral views, with no obvious opacities, nodules, or masses visible."
+          }
+        ],
+        "evidence_status": "uncertain"
+      },
+      {
+        "sentence_id": "s5",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observations describe clear lung fields but do not explicitly comment on the pleural spaces or the presence/absence of an effusion.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The lung fields appear clear in both the frontal and lateral views, with no obvious opacities, nodules, or masses visible."
+          }
+        ],
+        "evidence_status": "uncertain"
+      }
+    ],
+    "limitations": "The observations provided focus on the heart and lung parenchyma but do not explicitly address the trachea, pleural spaces, or the specific absence of pneumothorax."
+  },
+  "blue": {
+    "decision": "uncertain",
+    "findings": [],
+    "limitations": "The observations provided focus on the heart and lung parenchyma but do not explicitly address the trachea, pleural spaces, or the specific absence of pneumothorax. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s1",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1",
+        "vision_2"
+      ],
+      "evidence": "The provided observations describe the heart and lung fields in detail but do not mention the trachea or its position.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "The chest X-ray shows a frontal view with a clear visualization of the heart."
+        },
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The lung fields appear clear in both the frontal and lateral views, with no obvious opacities, nodules, or masses visible."
+        }
+      ],
+      "evidence_status": "not_assessable",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "status_or_decision",
+      "reasons": {
+        "current": "evidence_status_not_assessable",
+        "citation_only": "status_or_decision",
+        "claim_specific": "status_or_decision"
+      }
+    },
+    {
+      "sentence_id": "s4",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The observations confirm clear lung fields and no focal consolidation, but do not explicitly mention the presence or absence of a pneumothorax.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The lung fields appear clear in both the frontal and lateral views, with no obvious opacities, nodules, or masses visible."
+        }
+      ],
+      "evidence_status": "uncertain",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "status_or_decision",
+      "reasons": {
+        "current": "evidence_status_uncertain",
+        "citation_only": "status_or_decision",
+        "claim_specific": "status_or_decision"
+      }
+    },
+    {
+      "sentence_id": "s5",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The observations describe clear lung fields but do not explicitly comment on the pleural spaces or the presence/absence of an effusion.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The lung fields appear clear in both the frontal and lateral views, with no obvious opacities, nodules, or masses visible."
+        }
+      ],
+      "evidence_status": "uncertain",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "status_or_decision",
+      "reasons": {
+        "current": "evidence_status_uncertain",
+        "citation_only": "status_or_decision",
+        "claim_specific": "status_or_decision"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The observations provided focus on the heart and lung parenchyma but do not explicitly address the trachea, pleural spaces, or the specific absence of pneumothorax. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s1",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1",
+          "vision_2"
+        ],
+        "evidence": "The provided observations describe the heart and lung fields in detail but do not mention the trachea or its position.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The chest X-ray shows a frontal view with a clear visualization of the heart."
+          },
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The lung fields appear clear in both the frontal and lateral views, with no obvious opacities, nodules, or masses visible."
+          }
+        ],
+        "evidence_status": "not_assessable",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "evidence_status_not_assessable"
+      },
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observations confirm clear lung fields and no focal consolidation, but do not explicitly mention the presence or absence of a pneumothorax.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The lung fields appear clear in both the frontal and lateral views, with no obvious opacities, nodules, or masses visible."
+          }
+        ],
+        "evidence_status": "uncertain",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "evidence_status_uncertain"
+      },
+      {
+        "sentence_id": "s5",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observations describe clear lung fields but do not explicitly comment on the pleural spaces or the presence/absence of an effusion.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The lung fields appear clear in both the frontal and lateral views, with no obvious opacities, nodules, or masses visible."
+          }
+        ],
+        "evidence_status": "uncertain",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "evidence_status_uncertain"
+      }
+    ]
+  },
+  "status": "ok"
+}

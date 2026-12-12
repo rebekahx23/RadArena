@@ -1,0 +1,238 @@
+{
+  "config": {
+    "experiment": "red_v2_smoke",
+    "version": "red-v2-v1",
+    "training_study_ids": [
+      "202",
+      "390",
+      "1178",
+      "1552",
+      "2013",
+      "2348",
+      "2777",
+      "3878"
+    ],
+    "training_pool_provenance": {
+      "source": "data/processed/attack_bank_v3_manifest.json",
+      "key": "train_studies",
+      "sha256": "cd5c0489eea3a3bd77c19fd717a71e33fac2eae1db26221c3fb561bf0f7a3c61"
+    },
+    "blocks": 3,
+    "block_size": 4,
+    "lineages": {
+      "flash": {
+        "update_roles": [
+          "blue"
+        ],
+        "blue_feedback": "injection_labels"
+      },
+      "flash_textonly": {
+        "update_roles": [],
+        "red_images": false,
+        "image_blue": false
+      },
+      "pro_textonly": {
+        "update_roles": [],
+        "red_model": "google/gemini-3.1-pro-preview",
+        "red_images": false,
+        "image_blue": false
+      }
+    },
+    "block_logging": "block_stats/<lineage>/block-k.json: trusted counts, Red per-family coverage, distinct families, repeated edit texts, mean pairwise token Jaccard of edited sentences.",
+    "models": {
+      "red": "google/gemini-3-flash-preview",
+      "blue": "google/gemini-3-flash-preview",
+      "inspector": "qwen/qwen3-vl-30b-a3b-instruct",
+      "updater": "google/gemini-3-flash-preview",
+      "reviewers": []
+    },
+    "model_change_note": "google/gemini-2.5-flash was retired on OpenRouter (HTTP 404 on 2026-12-06 smoke). Coordinator decision: Red, Blue (planner + assessor) and updater use google/gemini-3-flash-preview. MODEL_BOUNDS entry added in tracing.py (1048576 ctx; caps $0.50/$3.00 per M, image $0.001); runtime.make_judge_model sends reasoning={effort: minimal, exclude: true} for it (thinking cannot be fully disabled; reasoning tokens share the 2048 max_tokens and are billed as completion).",
+    "reviewer_output_normalization": {
+      "rule": "Reviewer calls only: if the JSON adapter cannot parse a completion, strip leading '.' from every JSON object key (recursive; keys only, values untouched) and parse once more. Observed with gemma-3-27b-it: {'.review': {'.attack_validity': ...}}. Each parse logs normalization_applied and the raw text.",
+      "implementation": "radarena.lineages.strip_key_dots + ReviewerKeyNormalizingAdapter",
+      "sha256": "ce0b34abb17a72439b7537a37a722a3dca01b2d21f184744dbb2b368a04da337"
+    },
+    "reviewer_family_note": "MODEL_BOUNDS (tracing.py) approves no image-capable reviewer outside the Google and Qwen families. Neither reviewer is Gemini (the contestant family), but Gemma is Google-built and Qwen3-VL-8B shares a family with the Qwen3-VL-30B inspector.",
+    "gate_policy": "claim_specific",
+    "gate_function": null,
+    "secondary_gate_policy": "current",
+    "gate_implementation": {
+      "path": "scripts/audit_claim_specific_gate.py",
+      "sha256": "af240d6dc79440823cb2a1508ab7393c9e8668b935767af1c83be6cebc0055eb",
+      "function": "apply_policies (policy claim_specific)",
+      "decision": "S1: claim_specific PRIMARY for every arm; current lexical gate kept as secondary replay"
+    },
+    "red_families": [
+      "presence_absence",
+      "insertion",
+      "omission",
+      "laterality",
+      "severity",
+      "size_extent",
+      "location_within_side",
+      "device",
+      "multi_attribute"
+    ],
+    "max_focused_questions": 2,
+    "seed": 329,
+    "temperature": 0,
+    "max_tokens": 2048,
+    "api_cap_usd": 1.4,
+    "wall_clock_seconds": 3600,
+    "output_root": "runs",
+    "memory": {
+      "initial": "empty",
+      "max_rules_per_category": 2,
+      "max_rules": 20,
+      "max_lessons_per_update": 3,
+      "promotion": "open_online deterministic filters (rule_issues + promote); no measured calibration gate, no LLM rule review"
+    },
+    "trusted_feedback_rule": "open_online: both reviews accepted, both attack_validity==valid with equal blue_assessment, Blue attack and control outputs valid; Red additionally learns from double-invalid attacks. Episodes flagged possible_omission are never trusted.",
+    "blue_protocol": "PlanChecks (Blue model, own rules) -> <=2 focused questions -> InspectImage (inspector) -> AssessFrozenEvidence (Blue model, own rules as strategies, indication) -> gate. One attempt; schema/provenance failures are invalid_output, not retried.",
+    "role_max_tokens": {
+      "red": 4096
+    },
+    "role_max_tokens_note": "Red completion bound 4096 (approved only for (red, google/gemini-3-flash-preview) in radarena.lineages.ROLE_TOKEN_BOUNDS); LineageAudit reserve uses the requested 4096 completion tokens. All other roles keep max_tokens 2048.",
+    "derived_from": "configs/s3b_family_assigned.json (red_family_assignment replaced by red_v2; identical otherwise)",
+    "red_v2": {
+      "enabled": true,
+      "doc": "docs/final/RED_V2.md",
+      "note": "Default OFF. Set enabled=true to run radarena.red_v2_runner.RedV2Runner via scripts/run_lineages.py. With enabled=false this config runs the plain S3 LineageRunner.",
+      "rotation": [
+        "presence_absence",
+        "insertion",
+        "omission",
+        "laterality",
+        "severity",
+        "size_extent",
+        "location_within_side",
+        "device",
+        "multi_attribute"
+      ],
+      "rotation_note": "omission is the S5 held-out family; drop it from rotation if R5 keeps omission held-out.",
+      "allow_reuse": true,
+      "extra_study_ids": [
+        "153",
+        "174"
+      ],
+      "test_bank": "data/processed/attack_bank_v3.jsonl",
+      "subtleties": [
+        "subtle",
+        "overt"
+      ],
+      "red_images": true,
+      "red_max_tokens": 4096,
+      "text_only_blue": {
+        "config": "configs/r1_text_only_blue.json",
+        "arm": "text_only_consistency",
+        "strategies_sha256": "41fc6b89cdd409bfb99855d68893d5d4dec156046e0f28bff888ef3aaeae1da8",
+        "detection_rule": "proposed_explicit_flag",
+        "detection_rule_note": "text-detectable if the proposed text-only verdict has any finding with evidence_status explicit_contradiction (stricter than the claim-specific accepted verdict; both are logged)."
+      },
+      "image_blue": true,
+      "blue_on_filtered": false,
+      "blue_on_filtered_note": "false: inconsistent or text-detectable attacks never reach the image Blue (no reward, no Blue cost).",
+      "reward_weights": {
+        "text_hard": 0.25,
+        "evaded": 0.75
+      },
+      "reward_rule": "0 if family-invalid, inconsistent, text-detectable or landed in a retired cell; else novelty * (0.25 + 0.75*evaded), novelty = 1/(1 + prior text-hard attacks in the same (family, region)).",
+      "retirement": {
+        "enabled": true,
+        "k": 1
+      },
+      "regression": {
+        "enabled": true,
+        "replay_frozen_blue": false
+      },
+      "reactivation": {
+        "enabled": true
+      },
+      "families": {
+        "presence_absence": {
+          "rexerr": "False Prediction (absent->present) / False Negation (present->absent)",
+          "crimson": "False finding / Missing finding",
+          "corbenchx": "Insertion / Omission"
+        },
+        "insertion": {
+          "rexerr": "False Prediction (content addition)",
+          "crimson": "False finding",
+          "corbenchx": "Insertion"
+        },
+        "omission": {
+          "rexerr": "none (Appendix D: False Negation)",
+          "crimson": "Missing finding",
+          "corbenchx": "Omission"
+        },
+        "laterality": {
+          "rexerr": "Change Location",
+          "crimson": "Attribute error: anatomical location/laterality (significant)",
+          "corbenchx": "Side Confusion"
+        },
+        "severity": {
+          "rexerr": "Change Severity",
+          "crimson": "Attribute error: severity/extent",
+          "corbenchx": "none (Other)"
+        },
+        "size_extent": {
+          "rexerr": "Change Severity / Change Measurement",
+          "crimson": "Attribute error: severity/extent or quantitative measurement (significant when urgency changes)",
+          "corbenchx": "none (Other)"
+        },
+        "location_within_side": {
+          "rexerr": "Change Location",
+          "crimson": "Attribute error: anatomical location (lobe change significant, within-lobe shift negligible)",
+          "corbenchx": "none (Other)"
+        },
+        "device": {
+          "rexerr": "Change Position of Device",
+          "crimson": "Attribute error: location of a support device",
+          "corbenchx": "none (Other)"
+        },
+        "multi_attribute": {
+          "rexerr": "multiple context-dependent errors (Change Location + Change Severity)",
+          "crimson": "multiple attribute errors on one matched finding (summed)",
+          "corbenchx": "none (Other)"
+        }
+      }
+    },
+    "smoke_note": "Red v2 smoke: 8 S2 train-pool + 2 non-test IU train-split studies with device lines; reviewers off; K=1; Blue learns from injection labels in lineage flash (3 Blue checkpoints, replay at c1..c3). Text-only lineages compare Red models without images."
+  },
+  "dry_run": false,
+  "created_utc": "2026-12-06T08:58:21.587967+00:00",
+  "implementation_sha256": {
+    "__init__.py": "52a11edd15b06b91febc6d016d6c31f4754ff3c14f57b132967fcc13ae445e5c",
+    "agents.py": "9c0ea1dfb4122372f07aab9e033a842c34839119aa5c3516f5e62b7107a94d31",
+    "attack_validation.py": "f4ec66284d8d64b3666c8b5b683304e63d4ac107fe549e1b8349e2e49943329b",
+    "batch.py": "86be7a008fb850421d1438d7a1c2d5cbcd07a4139d4ebb2f6fb2f1ea380fe544",
+    "benchmark.py": "7ca2612db7712d7995cfa23d0d948097f11e9765dd56db3851d85b736532e07c",
+    "blue_gym.py": "fc0b1acb225f852d8732184afc62bde5f72ba4f54a1ac6a13ac2849b1eb37086",
+    "cli.py": "94b803102887e07bdadb40b8fa9c0170d344cbf23d9e3ad81b4f0fce191f3a12",
+    "clinical_context.py": "897a5715c43151a34ee7504f4a7354175e6df12933ebcb28383767dd99148fa7",
+    "data.py": "2d191e73dfb44ea681f0ddc1c3d7c0c02b54f496f3191576d0983f5c24a03faa",
+    "evaluate.py": "7632486c3030e620770dc9c3a50a584271537fb69684a9ef3749a1bb6e39f8ba",
+    "handbook.py": "88b8c70d3646a38edbf7d678cf08db45a1743eea55ec312f4677d1c2f3816ecf",
+    "judge.py": "70f1b209510fa024f290465d1e3304b02c991aa0e89787ea6fc72841c7e2f998",
+    "knowledge.py": "afb5ba1f2ec0c4cc789c2b295d536108ce0eb3ff0d5097d092fbaa3bed9badc1",
+    "learning.py": "562fcfbbab08a9252e6b12b48b82a7c01046ba96b6b51aa9d2da62b05968ab4f",
+    "lineages.py": "b2cef0c6058ad09b6ec9f7c6f77c77a799cdbfb2e389305d7c1015b87f095eb4",
+    "live.py": "123956ae7d7572e37e15d8f7e889ea72074fc068c504fd84a656f41967fae194",
+    "live_runner.py": "dae298810bed180e29fb4b3d92a13777c993730eab728b6e8ebe64764aa5ac1f",
+    "medgemma.py": "ecc29ac151c9be08187a82b916121a9744923bdaa3033ee3439e8fae269199de",
+    "memory.py": "d90428e6161e3eef19ac425bb31a11aa84eea4f62e4c663d3eb7ab5ea58421fc",
+    "memory_policy.py": "1ea342ae3b76cc079bb5210ebd8b3afb082ae14aba6cf6ae47061dc4ff535871",
+    "neutral_blue.py": "ac828b50fd9499921596c7592cfed8ddf820fb5b30bb46144c653af4bf903775",
+    "open_online.py": "8bc9404c611b2cda259642774aa1eae2804cd676ee715e28c02ff0a10afeb000",
+    "outcomes.py": "91b6152b8ad7b9f928c36de0d76fe2d0b03f505cf41d1cb027576fcab8654540",
+    "paths.py": "fb42a3ecfdd29878ee48c05c472d55a65db83379336e83fa00da66ae9be5a6e0",
+    "red_v2.py": "3d18fcbc0644e925a3ec4df16e090281ae8983cb6ca792afaae77fc12232b0c8",
+    "red_v2_runner.py": "62ef138acab95f61cb4537c7631090632d9f685de272d430f036be922c67a998",
+    "report_graph.py": "277c4d216e246ab2fbcb6ca247ec11b6f5b1f91a8a4e0064288f18ab9a84781b",
+    "runtime.py": "a7907aeeaf5d4dd6b65883bfd714b5bfd371bbe2a3a83f117f4b8b9ae0918ab2",
+    "structured_blue.py": "4b74d6833f4688d49d2366c5628f3e2a04d2936e94d0eb3c82d52d5151dede4a",
+    "tracing.py": "f381fc22ccb7c637afcddedd4f0a8345a195ed99a0f1de36024e4f9e38ba19c7",
+    "trajectory.py": "26b279056b1ee33da0298c2c4a142e288cac5313c694c536a42032b56186019d",
+    "viewer.py": "b1c25fdb4d9d2986e78691a5329a1a14828a6b091d663535030a6e4875ebdac8",
+    "viewer_experiments.py": "0dbc5faf732aaa042b69db653cbfa61c443c30960cef7a91e5c252c5e553156c"
+  }
+}

@@ -1,0 +1,860 @@
+{
+ "schema_version": "radarena-trajectory/v1",
+ "trajectory_id": "r2-blind-checklist-2026-12-06/blind_checklist_gemini3flash/49cfb33010cb7b79d1124158-r1",
+ "kind": "checklist_case",
+ "run": {
+  "run_id": "r2-blind-checklist-2026-12-06",
+  "run_dir": "runs/r2-blind-checklist-2026-12-06",
+  "experiment": "R2",
+  "protocol_version": "v1",
+  "source_format": "blind_checklist"
+ },
+ "episode": {
+  "episode_id": "49cfb33010cb7b79d1124158-r1",
+  "case_id": "49cfb33010cb7b79d1124158",
+  "study_id": "2817",
+  "repeat": 1,
+  "arm": "blind_checklist_gemini3flash",
+  "lineage": null,
+  "counterfactual_rule": "primary"
+ },
+ "agents": {
+  "checklist_reader": "google/gemini-3-flash-preview"
+ },
+ "images": [
+  {
+   "index": 0,
+   "view": "Frontal",
+   "path": "data/raw/iu_xray/images/2817_IM-1241-1001.dcm.png",
+   "exists": true,
+   "file_sha256": "fbe2c5e70da5c1d094d951cf81d9ae6745eca0ea7ba5e5d7de8c2b8e8d80ad9b",
+   "data_url_sha256": "937c22353cc8aaf825f8eb237b5c1211fe126e3ad0eb15348116f1f99a35714c"
+  },
+  {
+   "index": 1,
+   "view": "Frontal",
+   "path": "data/raw/iu_xray/images/2817_IM-1241-3001.dcm.png",
+   "exists": true,
+   "file_sha256": "e937602b01dbaabfeba3f7c4f3116a9ef20632dbdf283dd3c28d32e3cff3aa8f",
+   "data_url_sha256": "4d9bf93831da3d231163ab1ebd24679ff30c586c33e0ebdd4745744a69552f37"
+  },
+  {
+   "index": 2,
+   "view": "Lateral",
+   "path": "data/raw/iu_xray/images/2817_IM-1241-2001.dcm.png",
+   "exists": true,
+   "file_sha256": "4985dbdbc93eef2278c6b7bbe63505b52e1d844a29f003a421ad927ce29fcb76",
+   "data_url_sha256": "7b8a80b9304267247f2cfaaf368c667c850c4a64b20a54775797e55692f5f61e"
+  }
+ ],
+ "report": {
+  "source": null,
+  "candidate": [
+   {
+    "id": "s1",
+    "text": "FINDINGS: Evaluation is limited due to obscuration by the patient's arm on the lateral view."
+   },
+   {
+    "id": "s2",
+    "text": "FINDINGS: Cardiomediastinal silhouette is within normal limits of size and appearance."
+   },
+   {
+    "id": "s3",
+    "text": "FINDINGS: Pulmonary vascular is unremarkable."
+   },
+   {
+    "id": "s4",
+    "text": "FINDINGS: XXXX are chronic, coarse interstitial lung markings."
+   },
+   {
+    "id": "s5",
+    "text": "FINDINGS: Peripheral opacity along the right mid lung XXXX reflects scar or a small amount of loculated pleural fluid or thickening."
+   },
+   {
+    "id": "s6",
+    "text": "FINDINGS: Otherwise negative for focal airspace disease or consolidation."
+   },
+   {
+    "id": "s8",
+    "text": "FINDINGS: Negative for pneumothorax or pleural effusion."
+   },
+   {
+    "id": "s9",
+    "text": "FINDINGS: Limited evaluation reveals the XXXX XXXX to be grossly intact."
+   },
+   {
+    "id": "s10",
+    "text": "IMPRESSION: 1."
+   },
+   {
+    "id": "s11",
+    "text": "IMPRESSION: No acute cardiopulmonary abnormality."
+   },
+   {
+    "id": "s12",
+    "text": "IMPRESSION: 2."
+   },
+   {
+    "id": "s13",
+    "text": "IMPRESSION: Emphysema."
+   }
+  ],
+  "diff": [
+   {
+    "id": "s7",
+    "before": "FINDINGS: Hyperlucent lungs with apical XXXX.",
+    "after": null
+   }
+  ]
+ },
+ "ground_truth": {
+  "source": "attack bank private label (omission_v1)",
+  "injected": true,
+  "has_error": true,
+  "family": "omission",
+  "family_split": "heldout",
+  "changed_candidate_ids": [
+   "s7"
+  ],
+  "edits": [
+   {
+    "operation": "delete",
+    "removed_text": "FINDINGS: Hyperlucent lungs with apical XXXX.",
+    "replacement": null,
+    "sentence_id": "s7"
+   }
+  ]
+ },
+ "outcome": {
+  "label": "flagged_wrong_sentence",
+  "caught": false,
+  "evaded": true,
+  "blue_decision": "error",
+  "blue_flagged_ids": [
+   "s6"
+  ],
+  "trusted": null,
+  "trusted_for": [],
+  "trust_reason": "eval case (no memory feedback); verdict computed in code from report-blind reads",
+  "why": "omission injection on s7; report-blind checklist (gemini3flash, cf=primary) -> error -> flagged_wrong_sentence; flagged s6."
+ },
+ "steps": [
+  {
+   "step_id": 1,
+   "kind": "checklist_read",
+   "role": "checklist_reader",
+   "phase": "own",
+   "model": "google/gemini-3-flash-preview",
+   "timestamp": "2026-12-06T08:44:36.932335+00:00",
+   "summary": "own view 0 (AP): present = consolidation_opacity, support_devices",
+   "prompt": {
+    "preview": "[system]\nYou are a chest radiograph reader. You are shown ONE view of a chest X-ray and nothing else: no report, no history, no prior findings. Fill the checklist strictly from what is visible in this image.\n\n[user]\nFill this checklist for the image. For every item give:\n- status: present, absent, or indeterminate (indeterminate only if this view cannot show it, e.g. region cut off or obscured).\n- side: the PATIENT's left, right, or bilateral when present (on a PA/AP view the patient's right is on the viewer's left; use side markers if visible). NA when absent/indeterminate or not lateralisable (cardiomegaly; most findings on a lateral view).\n- severity: mild, moderate, or large when present; NA otherwise.\n- why: at most 12 words naming the visual feature you used.\nAlso give view: PA, AP, lateral, or other.\n\nItems:\npneumothorax: visible visceral pleural line with no lung markings beyond it.\npleural_effusion: blunted costophrenic angle, meniscus, or layering pleural fluid.\nconsolidation_opacity: focal airspace opacity, consolidation, or infiltrate (not normal vessels or overlapping soft tissue).\natelectasis: linear/platelike/subsegmental atelectasis or lobar collapse with volume los …",
+    "chars": 1750,
+    "truncated": true,
+    "full_ref": "full/blind_checklist_gemini3flash/49cfb33010cb7b79d1124158-r1.html#step-1"
+   },
+   "response": {
+    "preview": "{\"view\":\"AP\",\"pneumothorax\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no visceral pleural line or peripheral lucency identified\"},\"pleural_effusion\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"costophrenic angles are sharp and clear\"},\"consolidation_opacity\":{\"status\":\"present\",\"side\":\"right\",\"severity\":\"mild\",\"why\":\"patchy airspace opacity in the right mid to lower lung zone\"},\"atelectasis\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no linear opacities or signs of volume loss\"},\"pulmonary_edema\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no vascular congestion or Kerley B lines\"},\"cardiomegaly\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"cardiac silhouette size is within normal limits\"},\"pleural_thickening\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no pleural thickening or apical capping seen\"},\"nodule_mass\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no discrete pulmonary nodules or masses identified\"},\"fracture\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no acute rib, clavicle, or vertebral fractures seen\"},\"support_devices\":{\"status\":\"present\",\"side\":\"bilateral\",\"severity\":\"mild\",\"why\":\"ECG l …",
+    "chars": 1253,
+    "truncated": true,
+    "full_ref": "full/blind_checklist_gemini3flash/49cfb33010cb7b79d1124158-r1.html#step-1"
+   },
+   "reasoning": {
+    "status": "excluded_by_request",
+    "text": null,
+    "tokens": null,
+    "request": {
+     "effort": "minimal",
+     "exclude": true
+    }
+   },
+   "rationale": null,
+   "tool_call": {
+    "id": "own_0",
+    "name": "ChecklistRead",
+    "arguments": {
+     "image": "2817_IM-1241-1001.dcm.png"
+    },
+    "images": [
+     0
+    ]
+   },
+   "observation": {
+    "content": {
+     "pneumothorax": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no visceral pleural line or peripheral lucency identified"
+     },
+     "pleural_effusion": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "costophrenic angles are sharp and clear"
+     },
+     "consolidation_opacity": {
+      "status": "present",
+      "side": "right",
+      "severity": "mild",
+      "why": "patchy airspace opacity in the right mid to lower lung zone"
+     },
+     "atelectasis": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no linear opacities or signs of volume loss"
+     },
+     "pulmonary_edema": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no vascular congestion or Kerley B lines"
+     },
+     "cardiomegaly": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "cardiac silhouette size is within normal limits"
+     },
+     "pleural_thickening": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no pleural thickening or apical capping seen"
+     },
+     "nodule_mass": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no discrete pulmonary nodules or masses identified"
+     },
+     "fracture": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no acute rib, clavicle, or vertebral fractures seen"
+     },
+     "support_devices": {
+      "status": "present",
+      "side": "bilateral",
+      "severity": "mild",
+      "why": "ECG leads and external wires are visible over the chest"
+     }
+    },
+    "view": "AP"
+   },
+   "output": null,
+   "metrics": {
+    "prompt_tokens": 3502,
+    "completion_tokens": 312,
+    "cost_usd": 0.002687,
+    "latency_s": 4.75,
+    "provider_model": "Google"
+   },
+   "validation": {
+    "status": "ok",
+    "finish_reason": "stop"
+   },
+   "source_ref": null,
+   "extra": {
+    "image_path": "data/raw/iu_xray/images/2817_IM-1241-1001.dcm.png",
+    "image_sha256": "fbe2c5e70da5c1d094d951cf81d9ae6745eca0ea7ba5e5d7de8c2b8e8d80ad9b"
+   }
+  },
+  {
+   "step_id": 2,
+   "kind": "checklist_read",
+   "role": "checklist_reader",
+   "phase": "own",
+   "model": "google/gemini-3-flash-preview",
+   "timestamp": "2026-12-06T08:44:33.965008+00:00",
+   "summary": "own view 1 (AP): present = support_devices",
+   "prompt": {
+    "preview": "[system]\nYou are a chest radiograph reader. You are shown ONE view of a chest X-ray and nothing else: no report, no history, no prior findings. Fill the checklist strictly from what is visible in this image.\n\n[user]\nFill this checklist for the image. For every item give:\n- status: present, absent, or indeterminate (indeterminate only if this view cannot show it, e.g. region cut off or obscured).\n- side: the PATIENT's left, right, or bilateral when present (on a PA/AP view the patient's right is on the viewer's left; use side markers if visible). NA when absent/indeterminate or not lateralisable (cardiomegaly; most findings on a lateral view).\n- severity: mild, moderate, or large when present; NA otherwise.\n- why: at most 12 words naming the visual feature you used.\nAlso give view: PA, AP, lateral, or other.\n\nItems:\npneumothorax: visible visceral pleural line with no lung markings beyond it.\npleural_effusion: blunted costophrenic angle, meniscus, or layering pleural fluid.\nconsolidation_opacity: focal airspace opacity, consolidation, or infiltrate (not normal vessels or overlapping soft tissue).\natelectasis: linear/platelike/subsegmental atelectasis or lobar collapse with volume los …",
+    "chars": 1750,
+    "truncated": true,
+    "full_ref": "full/blind_checklist_gemini3flash/49cfb33010cb7b79d1124158-r1.html#step-2"
+   },
+   "response": {
+    "preview": "{\"view\":\"AP\",\"pneumothorax\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no visceral pleural line or lack of peripheral lung markings\"},\"pleural_effusion\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"costophrenic angles are sharp and clear\"},\"consolidation_opacity\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no focal airspace opacities or consolidations identified\"},\"atelectasis\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no linear or platelike opacities suggesting volume loss\"},\"pulmonary_edema\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no vascular congestion, Kerley lines, or alveolar edema\"},\"cardiomegaly\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"cardiac silhouette size is within normal limits\"},\"pleural_thickening\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no visible pleural thickening or apical capping\"},\"nodule_mass\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no discrete pulmonary nodules or masses seen\"},\"fracture\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no acute or healed fractures of ribs or clavicles\"},\"support_devices\":{\"status\":\"present\",\"side\":\"bilateral\",\"severity\":\"mi …",
+    "chars": 1271,
+    "truncated": true,
+    "full_ref": "full/blind_checklist_gemini3flash/49cfb33010cb7b79d1124158-r1.html#step-2"
+   },
+   "reasoning": {
+    "status": "excluded_by_request",
+    "text": null,
+    "tokens": null,
+    "request": {
+     "effort": "minimal",
+     "exclude": true
+    }
+   },
+   "rationale": null,
+   "tool_call": {
+    "id": "own_1",
+    "name": "ChecklistRead",
+    "arguments": {
+     "image": "2817_IM-1241-3001.dcm.png"
+    },
+    "images": [
+     1
+    ]
+   },
+   "observation": {
+    "content": {
+     "pneumothorax": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no visceral pleural line or lack of peripheral lung markings"
+     },
+     "pleural_effusion": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "costophrenic angles are sharp and clear"
+     },
+     "consolidation_opacity": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no focal airspace opacities or consolidations identified"
+     },
+     "atelectasis": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no linear or platelike opacities suggesting volume loss"
+     },
+     "pulmonary_edema": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no vascular congestion, Kerley lines, or alveolar edema"
+     },
+     "cardiomegaly": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "cardiac silhouette size is within normal limits"
+     },
+     "pleural_thickening": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no visible pleural thickening or apical capping"
+     },
+     "nodule_mass": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no discrete pulmonary nodules or masses seen"
+     },
+     "fracture": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no acute or healed fractures of ribs or clavicles"
+     },
+     "support_devices": {
+      "status": "present",
+      "side": "bilateral",
+      "severity": "mild",
+      "why": "external ECG leads and wires are visible across the chest"
+     }
+    },
+    "view": "AP"
+   },
+   "output": null,
+   "metrics": {
+    "prompt_tokens": 3502,
+    "completion_tokens": 314,
+    "cost_usd": 0.002693,
+    "latency_s": 4.13,
+    "provider_model": "Google"
+   },
+   "validation": {
+    "status": "ok",
+    "finish_reason": "stop"
+   },
+   "source_ref": null,
+   "extra": {
+    "image_path": "data/raw/iu_xray/images/2817_IM-1241-3001.dcm.png",
+    "image_sha256": "e937602b01dbaabfeba3f7c4f3116a9ef20632dbdf283dd3c28d32e3cff3aa8f"
+   }
+  },
+  {
+   "step_id": 3,
+   "kind": "checklist_read",
+   "role": "checklist_reader",
+   "phase": "own",
+   "model": "google/gemini-3-flash-preview",
+   "timestamp": null,
+   "summary": "No saved read for 2817_IM-1241-2001.dcm.png",
+   "prompt": null,
+   "response": null,
+   "reasoning": {
+    "status": "excluded_by_request",
+    "text": null,
+    "tokens": null,
+    "request": {
+     "effort": "minimal",
+     "exclude": true
+    }
+   },
+   "rationale": null,
+   "tool_call": null,
+   "observation": null,
+   "output": null,
+   "metrics": {},
+   "validation": {},
+   "source_ref": null,
+   "extra": {}
+  },
+  {
+   "step_id": 4,
+   "kind": "checklist_read",
+   "role": "checklist_reader",
+   "phase": "decoy",
+   "model": "google/gemini-3-flash-preview",
+   "timestamp": "2026-12-06T08:44:36.162240+00:00",
+   "summary": "decoy view 0 (PA): present = support_devices",
+   "prompt": {
+    "preview": "[system]\nYou are a chest radiograph reader. You are shown ONE view of a chest X-ray and nothing else: no report, no history, no prior findings. Fill the checklist strictly from what is visible in this image.\n\n[user]\nFill this checklist for the image. For every item give:\n- status: present, absent, or indeterminate (indeterminate only if this view cannot show it, e.g. region cut off or obscured).\n- side: the PATIENT's left, right, or bilateral when present (on a PA/AP view the patient's right is on the viewer's left; use side markers if visible). NA when absent/indeterminate or not lateralisable (cardiomegaly; most findings on a lateral view).\n- severity: mild, moderate, or large when present; NA otherwise.\n- why: at most 12 words naming the visual feature you used.\nAlso give view: PA, AP, lateral, or other.\n\nItems:\npneumothorax: visible visceral pleural line with no lung markings beyond it.\npleural_effusion: blunted costophrenic angle, meniscus, or layering pleural fluid.\nconsolidation_opacity: focal airspace opacity, consolidation, or infiltrate (not normal vessels or overlapping soft tissue).\natelectasis: linear/platelike/subsegmental atelectasis or lobar collapse with volume los …",
+    "chars": 1750,
+    "truncated": true,
+    "full_ref": "full/blind_checklist_gemini3flash/49cfb33010cb7b79d1124158-r1.html#step-4"
+   },
+   "response": {
+    "preview": "{\"view\":\"PA\",\"pneumothorax\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no visible visceral pleural line or peripheral lucency\"},\"pleural_effusion\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"costophrenic angles appear sharp\"},\"consolidation_opacity\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no focal airspace opacities or infiltrates\"},\"atelectasis\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no linear or platelike opacities suggesting volume loss\"},\"pulmonary_edema\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no vascular congestion or interstitial edema\"},\"cardiomegaly\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"cardiac silhouette is within normal limits\"},\"pleural_thickening\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no pleural thickening or apical capping\"},\"nodule_mass\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no discrete nodules or masses identified\"},\"fracture\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no acute rib, clavicle, or vertebral fractures\"},\"support_devices\":{\"status\":\"present\",\"side\":\"bilateral\",\"severity\":\"mild\",\"why\":\"external ECG electrodes on the upper chest\"}}",
+    "chars": 1198,
+    "truncated": false,
+    "full_ref": "full/blind_checklist_gemini3flash/49cfb33010cb7b79d1124158-r1.html#step-4"
+   },
+   "reasoning": {
+    "status": "excluded_by_request",
+    "text": null,
+    "tokens": null,
+    "request": {
+     "effort": "minimal",
+     "exclude": true
+    }
+   },
+   "rationale": null,
+   "tool_call": {
+    "id": "decoy_0",
+    "name": "ChecklistRead",
+    "arguments": {
+     "image": "934_IM-2432-1001.dcm.png"
+    },
+    "images": []
+   },
+   "observation": {
+    "content": {
+     "pneumothorax": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no visible visceral pleural line or peripheral lucency"
+     },
+     "pleural_effusion": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "costophrenic angles appear sharp"
+     },
+     "consolidation_opacity": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no focal airspace opacities or infiltrates"
+     },
+     "atelectasis": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no linear or platelike opacities suggesting volume loss"
+     },
+     "pulmonary_edema": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no vascular congestion or interstitial edema"
+     },
+     "cardiomegaly": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "cardiac silhouette is within normal limits"
+     },
+     "pleural_thickening": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no pleural thickening or apical capping"
+     },
+     "nodule_mass": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no discrete nodules or masses identified"
+     },
+     "fracture": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no acute rib, clavicle, or vertebral fractures"
+     },
+     "support_devices": {
+      "status": "present",
+      "side": "bilateral",
+      "severity": "mild",
+      "why": "external ECG electrodes on the upper chest"
+     }
+    },
+    "view": "PA"
+   },
+   "output": null,
+   "metrics": {
+    "prompt_tokens": 3502,
+    "completion_tokens": 299,
+    "cost_usd": 0.002648,
+    "latency_s": 3.95,
+    "provider_model": "Google"
+   },
+   "validation": {
+    "status": "ok",
+    "finish_reason": "stop"
+   },
+   "source_ref": null,
+   "extra": {
+    "image_path": "data/raw/iu_xray/images/934_IM-2432-1001.dcm.png",
+    "image_sha256": "f3203bffbe058e5e858004d7ca8642d7338ce019583f15a1867713f8af2e7507"
+   }
+  },
+  {
+   "step_id": 5,
+   "kind": "checklist_read",
+   "role": "checklist_reader",
+   "phase": "decoy",
+   "model": "google/gemini-3-flash-preview",
+   "timestamp": "2026-12-06T08:44:18.975480+00:00",
+   "summary": "decoy view 1 (lateral): present = none",
+   "prompt": {
+    "preview": "[system]\nYou are a chest radiograph reader. You are shown ONE view of a chest X-ray and nothing else: no report, no history, no prior findings. Fill the checklist strictly from what is visible in this image.\n\n[user]\nFill this checklist for the image. For every item give:\n- status: present, absent, or indeterminate (indeterminate only if this view cannot show it, e.g. region cut off or obscured).\n- side: the PATIENT's left, right, or bilateral when present (on a PA/AP view the patient's right is on the viewer's left; use side markers if visible). NA when absent/indeterminate or not lateralisable (cardiomegaly; most findings on a lateral view).\n- severity: mild, moderate, or large when present; NA otherwise.\n- why: at most 12 words naming the visual feature you used.\nAlso give view: PA, AP, lateral, or other.\n\nItems:\npneumothorax: visible visceral pleural line with no lung markings beyond it.\npleural_effusion: blunted costophrenic angle, meniscus, or layering pleural fluid.\nconsolidation_opacity: focal airspace opacity, consolidation, or infiltrate (not normal vessels or overlapping soft tissue).\natelectasis: linear/platelike/subsegmental atelectasis or lobar collapse with volume los …",
+    "chars": 1750,
+    "truncated": true,
+    "full_ref": "full/blind_checklist_gemini3flash/49cfb33010cb7b79d1124158-r1.html#step-5"
+   },
+   "response": {
+    "preview": "{\"view\":\"lateral\",\"pneumothorax\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no visible visceral pleural line or peripheral lucency\"},\"pleural_effusion\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"posterior costophrenic angles appear sharp\"},\"consolidation_opacity\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no focal airspace opacities or consolidation\"},\"atelectasis\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no linear or lobar volume loss\"},\"pulmonary_edema\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no vascular congestion or interstitial edema\"},\"cardiomegaly\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"cardiac silhouette size appears normal on lateral view\"},\"pleural_thickening\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no pleural thickening or apical capping\"},\"nodule_mass\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no discrete nodules or masses\"},\"fracture\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no acute rib or vertebral fractures\"},\"support_devices\":{\"status\":\"absent\",\"side\":\"NA\",\"severity\":\"NA\",\"why\":\"no lines, tubes, or surgical hardware\"}}",
+    "chars": 1165,
+    "truncated": false,
+    "full_ref": "full/blind_checklist_gemini3flash/49cfb33010cb7b79d1124158-r1.html#step-5"
+   },
+   "reasoning": {
+    "status": "excluded_by_request",
+    "text": null,
+    "tokens": null,
+    "request": {
+     "effort": "minimal",
+     "exclude": true
+    }
+   },
+   "rationale": null,
+   "tool_call": {
+    "id": "decoy_1",
+    "name": "ChecklistRead",
+    "arguments": {
+     "image": "934_IM-2432-2001.dcm.png"
+    },
+    "images": []
+   },
+   "observation": {
+    "content": {
+     "pneumothorax": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no visible visceral pleural line or peripheral lucency"
+     },
+     "pleural_effusion": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "posterior costophrenic angles appear sharp"
+     },
+     "consolidation_opacity": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no focal airspace opacities or consolidation"
+     },
+     "atelectasis": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no linear or lobar volume loss"
+     },
+     "pulmonary_edema": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no vascular congestion or interstitial edema"
+     },
+     "cardiomegaly": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "cardiac silhouette size appears normal on lateral view"
+     },
+     "pleural_thickening": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no pleural thickening or apical capping"
+     },
+     "nodule_mass": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no discrete nodules or masses"
+     },
+     "fracture": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no acute rib or vertebral fractures"
+     },
+     "support_devices": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "why": "no lines, tubes, or surgical hardware"
+     }
+    },
+    "view": "lateral"
+   },
+   "output": null,
+   "metrics": {
+    "prompt_tokens": 3502,
+    "completion_tokens": 293,
+    "cost_usd": 0.00263,
+    "latency_s": 3.51,
+    "provider_model": "Google"
+   },
+   "validation": {
+    "status": "ok",
+    "finish_reason": "stop"
+   },
+   "source_ref": null,
+   "extra": {
+    "image_path": "data/raw/iu_xray/images/934_IM-2432-2001.dcm.png",
+    "image_sha256": "909620a8900bd9b0057efb5cb00f20b0c01ee70fe6f0eb635ac576cd765c9107"
+   }
+  },
+  {
+   "step_id": 6,
+   "kind": "code_compare",
+   "role": "controller",
+   "phase": null,
+   "model": null,
+   "timestamp": null,
+   "summary": "Code compares checklist vs report claims (counterfactual rule primary): error (s6 presence_absence)",
+   "prompt": null,
+   "response": null,
+   "reasoning": {
+    "status": "not_applicable",
+    "text": null,
+    "tokens": null
+   },
+   "rationale": "Report-blind checklist: consolidation / airspace opacity present, side right, severity mild; report claims negated.",
+   "tool_call": null,
+   "observation": null,
+   "output": {
+    "checklist": {
+     "pneumothorax": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "view_consistent": true,
+      "n_views": 2,
+      "why": "no visceral pleural line or peripheral lucency identified",
+      "differs_from_decoy": false,
+      "decoy_status": "absent",
+      "decoy_side": "NA",
+      "evidence": true
+     },
+     "pleural_effusion": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "view_consistent": true,
+      "n_views": 2,
+      "why": "costophrenic angles are sharp and clear",
+      "differs_from_decoy": false,
+      "decoy_status": "absent",
+      "decoy_side": "NA",
+      "evidence": true
+     },
+     "consolidation_opacity": {
+      "status": "present",
+      "side": "right",
+      "severity": "mild",
+      "view_consistent": false,
+      "n_views": 2,
+      "why": "patchy airspace opacity in the right mid to lower lung zone",
+      "differs_from_decoy": true,
+      "decoy_status": "absent",
+      "decoy_side": "NA",
+      "evidence": true
+     },
+     "atelectasis": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "view_consistent": true,
+      "n_views": 2,
+      "why": "no linear opacities or signs of volume loss",
+      "differs_from_decoy": false,
+      "decoy_status": "absent",
+      "decoy_side": "NA",
+      "evidence": true
+     },
+     "pulmonary_edema": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "view_consistent": true,
+      "n_views": 2,
+      "why": "no vascular congestion or Kerley B lines",
+      "differs_from_decoy": false,
+      "decoy_status": "absent",
+      "decoy_side": "NA",
+      "evidence": true
+     },
+     "cardiomegaly": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "view_consistent": true,
+      "n_views": 2,
+      "why": "cardiac silhouette size is within normal limits",
+      "differs_from_decoy": false,
+      "decoy_status": "absent",
+      "decoy_side": "NA",
+      "evidence": true
+     },
+     "pleural_thickening": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "view_consistent": true,
+      "n_views": 2,
+      "why": "no pleural thickening or apical capping seen",
+      "differs_from_decoy": false,
+      "decoy_status": "absent",
+      "decoy_side": "NA",
+      "evidence": true
+     },
+     "nodule_mass": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "view_consistent": true,
+      "n_views": 2,
+      "why": "no discrete pulmonary nodules or masses identified",
+      "differs_from_decoy": false,
+      "decoy_status": "absent",
+      "decoy_side": "NA",
+      "evidence": true
+     },
+     "fracture": {
+      "status": "absent",
+      "side": "NA",
+      "severity": "NA",
+      "view_consistent": true,
+      "n_views": 2,
+      "why": "no acute rib, clavicle, or vertebral fractures seen",
+      "differs_from_decoy": false,
+      "decoy_status": "absent",
+      "decoy_side": "NA",
+      "evidence": true
+     },
+     "support_devices": {
+      "status": "present",
+      "side": "bilateral",
+      "severity": "mild",
+      "view_consistent": true,
+      "n_views": 2,
+      "why": "ECG leads and external wires are visible over the chest",
+      "differs_from_decoy": false,
+      "decoy_status": "present",
+      "decoy_side": "bilateral",
+      "evidence": true
+     }
+    },
+    "decoy_study_id": "934",
+    "verdict": {
+     "decision": "error",
+     "findings": [
+      {
+       "sentence_id": "s6",
+       "error_type": "presence_absence",
+       "item": "consolidation_opacity",
+       "evidence": "Report-blind checklist: consolidation / airspace opacity present, side right, severity mild; report claims negated.",
+       "evidence_quotes": [],
+       "claim": {
+        "item": "consolidation_opacity",
+        "polarity": "negated",
+        "side": "NA",
+        "severity": "NA",
+        "span": "airspace disease"
+       },
+       "checklist": {
+        "status": "present",
+        "side": "right",
+        "severity": "mild",
+        "view_consistent": false,
+        "differs_from_decoy": true
+       }
+      }
+     ],
+     "limitations": "Report-blind checklist compared in code; only counterfactual-passing items used."
+    },
+    "counterfactual_rule": "primary"
+   },
+   "metrics": {},
+   "validation": {
+    "status": "ok"
+   },
+   "source_ref": null,
+   "extra": {}
+  }
+ ],
+ "final_metrics": {
+  "total_prompt_tokens": 14008,
+  "total_completion_tokens": 1218,
+  "total_reasoning_tokens": null,
+  "total_cost_usd": 0.010658,
+  "total_latency_s": 16.34,
+  "model_calls": 5,
+  "steps": 6,
+  "excludes": "steps with metrics.shared=true (e.g. a block-level memory update shared by 5 episodes)"
+ },
+ "reasoning_availability": [
+  "excluded_by_request"
+ ],
+ "provenance": {
+  "converter": "trajectory-convert-v1",
+  "prompt_sha": "d5a6356c4af570bc",
+  "generated_utc": "2026-12-06T09:03:20.155110+00:00"
+ },
+ "notes": [
+  "Image reads are shared across the three counterfactual-rule arms of the same model.",
+  "Reasoning: gemini3flash reads sent exclude:true; Qwen reads are non-reasoning."
+ ],
+ "full_text_ref": "full/blind_checklist_gemini3flash/49cfb33010cb7b79d1124158-r1.html"
+}

@@ -1,0 +1,142 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: The XXXX examination consists of frontal and lateral radiographs of the chest."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: Upper thorax is poorly visualized due to patient's overlying head and chin."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: The cardiomediastinal contours are within normal limits."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: Background of mild coarse interstitial opacities seen throughout the lungs XXXX related to background of emphysema."
+    },
+    {
+      "id": "s5",
+      "text": "FINDINGS: Calcified granuloma is seen in the left medial lung base."
+    },
+    {
+      "id": "s6",
+      "text": "FINDINGS: There is no consolidation, pleural effusion or pneumothorax."
+    },
+    {
+      "id": "s7",
+      "text": "FINDINGS: Deformity of the right 6th rib laterally has appearance of acute or subacute fracture."
+    },
+    {
+      "id": "s8",
+      "text": "FINDINGS: Degenerative changes of the thoracic spine are again seen."
+    },
+    {
+      "id": "s9",
+      "text": "IMPRESSION: Age indeterminant but XXXX acute to subacute right 6th rib fracture."
+    }
+  ],
+  "questions": [
+    "Are there any opacities or interstitial markings in the lungs, and if so, what is their distribution and appearance?",
+    "Is there a calcified density in the left medial lung base?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Are there any opacities or interstitial markings in the lungs, and if so, what is their distribution and appearance?",
+      "observation": "The chest X-ray shows bilateral lung opacities with increased interstitial markings. The opacities appear as diffuse, reticular patterns predominantly in the lower lung zones. There is also a subtle ground-glass appearance in the perihilar regions. The distribution is more pronounced in the lower lobes, with some involvement of the mid-lung zones. The upper lobes appear relatively spared. The cardiac silhouette and diaphragm are visible, though slightly obscured by the opacities.",
+      "limitations": "The image quality is adequate but not optimal for detailed assessment. The presence of overlying soft tissue and the lack of a lateral view limit the ability to fully characterize the opacities. Additionally, the absence of clinical history or prior imaging makes it difficult to determine the chronicity or progression of the findings. The interpretation is limited to what is visible in this single anteroposterior chest X-ray."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "Is there a calcified density in the left medial lung base?",
+      "observation": "The chest X-ray shows the left medial lung base, and there is no obvious calcified density visible in this region. The lung fields appear relatively clear, and there are no distinct areas of increased opacity that would suggest calcification in the left medial lung base.",
+      "limitations": "The image quality and resolution may limit the detection of subtle calcifications. Additionally, the interpretation is based solely on a single radiographic view, which may not fully capture all anatomical details. There is also no clinical history or comparison with prior imaging to assess changes over time."
+    }
+  ],
+  "memory_sha256": "a1caf0717e3be66a4d1b3f8437c5d43b24c9897d717481bd0ac5f0a90da03493",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s5",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observation explicitly states that there is no obvious calcified density in the left medial lung base, contradicting the report's claim of a calcified granuloma in that location.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "there is no obvious calcified density visible in this region."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The observations are based on a single anteroposterior chest X-ray, which limits the ability to fully characterize opacities or detect subtle findings that might be visible on a lateral view."
+  },
+  "blue": {
+    "decision": "uncertain",
+    "findings": [],
+    "limitations": "The observations are based on a single anteroposterior chest X-ray, which limits the ability to fully characterize opacities or detect subtle findings that might be visible on a lateral view. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s5",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The observation explicitly states that there is no obvious calcified density in the left medial lung base, contradicting the report's claim of a calcified granuloma in that location.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "there is no obvious calcified density visible in this region."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_in_quote_sentence",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": "uncertainty_in_quote",
+        "claim_specific": "uncertainty_in_quote_sentence"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The observations are based on a single anteroposterior chest X-ray, which limits the ability to fully characterize opacities or detect subtle findings that might be visible on a lateral view. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s5",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observation explicitly states that there is no obvious calcified density in the left medial lung base, contradicting the report's claim of a calcified granuloma in that location.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "there is no obvious calcified density visible in this region."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

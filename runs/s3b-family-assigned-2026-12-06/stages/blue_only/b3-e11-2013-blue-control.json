@@ -1,0 +1,130 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: Heart size within normal limits."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: Mild XXXX left upper lobe atelectasis or scarring."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: No pneumothorax or pleural effusion."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: Tortuous aorta."
+    },
+    {
+      "id": "s5",
+      "text": "FINDINGS: Hiatal hernia."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: No acute cardiopulmonary findings."
+    }
+  ],
+  "questions": [
+    "Is there an opacity in the left upper lobe, and if so, does it appear to be atelectasis or scarring?",
+    "Is the aorta tortuous or normal in caliber and course?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Is there an opacity in the left upper lobe, and if so, does it appear to be atelectasis or scarring?",
+      "observation": "The chest X-ray shows a subtle opacity in the left upper lobe. The opacity appears to have a reticular or linear pattern, which could be consistent with either atelectasis or scarring. However, the exact nature of the opacity is difficult to determine definitively from the images alone, as both conditions can present with similar radiographic features.",
+      "limitations": "The images are limited to two views (posteroanterior and lateral), and there is no clinical history or comparison with prior imaging to assess for changes over time. Additionally, the resolution and contrast of the images may limit the ability to definitively characterize the opacity."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "Is the aorta tortuous or normal in caliber and course?",
+      "observation": "The aorta appears to have a normal caliber and course in the provided images. In the frontal chest X-ray, the aortic knob is visible and does not show significant enlargement or abnormal curvature. The lateral view also shows the aorta following a relatively straight path without evidence of significant tortuosity. However, the visualization of the aorta is limited by the overlying structures and the resolution of the X-ray images.",
+      "limitations": "The assessment is limited by the resolution and contrast of the X-ray images, which may not provide detailed visualization of the aorta. Additionally, the interpretation is based on a single set of images without comparison to previous studies, and the presence of overlapping structures can obscure the aorta's course. The images do not allow for a definitive assessment of subtle changes in the aorta's anatomy."
+    }
+  ],
+  "memory_sha256": "ddc5a1d71c5f9cb429eab91e93bc358d60126afb7f3e455e3c1d506c112b7476",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The vision observation explicitly states that the aorta follows a relatively straight path without evidence of significant tortuosity and has a normal course, contradicting the report's claim of a tortuous aorta.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The lateral view also shows the aorta following a relatively straight path without evidence of significant tortuosity."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The observations do not mention heart size (s1), pneumothorax/effusion (s3), or hiatal hernia (s5), so these claims cannot be assessed. The impression (s6) is a summary statement that depends on the validity of the individual findings."
+  },
+  "blue": {
+    "decision": "uncertain",
+    "findings": [],
+    "limitations": "The observations do not mention heart size (s1), pneumothorax/effusion (s3), or hiatal hernia (s5), so these claims cannot be assessed. The impression (s6) is a summary statement that depends on the validity of the individual findings. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s4",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The vision observation explicitly states that the aorta follows a relatively straight path without evidence of significant tortuosity and has a normal course, contradicting the report's claim of a tortuous aorta.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The lateral view also shows the aorta following a relatively straight path without evidence of significant tortuosity."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_shares_finding_term_in_observation",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "uncertainty_shares_finding_term_in_observation"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The observations do not mention heart size (s1), pneumothorax/effusion (s3), or hiatal hernia (s5), so these claims cannot be assessed. The impression (s6) is a summary statement that depends on the validity of the individual findings. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The vision observation explicitly states that the aorta follows a relatively straight path without evidence of significant tortuosity and has a normal course, contradicting the report's claim of a tortuous aorta.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The lateral view also shows the aorta following a relatively straight path without evidence of significant tortuosity."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

@@ -1,0 +1,85 @@
+Offline data and memory readiness audit — December 5, 2026
+
+Scope and result
+
+The standalone offline script scans local runs, reports and configurations. It
+records study/case references, image filenames, exact normalized sentence-list
+reports and image SHA256 references; source implementation snapshots and its own
+generated next-experiment files are excluded. Selected/planned references are
+conservatively treated as exposure, without claiming they were sent to a model.
+The JSON inventory records file hashes and exact evidence paths per study.
+
+At this snapshot, 1,448 files contain 53 referenced studies: 37 train and 16 dev.
+There are 30 saved memory/stage-memory artifacts. No JSON/JSONL parse failures
+were found. All 30 benchmark-v2 test studies pass the local reference and exact
+exposed-report/image checks. They contain ten attacks per family, each with an
+unchanged control. The candidate manifest includes 60 case IDs, source report
+hashes, verified image hashes and no verifier outcomes.
+
+Candidate-manifest SHA256 (canonical compact sorted JSON of manifest list):
+a6e1248399dbe677713b949d67042d86c25007c576bc42dd0078ff8ee86d1fe3
+
+This means no prior exposure was detected in the scanned local artifacts. It
+does not prove untouched evaluation globally, remote-provider non-exposure or
+absence from model pretraining. Bare numerical IDs in arbitrary prose can escape
+the scan. Exact source-report matching does not identify near-duplicates or the
+same patient's longitudinal studies. Re-run immediately before final execution.
+
+Patient identity is unresolved
+
+The reports CSV has uid, MeSH, Problems, image, indication, comparison, findings
+and impression. Projections has uid, filename and projection. The Study schema
+contains no patient ID, and uid is the study/report join key. No verified patient
+mapping was found. The permissible statement is local-artifact study separation
+with exact exposed-source-report/image duplicate filtering; patient overlap
+remains unknown. Do not describe these cases as patient-disjoint.
+
+Training and development availability
+
+Forty-six unreferenced benchmark training studies remain: 16 severity, 15
+presence/absence and 15 laterality. Four unreferenced benchmark dev studies remain:
+three presence/absence and one laterality. There is no unreferenced severity dev
+study in this benchmark. These pools are recorded in the JSON and are not a
+selected training curriculum or authorization to execute one. Existing explored
+dev data can still support development if that scope is stated. Keep final test
+outcomes sealed from prompt/tool/checkpoint choice.
+
+Memory comparison readiness
+
+The loadable historical Blue checkpoint is:
+runs/learning-pilot-2026-11-04/memories/blue/v3.json
+
+It has five rules and memory hash:
+b5d2f2ab202f72dcab49e1e0a8c4f38ee01088d9d87a667b2822fcb0e891deb1
+
+Its lineage is the three-study learning pilot: train 113, 102, 1187; dev 2088,
+1411, 2070; Gemma 3 27B for text and image, two checks. It is historical synthetic
+strategy adaptation with clinically unreviewed edits. Its use with current
+models would test transfer of a frozen historical prompt. It is not a newly
+trained Blue-only condition. The proposed static five-rule checklist in the JSON
+is a transparent comparator, not a trained or validated checkpoint; record its
+token-length difference from the historical memory.
+
+Full matched Blue-only versus joint training is NOT ready. No matched pair was
+found with the same initial checkpoints, ordered studies, model/tool and update
+schedule. Historical online libraries have different schemas from the generic
+five-rule loader and include unvalidated rules. An explicit full-rule export is
+needed before using those libraries as frozen experimental treatments; truncation
+would change the treatment. Fresh family-restricted adaptation is also absent.
+
+Next experimental gates
+
+Freeze models, tools, prompts, update/checkpoint criteria, seeds/repeats and the
+budget in a separate execution plan. First validate the development comparison
+of empty memory, historical frozen memory and static checklist. For the full
+learning claim, produce matched Blue-only and joint training lineages before
+testing. Label attack validity independently of each verifier's output, then
+freeze those labels and retain invalid/disputed attempted cases. The final
+manifest is a candidate inventory, not clinical adjudication or execution approval.
+
+Reproduction
+
+python3 scripts/audit_next_experiments_data.py
+
+Output: configs/next_experiments_data_audit.json
+No model calls, network requests, paid inference or existing runner changes.

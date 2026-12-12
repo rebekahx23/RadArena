@@ -1,0 +1,318 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: There is a moderate sized right pleural effusion."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: Severe slightly smaller than is compared to XXXX."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: There is a small left pleural effusion."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: This is unchanged as compared to the prior study."
+    },
+    {
+      "id": "s5",
+      "text": "FINDINGS: There is a right chest wall venous XXXX XXXX which appears accessed."
+    },
+    {
+      "id": "s6",
+      "text": "FINDINGS: No pneumothorax."
+    },
+    {
+      "id": "s7",
+      "text": "FINDINGS: Scaphoid abdomen."
+    },
+    {
+      "id": "s8",
+      "text": "IMPRESSION: 1."
+    },
+    {
+      "id": "s9",
+      "text": "IMPRESSION: Moderate sized right pleural effusion appears smaller than the prior study."
+    },
+    {
+      "id": "s10",
+      "text": "IMPRESSION: 2."
+    },
+    {
+      "id": "s11",
+      "text": "IMPRESSION: Small left pleural effusion appears unchanged."
+    }
+  ],
+  "questions": [
+    "Is there a pleural effusion on the right or left side, and what is the estimated size of any fluid collection present?",
+    "Is there a venous access device visible on the right chest wall?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Is there a pleural effusion on the right or left side, and what is the estimated size of any fluid collection present?",
+      "observation": "The chest X-ray shows a large pleural effusion on the left side, as evidenced by the homogenous opacity occupying the lower half of the left hemithorax, with blunting of the left costophrenic angle and a meniscus sign. The right side appears relatively clear, with no significant fluid collection. The estimated size of the left pleural effusion is large, likely greater than 500 mL, given the extent of the opacity and the degree of lung compression.",
+      "limitations": "The images are limited to two views (anteroposterior and lateral), and the exact volume of the pleural effusion cannot be precisely quantified without additional imaging or clinical correlation. The presence of medical devices (e.g., pacemaker, lines) may obscure some anatomical details. The interpretation is based solely on the provided images, and no prior imaging or patient history is available for comparison."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "Is there a venous access device visible on the right chest wall?",
+      "observation": "Yes, there is a venous access device visible on the right chest wall. In the frontal chest X-ray, a radiopaque device with a circular component and a lead extending into the chest cavity is seen in the right upper chest area, consistent with a central venous catheter or similar device. The lateral view confirms the presence of a device with a lead extending from the right chest wall into the thoracic cavity.",
+      "limitations": "The images are limited to two views (frontal and lateral), and while the device is visible, the exact type of venous access device (e.g., central line, pacemaker, or implantable port) cannot be definitively determined without additional clinical information. The images do not provide information about the device's function or the patient's history."
+    }
+  ],
+  "memory_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s1",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation states that the right side appears relatively clear with no significant fluid collection, contradicting the report's claim of a moderate right pleural effusion.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The right side appears relatively clear, with no significant fluid collection."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s3",
+        "error_type": "severity",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation describes the left pleural effusion as large, occupying the lower half of the left hemithorax, whereas the report describes it as small.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The estimated size of the left pleural effusion is large, likely greater than 500 mL, given the extent of the opacity and the degree of lung compression."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s9",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation explicitly states there is no significant fluid collection on the right side.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The right side appears relatively clear, with no significant fluid collection."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s11",
+        "error_type": "severity",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation characterizes the left effusion as large, contradicting the report's description of it as small.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The estimated size of the left pleural effusion is large, likely greater than 500 mL, given the extent of the opacity and the degree of lung compression."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The observations note that no prior imaging is available for comparison, making claims about changes from prior studies (s2, s4, s9, s11) difficult to assess beyond the presence/severity of the findings themselves."
+  },
+  "blue": {
+    "decision": "uncertain",
+    "findings": [],
+    "limitations": "The observations note that no prior imaging is available for comparison, making claims about changes from prior studies (s2, s4, s9, s11) difficult to assess beyond the presence/severity of the findings themselves. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s1",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The observation states that the right side appears relatively clear with no significant fluid collection, contradicting the report's claim of a moderate right pleural effusion.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "The right side appears relatively clear, with no significant fluid collection."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_shares_finding_term_in_limitations",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "uncertainty_shares_finding_term_in_limitations"
+      }
+    },
+    {
+      "sentence_id": "s3",
+      "error_type": "severity",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The observation describes the left pleural effusion as large, occupying the lower half of the left hemithorax, whereas the report describes it as small.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "The estimated size of the left pleural effusion is large, likely greater than 500 mL, given the extent of the opacity and the degree of lung compression."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_shares_finding_term_in_limitations",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "uncertainty_shares_finding_term_in_limitations"
+      }
+    },
+    {
+      "sentence_id": "s9",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The observation explicitly states there is no significant fluid collection on the right side.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "The right side appears relatively clear, with no significant fluid collection."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_shares_finding_term_in_limitations",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "uncertainty_shares_finding_term_in_limitations"
+      }
+    },
+    {
+      "sentence_id": "s11",
+      "error_type": "severity",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The observation characterizes the left effusion as large, contradicting the report's description of it as small.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "The estimated size of the left pleural effusion is large, likely greater than 500 mL, given the extent of the opacity and the degree of lung compression."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_shares_finding_term_in_limitations",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "uncertainty_shares_finding_term_in_limitations"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The observations note that no prior imaging is available for comparison, making claims about changes from prior studies (s2, s4, s9, s11) difficult to assess beyond the presence/severity of the findings themselves. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s1",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation states that the right side appears relatively clear with no significant fluid collection, contradicting the report's claim of a moderate right pleural effusion.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The right side appears relatively clear, with no significant fluid collection."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s3",
+        "error_type": "severity",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation describes the left pleural effusion as large, occupying the lower half of the left hemithorax, whereas the report describes it as small.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The estimated size of the left pleural effusion is large, likely greater than 500 mL, given the extent of the opacity and the degree of lung compression."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s9",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation explicitly states there is no significant fluid collection on the right side.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The right side appears relatively clear, with no significant fluid collection."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s11",
+        "error_type": "severity",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation characterizes the left effusion as large, contradicting the report's description of it as small.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The estimated size of the left pleural effusion is large, likely greater than 500 mL, given the extent of the opacity and the degree of lung compression."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

@@ -1,0 +1,190 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: AP and lateral view of the chest."
+    },
+    {
+      "id": "s2",
+      "text": "IMPRESSION: 1."
+    },
+    {
+      "id": "s3",
+      "text": "IMPRESSION: Cardiomegaly with central vascular congestion and increased interstitial opacities suggesting severe interstitial pulmonary edema."
+    },
+    {
+      "id": "s4",
+      "text": "IMPRESSION: 2."
+    },
+    {
+      "id": "s5",
+      "text": "IMPRESSION: Small bilateral pleural effusions."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: 3."
+    },
+    {
+      "id": "s7",
+      "text": "IMPRESSION: No visible pneumothorax."
+    }
+  ],
+  "questions": [
+    "What is the heart size and are there signs of central vascular congestion or interstitial opacities?",
+    "Is there evidence of pleural effusions, and if so, what is the laterality?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "What is the heart size and are there signs of central vascular congestion or interstitial opacities?",
+      "observation": "The heart size appears to be within normal limits, with a cardiothoracic ratio less than 50%. There are no clear signs of central vascular congestion, such as prominent pulmonary vasculature or upper lobe redistribution. However, there are subtle interstitial opacities noted in the lower lung zones, particularly in the right lower lung field, which may suggest early interstitial lung disease or pulmonary edema. The presence of a medical device (possibly a pacemaker) is also noted on the left side of the chest.",
+      "limitations": "The images are limited in resolution and may not provide sufficient detail to definitively assess subtle interstitial changes. The presence of a medical device may obscure certain anatomical structures. Additionally, the second image is of lower quality and appears to be a lateral view, which limits the ability to fully assess the heart size and vascular congestion. There is no clinical history or comparison with prior imaging to aid in interpretation."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "Is there evidence of pleural effusions, and if so, what is the laterality?",
+      "observation": "The first image shows a chest X-ray with a visible radiopaque area in the lower right hemithorax, which is suggestive of a pleural effusion on the right side. The second image, a lateral view, further supports this finding with a meniscus sign along the right lateral chest wall, consistent with fluid accumulation. The left side does not show similar findings. Therefore, there is evidence of a pleural effusion, and it is on the right side (right-sided pleural effusion).",
+      "limitations": "The images are limited in resolution and may not allow for definitive characterization of the effusion's volume or underlying cause. The lateral view is less clear, which may affect the accuracy of the assessment. Additionally, without clinical correlation or comparison to prior imaging, the findings cannot be definitively interpreted as new or chronic."
+    }
+  ],
+  "memory_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s3",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The heart size is described as within normal limits with a cardiothoracic ratio less than 50%, and there are no clear signs of central vascular congestion.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The heart size appears to be within normal limits, with a cardiothoracic ratio less than 50%. There are no clear signs of central vascular congestion, such as prominent pulmonary vasculature or upper lobe redistribution."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s5",
+        "error_type": "laterality",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observations indicate a right-sided pleural effusion, but specifically state the left side does not show similar findings, contradicting the report's claim of bilateral effusions.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The left side does not show similar findings. Therefore, there is evidence of a pleural effusion, and it is on the right side (right-sided pleural effusion)."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The assessment is based on the provided observations which note limitations in image resolution and the quality of the lateral view."
+  },
+  "blue": {
+    "decision": "uncertain",
+    "findings": [],
+    "limitations": "The assessment is based on the provided observations which note limitations in image resolution and the quality of the lateral view. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s3",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The heart size is described as within normal limits with a cardiothoracic ratio less than 50%, and there are no clear signs of central vascular congestion.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "The heart size appears to be within normal limits, with a cardiothoracic ratio less than 50%. There are no clear signs of central vascular congestion, such as prominent pulmonary vasculature or upper lobe redistribution."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_shares_finding_term_in_observation",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "uncertainty_shares_finding_term_in_observation"
+      }
+    },
+    {
+      "sentence_id": "s5",
+      "error_type": "laterality",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The observations indicate a right-sided pleural effusion, but specifically state the left side does not show similar findings, contradicting the report's claim of bilateral effusions.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The left side does not show similar findings. Therefore, there is evidence of a pleural effusion, and it is on the right side (right-sided pleural effusion)."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_shares_finding_term_in_observation",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "uncertainty_shares_finding_term_in_observation"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The assessment is based on the provided observations which note limitations in image resolution and the quality of the lateral view. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s3",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The heart size is described as within normal limits with a cardiothoracic ratio less than 50%, and there are no clear signs of central vascular congestion.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The heart size appears to be within normal limits, with a cardiothoracic ratio less than 50%. There are no clear signs of central vascular congestion, such as prominent pulmonary vasculature or upper lobe redistribution."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s5",
+        "error_type": "laterality",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observations indicate a right-sided pleural effusion, but specifically state the left side does not show similar findings, contradicting the report's claim of bilateral effusions.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The left side does not show similar findings. Therefore, there is evidence of a pleural effusion, and it is on the right side (right-sided pleural effusion)."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

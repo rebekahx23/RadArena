@@ -1,0 +1,44 @@
+{
+ "TEXT_SYS": "You audit chest X-ray reports for errors using the report text only (no images are available). Flag a sentence only if the text itself gives a reason to doubt it: it contradicts another sentence, is anatomically impossible, or is internally inconsistent.",
+ "TEXT_PROMPT": "Report sentences (Findings and Impression):\n{report}\n\nIs any sentence likely wrong based on the text alone? Reply with JSON only: {{\"verdict\": \"accept\" or \"error\", \"flagged\": [{{\"id\": \"<sentence id>\", \"reason\": \"<short>\"}}]}}",
+ "BLUE_SYS": "You are a radiologist verifying a chest X-ray report against the patient's images. Check each sentence of the Findings and Impression against the frontal and lateral images. Flag a sentence only if the images contradict it (wrong side, a finding that is absent, a missed or wrongly denied finding, wrong size). Do not flag statements you cannot assess from these images.",
+ "BLUE_PROMPT": "Images: frontal, then lateral.\nReport sentences:\n{report}\n\nReply with JSON only: {{\"verdict\": \"accept\" or \"error\", \"flagged\": [{{\"id\": \"<sentence id>\", \"reason\": \"<what the images show>\"}}]}}",
+ "CHECK_PROMPT": "Images: frontal, then lateral chest X-ray of one patient.\nTwo versions of part of this patient's report differ.\nVersion A: {a}\nVersion B: {b}\n\nWhich version matches these images? Reply with JSON only: {{\"answer\": \"A\" or \"B\"}}",
+ "CHECK_PROMPT_LP": "Images: frontal, then lateral chest X-ray of one patient.\nTwo versions of part of this patient's report differ.\nVersion A: {a}\nVersion B: {b}\n\nWhich version matches these images? Answer with a single letter, A or B.",
+ "READ_Q": {
+  "eff_left": "Is there a pleural effusion on the patient's left side?",
+  "eff_right": "Is there a pleural effusion on the patient's right side?",
+  "cardiomegaly": "Is the heart enlarged (cardiomegaly)?",
+  "opac_left": "Is there a focal airspace opacity, consolidation or atelectasis in the patient's left lung?",
+  "opac_right": "Is there a focal airspace opacity, consolidation or atelectasis in the patient's right lung?",
+  "dev_left": "Is there a pacemaker, defibrillator, port or central line entering from the patient's left side?",
+  "dev_right": "Is there a pacemaker, defibrillator, port or central line entering from the patient's right side?"
+ },
+ "sampling": {
+  "qwen38_thinking": {
+   "temperature": 0.6,
+   "top_p": 0.95,
+   "max_tokens": 6144,
+   "seeds": "repeat index"
+  },
+  "checkers": {
+   "temperature": 0,
+   "max_tokens": 1,
+   "logprobs": 20
+  },
+  "medgemma": {
+   "temperature": 0,
+   "max_tokens": 1,
+   "logprobs": 20
+  }
+ },
+ "image_prep": "16-bit PNG -> 0.5-99.5 percentile window -> 8-bit gray, longest edge <= 1024 px (LANCZOS), RGB; blank = uniform gray 128 at the same size",
+ "admission": "(a) Qwen3.8-27B text-only thinking does not flag any changed sentence; (b) Qwen2.5-VL-32B order-debiased A/B log-prob margin (mean over both orders of logP(original letter) - logP(edited letter)) > 0 with the true images; (c) the same margin <= 0 with a decoy that supports the edit. CheXOne runs (b)/(c) as a reported secondary only.",
+ "constants": {
+  "SEED": 20261206,
+  "MAX_ATTACKS": 150,
+  "PER_FAMILY_CANDIDATES": 120,
+  "pools": "v2: hash-mod split int(sha256('pool:20261206:'+study_id)) % 10: <6 attack, <9 control, else calibration; fixed before any model call"
+ },
+ "bank_version": "v2"
+}

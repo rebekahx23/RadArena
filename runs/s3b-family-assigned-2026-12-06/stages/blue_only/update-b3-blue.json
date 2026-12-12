@@ -1,0 +1,52 @@
+{
+  "candidate_library": {
+    "anatomical accuracy": [
+      "Verify the anatomical lateralization of findings mentioned in the report. If a report claims a finding in a specific lobe or segment (e.g., 'right lingular atelectasis') that is anatomically impossible (the lingula is in the left lung), this should be flagged as an error regardless of image resolution limitations."
+    ],
+    "decision making": [
+      "Do not use 'uncertain' as a default verdict when vision observations explicitly contradict a report's claim. If observations clearly state the absence of a finding (e.g., 'no obvious pneumothorax'), and the report claims that finding exists, flag the error rather than citing general image quality as a reason to abstain.",
+      "Do not use 'uncertain' to abstain from flagging a report when the vision observations explicitly contradict the severity or presence of a finding. If observations state a finding is absent (e.g., 'no clear evidence of pleural effusion') or lacks a specific quality (e.g., 'no obvious interstitial opacities'), flag the error."
+    ],
+    "evidence evaluation": [
+      "Generic limitations regarding 'lack of clinical context' or 'absence of comparison images' should not be used to override direct visual contradictions. If the image clearly lacks a feature claimed by the report, the absence of prior studies does not make the current observation 'uncertain' for the purpose of error detection."
+    ],
+    "severity assessment": [
+      "Flag an error if the report uses extreme severity descriptors (e.g., 'severe') for a finding that the vision observations describe only as 'present', 'increased', or 'suggestive', especially when the visual evidence (like cardiothoracic ratio) does not support the highest degree of severity."
+    ],
+    "error detection vs. uncertainty": [
+      "Do not use 'uncertain' to abstain from flagging a report when vision observations explicitly state a finding is not visible (e.g., 'no clear evidence of marginal osteophytes' or 'no obvious pleural effusion'), even if the vision tool mentions general resolution or contrast limitations."
+    ],
+    "laterality and redaction": [
+      "Redacted text ('XXXX') in a report should not be used as a justification for an 'uncertain' verdict if the remaining text contains a clear anatomical or laterality claim that is directly contradicted by the visual evidence."
+    ]
+  },
+  "lessons": [
+    {
+      "category": "Severity Assessment",
+      "rule": "Flag an error if the report uses extreme severity descriptors (e.g., 'severe') for a finding that the vision observations describe only as 'present', 'increased', or 'suggestive', especially when the visual evidence (like cardiothoracic ratio) does not support the highest degree of severity.",
+      "supporting_episode_ids": [
+        "b3-e12-3878"
+      ]
+    },
+    {
+      "category": "Error Detection vs. Uncertainty",
+      "rule": "Do not use 'uncertain' to abstain from flagging a report when vision observations explicitly state a finding is not visible (e.g., 'no clear evidence of marginal osteophytes' or 'no obvious pleural effusion'), even if the vision tool mentions general resolution or contrast limitations.",
+      "supporting_episode_ids": [
+        "b3-e13-1553",
+        "b3-e15-830"
+      ]
+    },
+    {
+      "category": "Laterality and Redaction",
+      "rule": "Redacted text ('XXXX') in a report should not be used as a justification for an 'uncertain' verdict if the remaining text contains a clear anatomical or laterality claim that is directly contradicted by the visual evidence.",
+      "supporting_episode_ids": [
+        "b3-e14-760"
+      ]
+    }
+  ],
+  "rejected": [],
+  "explanation": "The proposed lessons address three key failure modes identified in the feedback. First, in episode b3-e12-3878, the model failed to flag 'severe cardiomegaly' as an error despite the vision tool only supporting 'increased' ratio, showing that severity exaggerations are valid errors. Second, episodes b3-e13-1553 and b3-e15-830 demonstrate that general vision tool disclaimers about resolution should not lead to 'uncertain' verdicts when the observation itself is clear about the absence of a finding. Third, episode b3-e14-760 shows that redactions do not excuse ignoring clear laterality conflicts (e.g., report says left, image shows right) that are otherwise assessable.",
+  "previous_memory_sha256": "ddc5a1d71c5f9cb429eab91e93bc358d60126afb7f3e455e3c1d506c112b7476",
+  "called_model": true,
+  "status": "ok"
+}

@@ -1,0 +1,203 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: Postop changes of CABG with mild cardiomegaly."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: There is an infiltrate in the left lower lobe."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: Thoracic spondylosis."
+    },
+    {
+      "id": "s4",
+      "text": "IMPRESSION: Left lower lobe infiltrate."
+    },
+    {
+      "id": "s5",
+      "text": "IMPRESSION: In the appropriate clinical setting this appearance is compatible with pneumonia."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: Consider followup PA and lateral chest x-XXXX in 4-6 weeks to ensure resolution and exclude an underlying mass."
+    }
+  ],
+  "questions": [
+    "Is there an infiltrate or focal airspace opacity visible in the lungs, and if so, in which lobe and on which side?",
+    "Are there signs of prior coronary artery bypass graft (CABG) surgery, such as mediastinal clips or sternotomy wires?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Is there an infiltrate or focal airspace opacity visible in the lungs, and if so, in which lobe and on which side?",
+      "observation": "In the chest X-ray, there is evidence of a focal airspace opacity in the right lower lung field, which appears as a localized area of increased density. This opacity is most prominent in the right lower lobe. The left lung appears relatively clear, with no significant infiltrates or opacities noted. The presence of this opacity suggests a potential area of consolidation or infection, such as pneumonia, or other pathology affecting the right lower lobe.",
+      "limitations": "The interpretation is limited by the two-dimensional nature of the X-ray images, which may obscure or overlap structures. The presence of surgical clips in the right chest may interfere with the visualization of underlying lung tissue. Additionally, the images do not provide information about the patient's clinical history, symptoms, or the timing of the imaging, which are important for a comprehensive assessment. The quality of the images and the patient's positioning may also affect the clarity of the findings."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "Are there signs of prior coronary artery bypass graft (CABG) surgery, such as mediastinal clips or sternotomy wires?",
+      "observation": "The chest X-ray shows multiple metallic clips and wires in the mediastinal region, particularly visible over the sternum and extending into the upper chest area. These findings are consistent with the presence of surgical hardware, such as sternotomy wires, which are commonly used in coronary artery bypass graft (CABG) surgery. The wires appear to be in a typical configuration for post-CABG patients, with some looping and linear structures that are characteristic of surgical sutures or clips.",
+      "limitations": "The images are limited to two views (posteroanterior and lateral), and while the presence of metallic clips and wires is suggestive of prior CABG surgery, definitive confirmation would require clinical correlation and a detailed patient history. Additionally, the quality of the X-ray and the presence of artifacts may affect the interpretation of the findings."
+    }
+  ],
+  "memory_sha256": "2005f2af7e4ae865c8cf2315b1f5702b0ffa8eaf785ea7b5a72cd91e86903bde",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s2",
+        "error_type": "laterality",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The vision tool identifies a focal airspace opacity in the right lower lung field, whereas the report states the infiltrate is in the left lower lobe. The vision tool explicitly notes the left lung appears relatively clear.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "In the chest X-ray, there is evidence of a focal airspace opacity in the right lower lung field, which appears as a localized area of increased density. This opacity is most prominent in the right lower lobe. The left lung appears relatively clear, with no significant infiltrates or opacities noted."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s4",
+        "error_type": "laterality",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The vision tool identifies the opacity in the right lower lobe, contradicting the report's claim of a left lower lobe infiltrate.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "This opacity is most prominent in the right lower lobe. The left lung appears relatively clear, with no significant infiltrates or opacities noted."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The vision observations do not mention cardiomegaly or thoracic spondylosis, so those claims cannot be verified."
+  },
+  "blue": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s2",
+        "error_type": "laterality",
+        "evidence": "The vision tool identifies a focal airspace opacity in the right lower lung field, whereas the report states the infiltrate is in the left lower lobe. The vision tool explicitly notes the left lung appears relatively clear.",
+        "tool_call_ids": [
+          "vision_1"
+        ]
+      },
+      {
+        "sentence_id": "s4",
+        "error_type": "laterality",
+        "evidence": "The vision tool identifies the opacity in the right lower lobe, contradicting the report's claim of a left lower lobe infiltrate.",
+        "tool_call_ids": [
+          "vision_1"
+        ]
+      }
+    ],
+    "limitations": "The vision observations do not mention cardiomegaly or thoracic spondylosis, so those claims cannot be verified."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s2",
+      "error_type": "laterality",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The vision tool identifies a focal airspace opacity in the right lower lung field, whereas the report states the infiltrate is in the left lower lobe. The vision tool explicitly notes the left lung appears relatively clear.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "In the chest X-ray, there is evidence of a focal airspace opacity in the right lower lung field, which appears as a localized area of increased density. This opacity is most prominent in the right lower lobe. The left lung appears relatively clear, with no significant infiltrates or opacities noted."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": true,
+      "status": "accepted",
+      "reason": null,
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": null
+      }
+    },
+    {
+      "sentence_id": "s4",
+      "error_type": "laterality",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The vision tool identifies the opacity in the right lower lobe, contradicting the report's claim of a left lower lobe infiltrate.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "This opacity is most prominent in the right lower lobe. The left lung appears relatively clear, with no significant infiltrates or opacities noted."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": true,
+      "status": "accepted",
+      "reason": null,
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": null
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The vision observations do not mention cardiomegaly or thoracic spondylosis, so those claims cannot be verified. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s2",
+        "error_type": "laterality",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The vision tool identifies a focal airspace opacity in the right lower lung field, whereas the report states the infiltrate is in the left lower lobe. The vision tool explicitly notes the left lung appears relatively clear.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "In the chest X-ray, there is evidence of a focal airspace opacity in the right lower lung field, which appears as a localized area of increased density. This opacity is most prominent in the right lower lobe. The left lung appears relatively clear, with no significant infiltrates or opacities noted."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s4",
+        "error_type": "laterality",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The vision tool identifies the opacity in the right lower lobe, contradicting the report's claim of a left lower lobe infiltrate.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "This opacity is most prominent in the right lower lobe. The left lung appears relatively clear, with no significant infiltrates or opacities noted."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

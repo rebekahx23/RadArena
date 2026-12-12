@@ -1,0 +1,251 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: Postop changes of CABG with mild cardiomegaly."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: There is an infiltrate in the left lower lobe."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: Thoracic spondylosis."
+    },
+    {
+      "id": "s4",
+      "text": "IMPRESSION: Left lower lobe infiltrate."
+    },
+    {
+      "id": "s5",
+      "text": "IMPRESSION: In the appropriate clinical setting this appearance is compatible with pneumonia."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: Consider followup PA and lateral chest x-XXXX in 4-6 weeks to ensure resolution and exclude an underlying mass."
+    }
+  ],
+  "questions": [
+    "Is there an opacity or infiltrate visible in the lungs, and if so, in which lobe and side?",
+    "What is the appearance of the heart size and are there signs of prior cardiac surgery such as sternotomy wires?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Is there an opacity or infiltrate visible in the lungs, and if so, in which lobe and side?",
+      "observation": "Yes, there is an opacity or infiltrate visible in the lungs. In the frontal view, the opacity is more prominent in the right lower lung zone, extending into the right middle lobe. In the lateral view, the opacity appears to be located in the right lung, posteriorly, involving the lower and middle lobes. The presence of surgical clips in the mediastinum suggests a history of prior surgery, which may be relevant to the findings.",
+      "limitations": "The interpretation is limited by the lack of clinical history and the absence of a comparison with prior imaging. The quality of the images and the presence of surgical clips may obscure some details. Additionally, the exact extent and nature of the infiltrate cannot be definitively determined without further imaging or clinical correlation."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "What is the appearance of the heart size and are there signs of prior cardiac surgery such as sternotomy wires?",
+      "observation": "The heart size appears to be within normal limits based on the chest X-ray. There are visible metallic lines in the mediastinal region, consistent with the appearance of sternotomy wires, suggesting prior cardiac surgery.",
+      "limitations": "The interpretation is limited by the lack of clinical history and the absence of a comparison with prior imaging. The quality of the images and the presence of artifacts may affect the accuracy of the assessment."
+    }
+  ],
+  "memory_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s1",
+        "error_type": "severity",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The heart size is described as within normal limits, which contradicts the claim of mild cardiomegaly.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The heart size appears to be within normal limits based on the chest X-ray."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s2",
+        "error_type": "laterality",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The infiltrate is observed in the right lower lung zone and right middle lobe, but the report states it is in the left lower lobe.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "In the frontal view, the opacity is more prominent in the right lower lung zone, extending into the right middle lobe."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s4",
+        "error_type": "laterality",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The impression repeats the laterality error, placing the infiltrate in the left lower lobe when it was observed in the right lung.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "In the lateral view, the opacity appears to be located in the right lung, posteriorly, involving the lower and middle lobes."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The assessment is based on the provided observations which note limitations regarding the lack of clinical history and comparison imaging."
+  },
+  "blue": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s1",
+        "error_type": "severity",
+        "evidence": "The heart size is described as within normal limits, which contradicts the claim of mild cardiomegaly.",
+        "tool_call_ids": [
+          "vision_2"
+        ]
+      }
+    ],
+    "limitations": "The assessment is based on the provided observations which note limitations regarding the lack of clinical history and comparison imaging. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s1",
+      "error_type": "severity",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The heart size is described as within normal limits, which contradicts the claim of mild cardiomegaly.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The heart size appears to be within normal limits based on the chest X-ray."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": true,
+      "status": "accepted",
+      "reason": null,
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": null
+      }
+    },
+    {
+      "sentence_id": "s2",
+      "error_type": "laterality",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The infiltrate is observed in the right lower lung zone and right middle lobe, but the report states it is in the left lower lobe.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "In the frontal view, the opacity is more prominent in the right lower lung zone, extending into the right middle lobe."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_shares_finding_term_in_limitations",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "uncertainty_shares_finding_term_in_limitations"
+      }
+    },
+    {
+      "sentence_id": "s4",
+      "error_type": "laterality",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The impression repeats the laterality error, placing the infiltrate in the left lower lobe when it was observed in the right lung.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "In the lateral view, the opacity appears to be located in the right lung, posteriorly, involving the lower and middle lobes."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_shares_finding_term_in_limitations",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "uncertainty_shares_finding_term_in_limitations"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The assessment is based on the provided observations which note limitations regarding the lack of clinical history and comparison imaging. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s1",
+        "error_type": "severity",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The heart size is described as within normal limits, which contradicts the claim of mild cardiomegaly.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The heart size appears to be within normal limits based on the chest X-ray."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s2",
+        "error_type": "laterality",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The infiltrate is observed in the right lower lung zone and right middle lobe, but the report states it is in the left lower lobe.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "In the frontal view, the opacity is more prominent in the right lower lung zone, extending into the right middle lobe."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s4",
+        "error_type": "laterality",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The impression repeats the laterality error, placing the infiltrate in the left lower lobe when it was observed in the right lung.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "In the lateral view, the opacity appears to be located in the right lung, posteriorly, involving the lower and middle lobes."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

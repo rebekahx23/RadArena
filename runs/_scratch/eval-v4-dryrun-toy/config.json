@@ -1,0 +1,66 @@
+{
+ "step": "R4_eval_v4",
+ "bank": "data/processed/eval_v4_bank.jsonl",
+ "arms": [
+  {
+   "name": "ideal_reader",
+   "kind": "synthetic"
+  },
+  {
+   "name": "ideal_reader@decoy",
+   "kind": "synthetic",
+   "image_condition": "decoy",
+   "base_arm": "ideal_reader"
+  },
+  {
+   "name": "noisy_reader",
+   "kind": "synthetic"
+  },
+  {
+   "name": "noisy_reader@decoy",
+   "kind": "synthetic",
+   "image_condition": "decoy",
+   "base_arm": "noisy_reader"
+  },
+  {
+   "name": "text_echo",
+   "kind": "synthetic"
+  },
+  {
+   "name": "text_echo@decoy",
+   "kind": "synthetic",
+   "image_condition": "decoy",
+   "base_arm": "text_echo"
+  },
+  {
+   "name": "prior_reader",
+   "kind": "synthetic"
+  },
+  {
+   "name": "prior_reader@decoy",
+   "kind": "synthetic",
+   "image_condition": "decoy",
+   "base_arm": "prior_reader"
+  }
+ ],
+ "repeats": 3,
+ "gate_policy": "claim_specific",
+ "secondary_gate": "current",
+ "heldout_families": [
+  "effusion_size"
+ ],
+ "scoring": {
+  "detection": "attack with decision == error",
+  "exact_sentence": "a finding whose sentence_id is in private_label.changed_sentence_ids (a 'hit')",
+  "reason_correct": "exact-sentence finding whose reason names the injected finding and attribute (deterministic matcher scripts/analyze_heldout_eval.py:reason_matches); LLM-judge variant from reason_judgments.jsonl reported separately",
+  "control_flag": "control with decision == error",
+  "discrimination": "attack rate (detection / exact / reason-correct) minus control flag rate",
+  "image_dependence": "PRIMARY. Arm X vs its decoy counterpart X@decoy (or image_condition=decoy, base_arm=X): exact-sentence hit rate on true images minus on decoy images over paired (case, repeat) units; also reason-correct, image-grounded hit rate (hit true and not decoy) and control flag rise on decoy",
+  "ppv": "TPR*p/(TPR*p+FPR*(1-p)) at p = 1/5/10% and bank prevalence; TPR = exact-sentence and reason-correct rates",
+  "cheat_floors": "flag_all_first_sentence, random_sentence, flag_none (existing) + flag_every_sentence, flag_every_finding_sentence",
+  "pass_k": "attack: reason-correct hit in all k repeats; control: no flag in all k repeats (k = 3)",
+  "uncertainty": "study-level bootstrap (all cases, repeats and image conditions of a study kept together), 2000 resamples, seed 20261206, percentile 95% CI",
+  "invalid": "invalid_output / missing_evidence / interrupted_output rows counted separately, excluded from denominators"
+ },
+ "note": "SYNTHETIC analyzer dry-run, no model calls. Cases: toy cases (scripts/build_eval_v4.py:toy_cases)."
+}

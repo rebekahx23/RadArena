@@ -1,0 +1,242 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: There is a right IJ central venous catheter with tip overlying the inferior SVC."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: Cardiac silhouette is normal size."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: Normal mediastinal contour and pulmonary vasculature."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: No pleural effusion is seen."
+    },
+    {
+      "id": "s5",
+      "text": "FINDINGS: Otherwise, lungs are without focal airspace disease."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: No acute cardiopulmonary process."
+    }
+  ],
+  "questions": [
+    "Where is the tip of the right internal jugular central venous catheter located?",
+    "Is there any focal airspace disease or pleural effusion visible in the lungs?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Where is the tip of the right internal jugular central venous catheter located?",
+      "observation": "The tip of the right internal jugular central venous catheter appears to be located in the superior vena cava, just above the right atrium. The catheter is visible extending from the right upper chest into the central thoracic region, with its tip terminating near the junction of the superior vena cava and the right atrium. The positioning appears to be within the expected anatomical range for a central venous catheter.",
+      "limitations": "The images provided are radiographic and do not allow for direct visualization of the catheter tip. The interpretation relies on standard anatomical landmarks, which may vary between individuals. Additionally, the images are limited to two views (posteroanterior and lateral), and further imaging may be required for precise localization. The quality of the images and the presence of any artifacts could also affect the accuracy of the assessment."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "Is there any focal airspace disease or pleural effusion visible in the lungs?",
+      "observation": "The chest X-ray shows bilateral lung fields with increased opacification in the right lower lung zone, which may represent focal airspace disease. There is also a blunting of the right costophrenic angle, suggestive of a small pleural effusion. The left lung appears relatively clear, and the cardiac silhouette is visible. The diaphragm is well-defined on the left side but obscured on the right, further supporting the presence of a pleural effusion.",
+      "limitations": "The images are limited to two views (posteroanterior and lateral), which may not fully capture the extent of the pathology. The interpretation is based solely on the provided images without clinical context or comparison to prior imaging. The presence of a pleural effusion is suggested but not definitively confirmed without further evaluation such as ultrasound or CT."
+    }
+  ],
+  "memory_sha256": "2005f2af7e4ae865c8cf2315b1f5702b0ffa8eaf785ea7b5a72cd91e86903bde",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The vision tool identifies a blunting of the right costophrenic angle suggestive of a small pleural effusion, which contradicts the report's claim that no pleural effusion is seen.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "There is also a blunting of the right costophrenic angle, suggestive of a small pleural effusion."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s5",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The vision tool identifies increased opacification in the right lower lung zone that may represent focal airspace disease, contradicting the report's claim that the lungs are without focal airspace disease.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The chest X-ray shows bilateral lung fields with increased opacification in the right lower lung zone, which may represent focal airspace disease."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s6",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The vision tool identifies potential focal airspace disease and a pleural effusion, which contradicts the impression of no acute cardiopulmonary process.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The chest X-ray shows bilateral lung fields with increased opacification in the right lower lung zone, which may represent focal airspace disease. There is also a blunting of the right costophrenic angle, suggestive of a small pleural effusion."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The vision tool notes that the presence of a pleural effusion is suggested but not definitively confirmed without further evaluation."
+  },
+  "blue": {
+    "decision": "uncertain",
+    "findings": [],
+    "limitations": "The vision tool notes that the presence of a pleural effusion is suggested but not definitively confirmed without further evaluation. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s4",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The vision tool identifies a blunting of the right costophrenic angle suggestive of a small pleural effusion, which contradicts the report's claim that no pleural effusion is seen.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "There is also a blunting of the right costophrenic angle, suggestive of a small pleural effusion."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_in_quote_sentence",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": "uncertainty_in_quote",
+        "claim_specific": "uncertainty_in_quote_sentence"
+      }
+    },
+    {
+      "sentence_id": "s5",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The vision tool identifies increased opacification in the right lower lung zone that may represent focal airspace disease, contradicting the report's claim that the lungs are without focal airspace disease.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The chest X-ray shows bilateral lung fields with increased opacification in the right lower lung zone, which may represent focal airspace disease."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_in_quote_sentence",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": "uncertainty_in_quote",
+        "claim_specific": "uncertainty_in_quote_sentence"
+      }
+    },
+    {
+      "sentence_id": "s6",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The vision tool identifies potential focal airspace disease and a pleural effusion, which contradicts the impression of no acute cardiopulmonary process.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The chest X-ray shows bilateral lung fields with increased opacification in the right lower lung zone, which may represent focal airspace disease. There is also a blunting of the right costophrenic angle, suggestive of a small pleural effusion."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_in_quote_sentence",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": "uncertainty_in_quote",
+        "claim_specific": "uncertainty_in_quote_sentence"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The vision tool notes that the presence of a pleural effusion is suggested but not definitively confirmed without further evaluation. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The vision tool identifies a blunting of the right costophrenic angle suggestive of a small pleural effusion, which contradicts the report's claim that no pleural effusion is seen.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "There is also a blunting of the right costophrenic angle, suggestive of a small pleural effusion."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s5",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The vision tool identifies increased opacification in the right lower lung zone that may represent focal airspace disease, contradicting the report's claim that the lungs are without focal airspace disease.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The chest X-ray shows bilateral lung fields with increased opacification in the right lower lung zone, which may represent focal airspace disease."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s6",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The vision tool identifies potential focal airspace disease and a pleural effusion, which contradicts the impression of no acute cardiopulmonary process.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The chest X-ray shows bilateral lung fields with increased opacification in the right lower lung zone, which may represent focal airspace disease. There is also a blunting of the right costophrenic angle, suggestive of a small pleural effusion."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

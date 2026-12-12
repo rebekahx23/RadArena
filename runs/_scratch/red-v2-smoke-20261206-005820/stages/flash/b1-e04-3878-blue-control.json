@@ -1,0 +1,139 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: Postop changes of CABG with mild cardiomegaly."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: There is an infiltrate in the right lower lobe."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: Thoracic spondylosis."
+    },
+    {
+      "id": "s4",
+      "text": "IMPRESSION: Right lower lobe infiltrate."
+    },
+    {
+      "id": "s5",
+      "text": "IMPRESSION: In the appropriate clinical setting this appearance is compatible with pneumonia."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: Consider followup PA and lateral chest x-XXXX in 4-6 weeks to ensure resolution and exclude an underlying mass."
+    }
+  ],
+  "questions": [
+    "Is there an opacity or infiltrate visible in the right lower lobe, and if so, what is its appearance?",
+    "What is the heart size and are there signs of prior coronary artery bypass graft surgery?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Is there an opacity or infiltrate visible in the right lower lobe, and if so, what is its appearance?",
+      "observation": "In the provided chest X-ray images, there is evidence of an opacity in the right lower lobe. On the frontal view, the right lower lung zone appears more radiodense compared to the left, with a hazy, ill-defined area of increased opacity. The lateral view confirms this finding, showing a more consolidated appearance in the right lower lung field, consistent with an infiltrate. The opacity appears to be patchy and diffuse, without a well-defined border, suggesting a possible inflammatory or infectious process.",
+      "limitations": "The interpretation is limited by the absence of clinical history, such as symptoms or prior imaging, which could provide context for the findings. Additionally, the quality of the X-ray images and the presence of surgical clips may obscure certain areas, making definitive assessment challenging. The lack of a comparison with previous imaging limits the ability to determine the progression or resolution of the infiltrate."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "What is the heart size and are there signs of prior coronary artery bypass graft surgery?",
+      "observation": "The heart size appears to be within normal limits, with a cardiothoracic ratio less than 50%. There are multiple radiopaque linear and curvilinear structures visible in the mediastinum and over the cardiac silhouette, consistent with surgical clips or sutures, suggesting prior coronary artery bypass graft surgery.",
+      "limitations": "The images are limited to two views (posteroanterior and lateral), and the interpretation is based solely on radiographic findings without clinical correlation. The presence of surgical clips is suggestive but not definitive of prior CABG, and the exact number of grafts or surgical details cannot be determined from the images alone."
+    }
+  ],
+  "memory_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s1",
+        "error_type": "severity",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observation explicitly states that the heart size is within normal limits with a cardiothoracic ratio less than 50%, which contradicts the report's claim of mild cardiomegaly.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The heart size appears to be within normal limits, with a cardiothoracic ratio less than 50%."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The assessment is based on the provided observations which lack clinical history and comparison with prior imaging."
+  },
+  "blue": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s1",
+        "error_type": "severity",
+        "evidence": "The observation explicitly states that the heart size is within normal limits with a cardiothoracic ratio less than 50%, which contradicts the report's claim of mild cardiomegaly.",
+        "tool_call_ids": [
+          "vision_2"
+        ]
+      }
+    ],
+    "limitations": "The assessment is based on the provided observations which lack clinical history and comparison with prior imaging."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s1",
+      "error_type": "severity",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The observation explicitly states that the heart size is within normal limits with a cardiothoracic ratio less than 50%, which contradicts the report's claim of mild cardiomegaly.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The heart size appears to be within normal limits, with a cardiothoracic ratio less than 50%."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": true,
+      "status": "accepted",
+      "reason": null,
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": null
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The assessment is based on the provided observations which lack clinical history and comparison with prior imaging. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s1",
+        "error_type": "severity",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observation explicitly states that the heart size is within normal limits with a cardiothoracic ratio less than 50%, which contradicts the report's claim of mild cardiomegaly.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The heart size appears to be within normal limits, with a cardiothoracic ratio less than 50%."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

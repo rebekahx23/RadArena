@@ -86,3 +86,36 @@ data, keeping cases and settings unchanged. Track prompt-token/cost increases. S
 this knowledge intervention from learned-memory and GEPA experiments; freeze the chosen
 condition before test evaluation. More consistent reporting does not establish better
 visual recognition: image-supported performance still needs reviewed cases.
+
+## Chest X-ray knowledge cards (cxr_cards_v1, December 6)
+
+A third, larger store extends the JSON pack: `knowledge/cxr_cards_v1.json`, loaded by
+`radarena.cards.CardPack` (a `KnowledgePack` subclass, same pack/source/card schema). It has
+16 finding cards and 8 anatomical-impossibility rules. Each card holds a definition, image
+signs, visibility and size thresholds, typical report phrasing, severity grading, anatomical
+constraints, common confusions, clinical significance, retrieval triggers, and page-level
+citations (`page_refs`).
+
+- Cards: pneumothorax, pleural effusion, consolidation, atelectasis (including platelike),
+  cardiomegaly/CTR, edema/heart-failure pattern, devices, lobes/fissures/segments, silhouette
+  sign, laterality conventions, hyperinflation, technique/projection, nodules/granulomas,
+  hemidiaphragm, severity vocabulary, bones/soft tissue.
+- Sources: Eze (2012), with the text layer read for printed pp. 1-62; Benseler (2006), a scanned
+  book with chapter 5 (PDF pp. 48-70) rendered and read visually; and five Wikipedia pages
+  (CC BY-SA 4.0) to fill gaps on pneumothorax size conventions, effusion volumes, lobe and
+  segment counts, the silhouette sign and CVC tip position. StatPearls (NCBI Bookshelf) was
+  tried first, but every fetch got a bot-check page, so it is not used. Licences are recorded
+  per source in the JSON and in `handbooks/radiology-handbook/SOURCES.md`.
+- All card text is project wording. The books are copyrighted, stay local, and are not
+  redistributed. No book images, cases or long passages are included.
+- Impossibility rules (`imp.right_lingula`, `imp.left_middle_lobe`, `imp.left_minor_fissure`,
+  `imp.bilateral_and_single_side`, `imp.left_and_right_same_phrase`, plus three "implausible"
+  silhouette and gastric-bubble rules) are regexes. `radarena.cards.anatomical_violations(text)`
+  returns the rules a sentence breaks, so Red v2 can use it as a validator and judges can use it
+  as a rule.
+- Retrieval: `CardPack.retrieve(texts, max_cards=5)` does deterministic trigger matching on the
+  claim text only. It never sees labels. When side words appear, it adds the laterality and
+  anatomy cards.
+- Review status: drafted by a language model. No clinician has reviewed it. It is used by
+  judge v2 (`docs/final/JUDGE_V2.md`), and its value is measured there by a with/without-cards
+  ablation.

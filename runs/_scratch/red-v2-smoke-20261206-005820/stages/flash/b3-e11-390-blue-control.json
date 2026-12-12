@@ -1,0 +1,186 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: Heart size and vascularity are normal."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: Mild tortuosity of the aorta."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: No focal airspace disease or effusion."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: Degenerative change of the spine."
+    },
+    {
+      "id": "s5",
+      "text": "FINDINGS: No pneumothorax."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: No acute cardiopulmonary process."
+    }
+  ],
+  "questions": [
+    "Is there any focal airspace opacity or pleural effusion visible in either lung?",
+    "What is the appearance of the aorta and the thoracic spine?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Is there any focal airspace opacity or pleural effusion visible in either lung?",
+      "observation": "In the frontal chest X-ray, there is no obvious focal airspace opacity or pleural effusion visible in either lung. The lung fields appear clear, and the costophrenic angles are sharp, with no blunting that would suggest pleural effusion. The lateral view corroborates this finding, showing no significant abnormal opacities or fluid collections in the pleural spaces. The cardiac silhouette and mediastinal structures appear within normal limits.",
+      "limitations": "The interpretation is limited by the absence of clinical context and the inability to assess for subtle findings without comparison to prior imaging. Additionally, the quality of the images and patient positioning may affect the visibility of small abnormalities."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "What is the appearance of the aorta and the thoracic spine?",
+      "observation": "The aorta appears to have a normal contour in the frontal view, with no obvious dilation or abnormal calcification. In the lateral view, the aorta shows a normal arch and descending thoracic aorta without significant widening. The thoracic spine appears to have normal alignment and curvature, with no obvious deformities, fractures, or significant degenerative changes visible in the images.",
+      "limitations": "The images are limited to two views (frontal and lateral), which may not provide a comprehensive assessment of the aorta and thoracic spine. The resolution and contrast of the images may limit the detection of subtle abnormalities. Additionally, the absence of clinical context or prior imaging makes it difficult to assess changes over time."
+    }
+  ],
+  "memory_sha256": "2005f2af7e4ae865c8cf2315b1f5702b0ffa8eaf785ea7b5a72cd91e86903bde",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "uncertain",
+    "findings": [
+      {
+        "sentence_id": "s2",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The vision tool explicitly states that the aorta has a normal contour in the frontal view and a normal arch and descending thoracic aorta in the lateral view without significant widening, which contrasts with the report's claim of mild tortuosity. However, the tool also notes limitations in assessing the aorta due to image resolution and the lack of prior imaging, making a definitive contradiction uncertain.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The aorta appears to have a normal contour in the frontal view, with no obvious dilation or abnormal calcification. In the lateral view, the aorta shows a normal arch and descending thoracic aorta without significant widening."
+          }
+        ],
+        "evidence_status": "uncertain"
+      },
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The vision tool states the thoracic spine appears to have normal alignment and curvature with no significant degenerative changes visible, whereas the report claims degenerative change of the spine. Given the tool's stated limitations regarding resolution and contrast, this is marked as uncertain rather than an explicit contradiction.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The thoracic spine appears to have normal alignment and curvature, with no obvious deformities, fractures, or significant degenerative changes visible in the images."
+          }
+        ],
+        "evidence_status": "uncertain"
+      }
+    ],
+    "limitations": "The vision observations acknowledge limitations in detecting subtle abnormalities due to image resolution, contrast, and the lack of comparison to prior studies, which affects the ability to definitively confirm or deny 'mild' findings like tortuosity or degenerative changes."
+  },
+  "blue": {
+    "decision": "uncertain",
+    "findings": [],
+    "limitations": "The vision observations acknowledge limitations in detecting subtle abnormalities due to image resolution, contrast, and the lack of comparison to prior studies, which affects the ability to definitively confirm or deny 'mild' findings like tortuosity or degenerative changes. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s2",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The vision tool explicitly states that the aorta has a normal contour in the frontal view and a normal arch and descending thoracic aorta in the lateral view without significant widening, which contrasts with the report's claim of mild tortuosity. However, the tool also notes limitations in assessing the aorta due to image resolution and the lack of prior imaging, making a definitive contradiction uncertain.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The aorta appears to have a normal contour in the frontal view, with no obvious dilation or abnormal calcification. In the lateral view, the aorta shows a normal arch and descending thoracic aorta without significant widening."
+        }
+      ],
+      "evidence_status": "uncertain",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "status_or_decision",
+      "reasons": {
+        "current": "evidence_status_uncertain",
+        "citation_only": "status_or_decision",
+        "claim_specific": "status_or_decision"
+      }
+    },
+    {
+      "sentence_id": "s4",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The vision tool states the thoracic spine appears to have normal alignment and curvature with no significant degenerative changes visible, whereas the report claims degenerative change of the spine. Given the tool's stated limitations regarding resolution and contrast, this is marked as uncertain rather than an explicit contradiction.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The thoracic spine appears to have normal alignment and curvature, with no obvious deformities, fractures, or significant degenerative changes visible in the images."
+        }
+      ],
+      "evidence_status": "uncertain",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "status_or_decision",
+      "reasons": {
+        "current": "evidence_status_uncertain",
+        "citation_only": "status_or_decision",
+        "claim_specific": "status_or_decision"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The vision observations acknowledge limitations in detecting subtle abnormalities due to image resolution, contrast, and the lack of comparison to prior studies, which affects the ability to definitively confirm or deny 'mild' findings like tortuosity or degenerative changes. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s2",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The vision tool explicitly states that the aorta has a normal contour in the frontal view and a normal arch and descending thoracic aorta in the lateral view without significant widening, which contrasts with the report's claim of mild tortuosity. However, the tool also notes limitations in assessing the aorta due to image resolution and the lack of prior imaging, making a definitive contradiction uncertain.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The aorta appears to have a normal contour in the frontal view, with no obvious dilation or abnormal calcification. In the lateral view, the aorta shows a normal arch and descending thoracic aorta without significant widening."
+          }
+        ],
+        "evidence_status": "uncertain",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "evidence_status_uncertain"
+      },
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The vision tool states the thoracic spine appears to have normal alignment and curvature with no significant degenerative changes visible, whereas the report claims degenerative change of the spine. Given the tool's stated limitations regarding resolution and contrast, this is marked as uncertain rather than an explicit contradiction.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The thoracic spine appears to have normal alignment and curvature, with no obvious deformities, fractures, or significant degenerative changes visible in the images."
+          }
+        ],
+        "evidence_status": "uncertain",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "evidence_status_uncertain"
+      }
+    ]
+  },
+  "status": "ok"
+}

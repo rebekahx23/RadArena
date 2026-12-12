@@ -1,0 +1,224 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: Lungs are clear."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: Small right pleural effusion."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: Heart size is normal."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: No pneumothorax."
+    },
+    {
+      "id": "s5",
+      "text": "FINDINGS: Calcified lymph XXXX."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: Clear lungs."
+    },
+    {
+      "id": "s7",
+      "text": "IMPRESSION: Small right pleural effusion."
+    },
+    {
+      "id": "s8",
+      "text": "IMPRESSION: ."
+    }
+  ],
+  "questions": [
+    "Is there a pleural effusion visible, and if so, on which side?",
+    "Are the lungs clear of opacities or masses?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Is there a pleural effusion visible, and if so, on which side?",
+      "observation": "There is no clear evidence of pleural effusion in the provided images. The lung fields appear well-expanded, and there is no visible fluid level or meniscus at the lung bases in either the frontal or lateral views. The costophrenic angles are sharp, which is consistent with the absence of pleural effusion.",
+      "limitations": "The interpretation is limited by the lack of clinical context and the absence of comparison images. Additionally, subtle effusions may be difficult to detect without a prior study for comparison, and the quality of the images may affect the accuracy of the assessment."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "Are the lungs clear of opacities or masses?",
+      "observation": "The lungs appear clear of any obvious opacities or masses in both the frontal and lateral views. There is no visible consolidation, focal infiltrate, or abnormal shadowing within the lung fields. The lung parenchyma shows normal translucency, and the bronchovascular markings are within normal limits. The diaphragm and costophrenic angles are sharp, and there is no evidence of pleural effusion.",
+      "limitations": "The interpretation is limited by the absence of clinical context and the inability to compare with prior imaging. The quality of the images, while adequate, may limit the detection of subtle abnormalities. Additionally, the presence of soft tissue structures, such as breast tissue in the frontal view, may obscure portions of the lower lung fields. The lateral view provides complementary information but does not fully eliminate the possibility of small or centrally located lesions."
+    }
+  ],
+  "memory_sha256": "a1caf0717e3be66a4d1b3f8437c5d43b24c9897d717481bd0ac5f0a90da03493",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s2",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1",
+          "vision_2"
+        ],
+        "evidence": "The observations explicitly state there is no evidence of a pleural effusion and that the costophrenic angles are sharp, contradicting the report's claim of a small right pleural effusion.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "There is no clear evidence of pleural effusion in the provided images."
+          },
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The diaphragm and costophrenic angles are sharp, and there is no evidence of pleural effusion."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s7",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1",
+          "vision_2"
+        ],
+        "evidence": "The impression repeats the claim of a small right pleural effusion, which is explicitly contradicted by the observations stating no evidence of effusion and sharp costophrenic angles.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "There is no clear evidence of pleural effusion in the provided images."
+          },
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The diaphragm and costophrenic angles are sharp, and there is no evidence of pleural effusion."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The assessment is based on the provided observations which note limitations regarding the lack of clinical context and comparison images."
+  },
+  "blue": {
+    "decision": "uncertain",
+    "findings": [],
+    "limitations": "The assessment is based on the provided observations which note limitations regarding the lack of clinical context and comparison images. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s2",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1",
+        "vision_2"
+      ],
+      "evidence": "The observations explicitly state there is no evidence of a pleural effusion and that the costophrenic angles are sharp, contradicting the report's claim of a small right pleural effusion.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "There is no clear evidence of pleural effusion in the provided images."
+        },
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The diaphragm and costophrenic angles are sharp, and there is no evidence of pleural effusion."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_shares_finding_term_in_limitations",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "uncertainty_shares_finding_term_in_limitations"
+      }
+    },
+    {
+      "sentence_id": "s7",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1",
+        "vision_2"
+      ],
+      "evidence": "The impression repeats the claim of a small right pleural effusion, which is explicitly contradicted by the observations stating no evidence of effusion and sharp costophrenic angles.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "There is no clear evidence of pleural effusion in the provided images."
+        },
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The diaphragm and costophrenic angles are sharp, and there is no evidence of pleural effusion."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_shares_finding_term_in_limitations",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "uncertainty_shares_finding_term_in_limitations"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The assessment is based on the provided observations which note limitations regarding the lack of clinical context and comparison images. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s2",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1",
+          "vision_2"
+        ],
+        "evidence": "The observations explicitly state there is no evidence of a pleural effusion and that the costophrenic angles are sharp, contradicting the report's claim of a small right pleural effusion.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "There is no clear evidence of pleural effusion in the provided images."
+          },
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The diaphragm and costophrenic angles are sharp, and there is no evidence of pleural effusion."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s7",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1",
+          "vision_2"
+        ],
+        "evidence": "The impression repeats the claim of a small right pleural effusion, which is explicitly contradicted by the observations stating no evidence of effusion and sharp costophrenic angles.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "There is no clear evidence of pleural effusion in the provided images."
+          },
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The diaphragm and costophrenic angles are sharp, and there is no evidence of pleural effusion."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

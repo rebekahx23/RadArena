@@ -1,0 +1,254 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: The XXXX examination consists of frontal and lateral radiographs of the chest."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: Upper thorax is poorly visualized due to patient's overlying head and chin."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: The cardiomediastinal contours are within normal limits."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: Background of mild coarse interstitial opacities seen throughout the lungs XXXX related to background of emphysema."
+    },
+    {
+      "id": "s5",
+      "text": "FINDINGS: Calcified granuloma is seen in the left medial lung base."
+    },
+    {
+      "id": "s6",
+      "text": "FINDINGS: There is no consolidation, pleural effusion or pneumothorax."
+    },
+    {
+      "id": "s7",
+      "text": "FINDINGS: Deformity of the right 6th rib laterally has appearance of acute or subacute fracture."
+    },
+    {
+      "id": "s8",
+      "text": "FINDINGS: Degenerative changes of the thoracic spine are again seen."
+    },
+    {
+      "id": "s9",
+      "text": "IMPRESSION: Age indeterminant but XXXX acute to subacute right 6th rib fracture."
+    }
+  ],
+  "questions": [
+    "Is there a fracture involving the right 6th rib, and if so, what is its appearance and location?",
+    "Are there interstitial opacities or signs of emphysema visible in the lungs?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Is there a fracture involving the right 6th rib, and if so, what is its appearance and location?",
+      "observation": "The right 6th rib appears to be intact without any visible fracture lines or discontinuities. The rib's cortical outline is smooth and continuous, and there is no evidence of callus formation or abnormal angulation. The surrounding soft tissues do not show signs of swelling or hematoma that might suggest a recent fracture. The overall alignment of the rib cage is normal, and the lung fields appear clear without any associated pneumothorax or hemothorax.",
+      "limitations": "The image is a standard chest X-ray, which may not provide sufficient detail to detect subtle fractures, especially in the posterior or anterior aspects of the rib. The resolution and projection of the X-ray could limit the visibility of small fractures. Additionally, the presence of overlapping structures, such as the scapula and soft tissues, may obscure the view of the rib. Without a comparison with previous imaging or clinical correlation, it is difficult to definitively rule out a fracture."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "Are there interstitial opacities or signs of emphysema visible in the lungs?",
+      "observation": "The chest X-ray shows bilateral lung fields with no obvious interstitial opacities such as reticular or ground-glass patterns. There is no clear evidence of hyperlucency or flattening of the diaphragm, which are typical signs of emphysema. The lung volumes appear within normal limits, and the vascular markings are visible without significant distortion.",
+      "limitations": "The image is a single chest X-ray without clinical context or comparison to prior imaging. Subtle interstitial changes or early emphysema may not be detectable on plain radiography. The interpretation is limited by the resolution and contrast of the image, and a more definitive assessment would require high-resolution CT or clinical correlation."
+    }
+  ],
+  "memory_sha256": "248cf7658eec15f5bc6c5bdec551d6e87e236bb819eb20a35ed711ceef460d4a",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observation explicitly states there are no obvious interstitial opacities and no clear evidence of emphysema, contradicting the report's claim of mild coarse interstitial opacities related to emphysema.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The chest X-ray shows bilateral lung fields with no obvious interstitial opacities such as reticular or ground-glass patterns. There is no clear evidence of hyperlucency or flattening of the diaphragm, which are typical signs of emphysema."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s7",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation states the right 6th rib appears intact without visible fracture lines or discontinuities, contradicting the report's claim of a deformity appearing as an acute or subacute fracture.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The right 6th rib appears to be intact without any visible fracture lines or discontinuities. The rib's cortical outline is smooth and continuous, and there is no evidence of callus formation or abnormal angulation."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s9",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation contradicts the impression of an acute to subacute right 6th rib fracture, noting the rib is intact with a smooth cortical outline.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The right 6th rib appears to be intact without any visible fracture lines or discontinuities. The rib's cortical outline is smooth and continuous, and there is no evidence of callus formation or abnormal angulation."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The observations note that standard X-rays may not detect subtle fractures or early emphysema and that clinical correlation or CT would be more definitive."
+  },
+  "blue": {
+    "decision": "uncertain",
+    "findings": [],
+    "limitations": "The observations note that standard X-rays may not detect subtle fractures or early emphysema and that clinical correlation or CT would be more definitive. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s4",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The observation explicitly states there are no obvious interstitial opacities and no clear evidence of emphysema, contradicting the report's claim of mild coarse interstitial opacities related to emphysema.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The chest X-ray shows bilateral lung fields with no obvious interstitial opacities such as reticular or ground-glass patterns. There is no clear evidence of hyperlucency or flattening of the diaphragm, which are typical signs of emphysema."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_in_quote_sentence",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": "uncertainty_in_quote",
+        "claim_specific": "uncertainty_in_quote_sentence"
+      }
+    },
+    {
+      "sentence_id": "s7",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The observation states the right 6th rib appears intact without visible fracture lines or discontinuities, contradicting the report's claim of a deformity appearing as an acute or subacute fracture.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "The right 6th rib appears to be intact without any visible fracture lines or discontinuities. The rib's cortical outline is smooth and continuous, and there is no evidence of callus formation or abnormal angulation."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_shares_finding_term_in_observation",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "uncertainty_shares_finding_term_in_observation"
+      }
+    },
+    {
+      "sentence_id": "s9",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The observation contradicts the impression of an acute to subacute right 6th rib fracture, noting the rib is intact with a smooth cortical outline.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "The right 6th rib appears to be intact without any visible fracture lines or discontinuities. The rib's cortical outline is smooth and continuous, and there is no evidence of callus formation or abnormal angulation."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_shares_finding_term_in_observation",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "uncertainty_shares_finding_term_in_observation"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The observations note that standard X-rays may not detect subtle fractures or early emphysema and that clinical correlation or CT would be more definitive. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observation explicitly states there are no obvious interstitial opacities and no clear evidence of emphysema, contradicting the report's claim of mild coarse interstitial opacities related to emphysema.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The chest X-ray shows bilateral lung fields with no obvious interstitial opacities such as reticular or ground-glass patterns. There is no clear evidence of hyperlucency or flattening of the diaphragm, which are typical signs of emphysema."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s7",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation states the right 6th rib appears intact without visible fracture lines or discontinuities, contradicting the report's claim of a deformity appearing as an acute or subacute fracture.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The right 6th rib appears to be intact without any visible fracture lines or discontinuities. The rib's cortical outline is smooth and continuous, and there is no evidence of callus formation or abnormal angulation."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s9",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation contradicts the impression of an acute to subacute right 6th rib fracture, noting the rib is intact with a smooth cortical outline.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The right 6th rib appears to be intact without any visible fracture lines or discontinuities. The rib's cortical outline is smooth and continuous, and there is no evidence of callus formation or abnormal angulation."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

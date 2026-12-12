@@ -1,0 +1,17 @@
+1796586403 servers_3 launch
+Sun Dec  6 12:29:41 PST 2026
+12:29 stopped all r5v2 GPU servers (idle while images upload; devbank build died at 42/100 on qwen3-4b tunnel connection error). Idle GPU since ~12:22 for blue1/2 (booted 12:18), blue0 lightly used.
+12:40 launched blue0 A100-80GB + admit L4 (cost rule: cheapest GPU)
+12:50 launched blue1, blue2 on A100-80GB
+12:54 launched 15 training jobs (train2.json: main 3x20, ablation 2x15) on Modal CPU orchestrator
+12:57 cap raised to $45: aborted train2 (3x20, ran ~4 min; partial dirs s329/s330/s331 kept as aborted) and relaunched full plan main.json (main 4x25, ablation 2x25) into runs/r5v2-2026-12-06/main/
+13:55 stopped devbank build2 orchestrator at 96/100 episodes (tail stuck behind seed-329 load); freezing from 96
+14:24 stopped main orchestrator (ablations end here: frozen-c0 Blue so every completed episode counts); resuming 9 main runs into *_r1 to reach c2
+14:35 started c0 evals (eval v4 c0 true/decoy/blank on blue1; dev bank c0 on blue2) on spare server capacity
+15:11 stopped main resume app: arena_only at c2 (all seeds), arena_gym at c1 (all seeds); gym_only still c0 -> resuming only gym_only into *_r2 to reach c1; eval of the other runs starts now
+15:12 released the L4 admit container (no more admission calls needed: gym_only only runs its block-1 gym session)
+15:25 budget trim: stopped gym_only training (never reached c1: sequential gym too slow) and eval_A; relaunched eval_B = eval v4 arena_only c1 x3 seeds (true+decoy, same out dirs so cached calls reused) + dev bank c1 (arena_only, arena_gym; attacks all seeds, controls s329). Dropped: arena_gym on eval v4, blank for c1, dev bank c2, gym_only evals, eval v5.
+15:35 spend $45.40 at 15:35; dropped dev-bank arena_gym c1 (relaunch eval_C, cached stages reused). Hard stop of all GPU apps by 16:15.
+15:41 trim 2 (rate ~10 calls/min): eval v4 decoy kept for s329 c1 only (true-only for s330/s331 c1); dev-bank c1 controls dropped (attacks only, 3 seeds). Relaunch eval_D (cache reused).
+16:03 released blue1+blue2 A100s (queues empty)
+16:15:40 all r5v2 GPU apps stopped (blue0 after eval_D completed all jobs). 16:20-16:28 final_report on Modal CPU. Billing 51.06 at 16:29 (last ~15 min not posted).

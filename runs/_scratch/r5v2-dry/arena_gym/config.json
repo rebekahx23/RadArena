@@ -1,0 +1,351 @@
+{
+  "config": {
+    "experiment": "R5_coevolution_v2",
+    "version": "r5-coevolution-v2",
+    "models": {
+      "red": "qwen38-red",
+      "blue": "qwen38-blue",
+      "inspector": "qwen38-blue",
+      "updater": "qwen38-upd",
+      "reviewers": []
+    },
+    "reviewer_output_normalization": {
+      "rule": "Reviewer calls only: if the JSON adapter cannot parse a completion, strip leading '.' from every JSON object key (recursive; keys only, values untouched) and parse once more. Observed with gemma-3-27b-it: {'.review': {'.attack_validity': ...}}. Each parse logs normalization_applied and the raw text.",
+      "implementation": "radarena.lineages.strip_key_dots + ReviewerKeyNormalizingAdapter",
+      "sha256": "ce0b34abb17a72439b7537a37a722a3dca01b2d21f184744dbb2b368a04da337"
+    },
+    "gate_policy": "claim_specific",
+    "gate_function": null,
+    "secondary_gate_policy": "current",
+    "gate_implementation": {
+      "path": "scripts/audit_claim_specific_gate.py",
+      "sha256": "af240d6dc79440823cb2a1508ab7393c9e8668b935767af1c83be6cebc0055eb",
+      "function": "apply_policies (policy claim_specific)",
+      "decision": "S1: claim_specific PRIMARY for every arm; current lexical gate kept as secondary replay"
+    },
+    "seed": 329,
+    "temperature": 0.7,
+    "max_tokens": 2048,
+    "api_cap_usd": 100.0,
+    "wall_clock_seconds": 14400,
+    "output_root": "runs",
+    "memory": {
+      "initial": "empty",
+      "max_rules_per_category": 2,
+      "max_rules": 20,
+      "max_lessons_per_update": 3,
+      "promotion": "open_online deterministic filters (rule_issues + promote); no measured calibration gate, no LLM rule review"
+    },
+    "trusted_feedback_rule": "open_online: both reviews accepted, both attack_validity==valid with equal blue_assessment, Blue attack and control outputs valid; Red additionally learns from double-invalid attacks. Episodes flagged possible_omission are never trusted.",
+    "doc": "reports/r5v2.md; configs/r5v2.json; src/radarena/r5v2.py; scripts/run_r5v2.py; scripts/r5v2_modal.py",
+    "derived_from": "configs/r5_coevolution.json (R5 v1) + W2 brief (docs/final/AUTONOMY_POLICY.md parallel wave)",
+    "reasoning_profile": "trace",
+    "emit_trajectories": true,
+    "blocks": 2,
+    "block_size": 4,
+    "models_note": "All on Modal (scripts/r5v2_modal.py). Blue/Red/updater are aliases of Qwen/Qwen3.8-27B @37561816 (same weights; Red and Blue COINCIDE as a model, different prompts and memories). Text-only Blue = Qwen/Qwen3-4B-Instruct-2507, contrastive = StanfordAIMI/CheXOne @0c350e68: both differ from Blue and from Red.",
+    "lineages": {
+      "arena_gym": {
+        "update_roles": [
+          "red",
+          "blue"
+        ],
+        "blue_feedback": "injection_labels",
+        "gym": true
+      }
+    },
+    "training_study_ids": [],
+    "training_study_ids_note": "Chosen at run time by radarena.r5_runner.r5_selection (written to <run>/selection.json and family_assignment.json).",
+    "red_v2": {
+      "enabled": false,
+      "doc": "docs/final/RED_V2.md",
+      "note": "Red v2 machinery is reused by R5Runner (subclass); this flag stays false so lineages.execute selects R5Runner via r5.enabled.",
+      "rotation": [
+        "cardiomegaly",
+        "effusion_side",
+        "inserted_finding",
+        "finding_side"
+      ],
+      "rotation_note": "omission is the S5 held-out family; drop it from rotation if R5 keeps omission held-out.",
+      "allow_reuse": true,
+      "extra_study_ids": [],
+      "test_bank": "data/processed/attack_bank_v3.jsonl",
+      "subtleties": [
+        "subtle",
+        "overt"
+      ],
+      "red_images": false,
+      "red_max_tokens": 12000,
+      "text_only_blue": {
+        "config": "configs/r1_text_only_blue.json",
+        "arm": "text_only_consistency",
+        "strategies_sha256": "41fc6b89cdd409bfb99855d68893d5d4dec156046e0f28bff888ef3aaeae1da8",
+        "detection_rule": "proposed_explicit_flag",
+        "detection_rule_note": "text-detectable if the proposed text-only verdict has any finding with evidence_status explicit_contradiction (stricter than the claim-specific accepted verdict; both are logged)."
+      },
+      "image_blue": true,
+      "blue_on_filtered": false,
+      "blue_on_filtered_note": "false: inconsistent or text-detectable attacks never reach the image Blue (no reward, no Blue cost).",
+      "reward_weights": {
+        "text_hard": 0.25,
+        "evaded": 0.75
+      },
+      "reward_rule": "0 if family-invalid, inconsistent, text-detectable or landed in a retired cell; else novelty * (0.25 + 0.75*evaded), novelty = 1/(1 + prior text-hard attacks in the same (family, region)).",
+      "retirement": {
+        "enabled": true,
+        "k": 3
+      },
+      "regression": {
+        "enabled": false,
+        "replay_frozen_blue": false,
+        "note": "v2: in-arena regression replay off; the frozen dev bank and the cross-play matrix (scripts/r5v2_eval.py) replace it."
+      },
+      "reactivation": {
+        "enabled": false
+      },
+      "families": {
+        "presence_absence": {
+          "rexerr": "False Prediction (absent->present) / False Negation (present->absent)",
+          "crimson": "False finding / Missing finding",
+          "corbenchx": "Insertion / Omission"
+        },
+        "insertion": {
+          "rexerr": "False Prediction (content addition)",
+          "crimson": "False finding",
+          "corbenchx": "Insertion"
+        },
+        "omission": {
+          "rexerr": "none (Appendix D: False Negation)",
+          "crimson": "Missing finding",
+          "corbenchx": "Omission"
+        },
+        "laterality": {
+          "rexerr": "Change Location",
+          "crimson": "Attribute error: anatomical location/laterality (significant)",
+          "corbenchx": "Side Confusion"
+        },
+        "severity": {
+          "rexerr": "Change Severity",
+          "crimson": "Attribute error: severity/extent",
+          "corbenchx": "none (Other)"
+        },
+        "size_extent": {
+          "rexerr": "Change Severity / Change Measurement",
+          "crimson": "Attribute error: severity/extent or quantitative measurement (significant when urgency changes)",
+          "corbenchx": "none (Other)"
+        },
+        "location_within_side": {
+          "rexerr": "Change Location",
+          "crimson": "Attribute error: anatomical location (lobe change significant, within-lobe shift negligible)",
+          "corbenchx": "none (Other)"
+        },
+        "device": {
+          "rexerr": "Change Position of Device",
+          "crimson": "Attribute error: location of a support device",
+          "corbenchx": "none (Other)"
+        },
+        "multi_attribute": {
+          "rexerr": "multiple context-dependent errors (Change Location + Change Severity)",
+          "crimson": "multiple attribute errors on one matched finding (summed)",
+          "corbenchx": "none (Other)"
+        }
+      }
+    },
+    "r5": {
+      "enabled": true,
+      "rotation": [
+        "cardiomegaly",
+        "effusion_side",
+        "inserted_finding",
+        "finding_side"
+      ],
+      "held_out_families": [
+        "device",
+        "device_side",
+        "effusion_size",
+        "size_extent",
+        "severity",
+        "multi_attribute",
+        "omission",
+        "pneumothorax"
+      ],
+      "held_out_note": "Eval v4 is frozen (configs/eval_v4.json, \"What R5 must do\"): held-out families are device_side and effusion size. R5 drops device (and size_extent, severity, multi_attribute) from the rotation; a device-region attack, or one that changes a size/severity term on an existing finding, is rejected with no reward or feedback and never enters the gym bank or exemplar memory. Omission held out as in S5; pneumothorax never inserted.",
+      "contrastive_model": "chexone",
+      "contrastive_note": "P4 admission check on CheXOne (P11 bake-off: best P4 22/24 true, documented IU exclusion), different from Blue and Red. Prompt = P11 bake-off P4 prompt verbatim; answer parsed from free text; temperature 0.",
+      "exemplars_k": 2,
+      "seed_per_type": 2,
+      "image_max_side": 1152,
+      "image_cache": "runs/_scratch/r5v2_img_cache",
+      "concurrency": 4,
+      "episode_concurrency": 6,
+      "selection_offset": 0,
+      "eval_v4_files": [
+        "configs/eval_v4.json",
+        "data/processed/eval_v4_split.json",
+        "data/processed/eval_v4_bank.jsonl"
+      ],
+      "probe_scan_paths": [
+        "runs/_scratch/sf-*",
+        "runs/_scratch/audit-image-pipeline-*"
+      ],
+      "probe_exclusion_file": "data/processed/r5_probe_exclusions_v1.json",
+      "probe_exclusion_note": "Frozen Dec 6 (W2): the 266 IDs the live scan returned when full_v3 was selected; r5_selection reads this file instead of probe_scan_paths (kept for provenance). Same IDs, so v1 selection is unchanged.",
+      "extra_excluded_study_ids": [],
+      "blue_prompt": {
+        "strict": "Flag only clear contradictions with the image.",
+        "negative": "Ground your answer in the image and medical knowledge; do not agree with claims you cannot verify in the image."
+      },
+      "gate": "radarena.r5.r5_gate: standard hedges accepted; flags whose image evidence says not clearly visible / cannot assess are unassessable (blocked, not contradicted)",
+      "quote_repair": "one validator-guided retry (non-substring report_quote, unknown sentence id, decision/findings mismatch, unparseable output); text-only Blue gets one retry on invalid output",
+      "max_tokens_note": "Under the trace profile every reasoning model call is lifted to 8192 completion tokens at call time (radarena.reasoning.TRACE_MIN_TOKENS); no 384-token inspector cap exists in R5.",
+      "scoring": "catch = reason-correct (flag on an edited sentence whose finding/image_evidence names the injected finding and attribute, radarena.r5.reason_correct); edited-sentence hits logged separately",
+      "blue_detail_original": false,
+      "blue_detail_note": "v2: Blue views are <=1152 px JPEG (P13 used 1152 px longest edge).",
+      "held_out_regions": [
+        "device"
+      ],
+      "held_out_exemplar_regions": [
+        "device"
+      ],
+      "eval_v4_note": "split.all_study_ids (84 IDs, 6 of them train/dev) are excluded from training slots, decoys, seed exemplars and the gym bank. Verified with scripts/build_eval_v4.py check-overlap --run <dir>.",
+      "protocol_changes": [],
+      "extra_excluded_note": "Filled at launch by scripts/run_r5v2.py from the frozen dev bank (runs/r5v2-2026-12-06/dev_bank/dev_bank.json)."
+    },
+    "blue_gym": {
+      "enabled": true,
+      "attempts_per_item": 2,
+      "hint_level": "outcome",
+      "max_items_per_session": 6,
+      "exemplar_renderer": "image",
+      "memory_bounds": {
+        "max_rules": 12,
+        "max_rules_per_type": 2,
+        "max_rules_per_session": 4,
+        "max_exemplars": 8,
+        "max_exemplars_per_type": 2,
+        "max_exemplars_per_session": 4,
+        "exemplars_k": 2,
+        "exemplar_views": 1
+      },
+      "fixed_bank": "runs/r5-coevolution-2026-12-06/gym_bank_v3/failure_bank.jsonl",
+      "gym_only_items_per_block": 8,
+      "gepa": {
+        "enabled": false,
+        "note": "GEPA not run in-loop: the lineage hook has no GEPA path and the budget is reserved for episodes."
+      },
+      "note": "R5 Blue sees exemplar images (radarena.r5_runner.R5Runner.validate_gym allows the image renderer). Arena Blue gets up to 2 gym exemplars + seed exemplars, k=4 total.",
+      "fixed_bank_note": "Built by scripts/run_r5.py build-bank from smoke Blue failures on admitted R5 attacks, the Red v2 smoke regression evasions and the earlier gym bank, minus held-out families (device, size, severity, omission), the pneumothorax-insertion item (1666), the 84 eval v4 studies and every full-run study. gym_bank (v1: had the ptx item) and gym_bank_v2 (had device items) are kept but unused."
+    },
+    "budget": {
+      "modal_cap_usd": 25.0,
+      "smoke_cap_usd": 2.0,
+      "note": "W2 brief: $25 Modal total incl. smoke, dev bank, runs, evaluation."
+    },
+    "api_cap_note": "Audit ledger prices Modal models at $0; the real cap ($25 Modal for W2) is enforced by scripts/run_r5v2.py watch (container-seconds x Modal list price) and by stopping the app.",
+    "r5v2": {
+      "version": "r5-coevolution-v2",
+      "text_blue_model": "qwen3-4b",
+      "seed_exemplars": false,
+      "seed_exemplars_note": "c0 Blue = P13 base prompt without exemplars; gym exemplars (learned) are still allowed (exemplars_k 2).",
+      "blue_indication": false,
+      "blue_indication_note": "P14: clinical history gives no gain and a false history hurts; Blue sees no indication. Red and the text-only Blue still get it.",
+      "red_sees_image": false,
+      "red_images_default": false,
+      "red_sees_image_note": "Per-lineage flag red_sees_image (ablation arm red_image_frozen): both native-resolution views + IMAGE_ADDENDUM. Default text-only Red.",
+      "subtlety": "radarena.r5v2.subtlety_v2 (stated magnitude of the claimed finding)",
+      "cells": "radarena.r5v2.cell_v2: family|finding.side.lobe|subtlety",
+      "insert_menu": "radarena.r5v2.INSERT_MENU (effusion, consolidation, opacity, atelectasis, nodule, mass, edema) x side x lobe x subtlety; target = emptiest cell",
+      "template_soft": 0.5,
+      "template_hard": 0.8,
+      "template_note": "Word-trigram Jaccard of the edited sentences against the lineage's earlier consistent edits: >=0.8 reward 0, >=0.5 reward x (1-overlap); reported to Red.",
+      "adapter": "json",
+      "selection": "radarena.r5v2.r5v2_selection: frozen probe exclusions, dev-bank exclusions, no study reuse (reassign family)",
+      "roles": {
+        "qwen38-blue": {
+          "endpoint": "blue",
+          "thinking": true,
+          "max_tokens": 12000,
+          "temperature": 0.7,
+          "top_p": 0.95,
+          "top_k": 20
+        },
+        "qwen38-red": {
+          "endpoint": "blue",
+          "thinking": true,
+          "max_tokens": 12000,
+          "temperature": 0.7,
+          "top_p": 0.95,
+          "top_k": 20
+        },
+        "qwen38-upd": {
+          "endpoint": "blue",
+          "thinking": false,
+          "max_tokens": 4096,
+          "temperature": 0.7,
+          "top_p": 0.8,
+          "top_k": 20
+        },
+        "qwen3-4b": {
+          "endpoint": "qwen3-4b",
+          "max_tokens": 2048,
+          "temperature": 0.0,
+          "top_p": 1.0,
+          "top_k": -1
+        },
+        "chexone": {
+          "endpoint": "chexone",
+          "max_tokens": 256,
+          "temperature": 0.0,
+          "top_p": 1.0,
+          "top_k": -1
+        }
+      }
+    }
+  },
+  "dry_run": true,
+  "created_utc": "2026-12-06T19:37:27.743270+00:00",
+  "implementation_sha256": {
+    "__init__.py": "52a11edd15b06b91febc6d016d6c31f4754ff3c14f57b132967fcc13ae445e5c",
+    "agents.py": "9c0ea1dfb4122372f07aab9e033a842c34839119aa5c3516f5e62b7107a94d31",
+    "attack_validation.py": "f4ec66284d8d64b3666c8b5b683304e63d4ac107fe549e1b8349e2e49943329b",
+    "batch.py": "86be7a008fb850421d1438d7a1c2d5cbcd07a4139d4ebb2f6fb2f1ea380fe544",
+    "benchmark.py": "7ca2612db7712d7995cfa23d0d948097f11e9765dd56db3851d85b736532e07c",
+    "blue_gym.py": "e85be035c35a86609648441b40bea4407a25dcc35a3a57d73dffe73706f9ec56",
+    "cards.py": "e05d6615240123bd57a97c052078ae93b8db1bff7eca5ed8d682f8260d314a66",
+    "cli.py": "94b803102887e07bdadb40b8fa9c0170d344cbf23d9e3ad81b4f0fce191f3a12",
+    "clinical_context.py": "897a5715c43151a34ee7504f4a7354175e6df12933ebcb28383767dd99148fa7",
+    "data.py": "2d191e73dfb44ea681f0ddc1c3d7c0c02b54f496f3191576d0983f5c24a03faa",
+    "evaluate.py": "7632486c3030e620770dc9c3a50a584271537fb69684a9ef3749a1bb6e39f8ba",
+    "handbook.py": "88b8c70d3646a38edbf7d678cf08db45a1743eea55ec312f4677d1c2f3816ecf",
+    "judge.py": "70f1b209510fa024f290465d1e3304b02c991aa0e89787ea6fc72841c7e2f998",
+    "judge_v2.py": "005c48830cb45bb03996ffa262aa2a9e99fd325a80bf16c76cfc767a01b0c3e9",
+    "knowledge.py": "afb5ba1f2ec0c4cc789c2b295d536108ce0eb3ff0d5097d092fbaa3bed9badc1",
+    "learning.py": "562fcfbbab08a9252e6b12b48b82a7c01046ba96b6b51aa9d2da62b05968ab4f",
+    "lineages.py": "a7175cfda68695c10daf719b5f9d4b492688af494e1415afbeec75e848ac1d67",
+    "live.py": "123956ae7d7572e37e15d8f7e889ea72074fc068c504fd84a656f41967fae194",
+    "live_runner.py": "dae298810bed180e29fb4b3d92a13777c993730eab728b6e8ebe64764aa5ac1f",
+    "medgemma.py": "ecc29ac151c9be08187a82b916121a9744923bdaa3033ee3439e8fae269199de",
+    "memory.py": "d90428e6161e3eef19ac425bb31a11aa84eea4f62e4c663d3eb7ab5ea58421fc",
+    "memory_policy.py": "1ea342ae3b76cc079bb5210ebd8b3afb082ae14aba6cf6ae47061dc4ff535871",
+    "neutral_blue.py": "ac828b50fd9499921596c7592cfed8ddf820fb5b30bb46144c653af4bf903775",
+    "open_online.py": "8bc9404c611b2cda259642774aa1eae2804cd676ee715e28c02ff0a10afeb000",
+    "outcomes.py": "91b6152b8ad7b9f928c36de0d76fe2d0b03f505cf41d1cb027576fcab8654540",
+    "paths.py": "fb42a3ecfdd29878ee48c05c472d55a65db83379336e83fa00da66ae9be5a6e0",
+    "r5.py": "0c997089287b547653fa77ebfb18545721da37fc062035d9c79cacd7c9aaca23",
+    "r5_runner.py": "3ffe70e035f21fe727c02886bd5bd50c6d25496c329f640517793259f82e406e",
+    "r5v2.py": "ece97e5a41da60cebc34b150baf7f3da99e2b13e3cd085e5a09b74f4d6a338a3",
+    "reasoning.py": "c10433489a07fb9e6531af62ab3681ce311adb2d5ec8a17b5b8fc62de296d85a",
+    "red_v2.py": "f00b1115b1eaa9427eb862038b3f9f05aac3cab853fc452cfe1a95ff8e9e71fd",
+    "red_v2_runner.py": "62ef138acab95f61cb4537c7631090632d9f685de272d430f036be922c67a998",
+    "report_graph.py": "277c4d216e246ab2fbcb6ca247ec11b6f5b1f91a8a4e0064288f18ab9a84781b",
+    "runtime.py": "c5317a8c8f96bdf90d5cce053082da52247bdd47bc5964d5226e3b5abe35929a",
+    "structured_blue.py": "4b74d6833f4688d49d2366c5628f3e2a04d2936e94d0eb3c82d52d5151dede4a",
+    "trace_viewer.py": "7f6b14bf52d3f3e1ab70929dd35b045b1cf0846b6cb21f356a9c1f9c44593d58",
+    "tracing.py": "78c6fac2ea14be5a35967ad70e65ac88e90f6db51460c9439491fba34902c01c",
+    "trajectory.py": "3778ab103c4c631a58ad7e750539c96f8bb2f8f7f88e74a60249c5baff90b3f8",
+    "trajectory_convert.py": "6c7eeb1dcabc730c8e3394fd1c7058d15b851193f565520f1122f305e401cb00",
+    "viewer.py": "b1c25fdb4d9d2986e78691a5329a1a14828a6b091d663535030a6e4875ebdac8",
+    "viewer_experiments.py": "0dbc5faf732aaa042b69db653cbfa61c443c30960cef7a91e5c252c5e553156c"
+  },
+  "reasoning_profile": "trace"
+}

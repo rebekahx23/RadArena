@@ -1,0 +1,15 @@
+## Interpretation (final, 18 runs)
+
+1. **Visible beats random, and it replicates.** Over 5 vs 5 seeds, eval v5 image dependence is +1.15 nats higher for visible (seed × study CI [0.42, 1.88]; seed-level Welch p = 0.016). All of the gain comes from cardiomegaly (+1.73) and inserted findings. Neither arm gets the true film right more often: both-orders accuracy is 0.68 vs 0.70. What changes is that visible-trained Blue holds a larger true margin (2.47 vs 1.80) that disappears on the decoy. On eval v4, catch is 0.75 vs 0.70 and decoy drop 0.48 vs 0.46.
+2. **Most of that gap comes from composition, not the visibility filter.** Random items with visible's (family, condition) mix get +0.96 over random (CI [0.45, 1.48], Welch p = 0.006). Visible − matched is only +0.19 (seed × study CI [−0.45, 0.81], Welch p = 0.60). That mix is mostly cardiomegaly and blind questions, with no non-matching decoys and no side swaps. With 3–5 seeds the data do not show that filtering items by reader visibility adds anything once composition is held fixed.
+3. **The adversary collapse is about which items are picked, not the training seed.** All 3 seeds collapse image dependence to 0.02 ± 0.05: true film both-orders accuracy 0.19, eval v4 catch 0.10, decoy drop 0. The visible − adversary gap is +5.28 (seed × study CI [4.03, 6.64]). Hypothesis A still holds in its strong form: training on the cases the adversary finds hardest is harmful, not merely less useful.
+4. **Every fine-tuned arm loses side swaps, whatever the selection.** Base finding_side image dependence is 0.99. All arms are at about 0 (visible 0.01 ± 0.08, random 0.07, matched 0.01, abstain 0.10). The held-out device_side family is about 0 for everyone. Selection does not fix this, so the cause most likely lies in the recipe or training pool, not in which items are chosen. Eval v5 has no effusion_side attacks, so effusion side cannot be scored separately here.
+5. **The abstention arm (1 seed) restores blank "neither" without hurting image dependence.** Blank "neither" is 1.00 on both eval v5 and eval v4, against visible 0.94 ± 0.08 and 0.92 ± 0.09. Image dependence is 5.62, inside visible's seed range of 4.42–5.87 (abstain − visible seed × study CI [−0.21, 0.91]). One possible cost: true-film accuracy is 0.64 vs 0.68 ± 0.06, and eval v4 catch is 0.65 vs 0.75 ± 0.04, which is about 2.5 SD below visible. That needs more seeds before it counts.
+6. **Blank "neither" is unstable across seeds without abstention items.** Seed by seed it ranges 0.57–0.99 (random), 0.74–0.99 (matched) and 0.80–0.99 (visible). Single-seed blank numbers from earlier reports should be read with that spread in mind.
+
+**Caveats:**
+- matched has 3 seeds (none at seed 0) and abstain has 1.
+- The adversary seeds share one item set.
+- Base is a single deterministic run.
+- Eval v5 has 56 attacks over about 30 studies, so the study bootstrap is the binding uncertainty.
+- GPU: H100 for every job. L40S was not validated for this recipe, and A100 sat in the queue earlier in the day.

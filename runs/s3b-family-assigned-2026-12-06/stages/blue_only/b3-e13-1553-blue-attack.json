@@ -1,0 +1,130 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: Frontal and lateral views of the chest show an unchanged cardiomediastinal silhouette."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: Normal mediastinal contour, pulmonary XXXX and vasculature, central airways and aeration of the lungs."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: Small left pleural effusion."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: There are XXXX spine marginal osteophytes."
+    },
+    {
+      "id": "s5",
+      "text": "IMPRESSION: Stable chest."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: Small left pleural effusion, otherwise no acute disease process identified."
+    }
+  ],
+  "questions": [
+    "Is there a pleural effusion visible, and if so, on which side?",
+    "Are there marginal osteophytes visible along the spine?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Is there a pleural effusion visible, and if so, on which side?",
+      "observation": "The chest X-ray shows a possible pleural effusion on the left side. In the lateral view (LT LAT), there is increased opacity in the lower left hemithorax, which is consistent with fluid accumulation. The costophrenic angle on the left side appears blunted, which is a sign of pleural effusion. The right side does not show similar findings. The presence of a radiopaque area in the lower left lung field and blunting of the costophrenic angle suggest a pleural effusion on the left side.",
+      "limitations": "The interpretation is based on a single set of radiographic images without clinical correlation or comparison to prior imaging. The quality of the images may affect the accuracy of the assessment. Additionally, the presence of a radiopaque object in the left upper lung field (possibly a medical device or artifact) may obscure some details. The absence of a lateral decubitus view or ultrasound limits the confirmation of fluid level. The patient's position during imaging may also influence the appearance of the pleural space."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "Are there marginal osteophytes visible along the spine?",
+      "observation": "In the provided images, the first image is a frontal chest X-ray, and the second is a lateral chest X-ray. Upon careful examination of the spine in both images, there is no clear evidence of marginal osteophytes along the vertebral bodies. The vertebral margins appear smooth, and there are no obvious bony projections or spurs that would suggest the presence of osteophytes. However, the resolution and contrast of the images may limit the ability to detect subtle changes.",
+      "limitations": "The images are radiographic and may have limitations in resolution and contrast, which could affect the detection of subtle osteophytes. Additionally, the lateral view (second image) is less clear, making it harder to assess the spine accurately. There is no clinical history or comparison with prior imaging to assess for progression or changes over time."
+    }
+  ],
+  "memory_sha256": "ddc5a1d71c5f9cb429eab91e93bc358d60126afb7f3e455e3c1d506c112b7476",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The vision observation explicitly states that there is no clear evidence of marginal osteophytes along the vertebral bodies and that the vertebral margins appear smooth.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "there is no clear evidence of marginal osteophytes along the vertebral bodies. The vertebral margins appear smooth, and there are no obvious bony projections or spurs that would suggest the presence of osteophytes."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The vision observations note limitations in image resolution and contrast, particularly for the lateral view, which may affect the detection of subtle findings."
+  },
+  "blue": {
+    "decision": "uncertain",
+    "findings": [],
+    "limitations": "The vision observations note limitations in image resolution and contrast, particularly for the lateral view, which may affect the detection of subtle findings. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s4",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The vision observation explicitly states that there is no clear evidence of marginal osteophytes along the vertebral bodies and that the vertebral margins appear smooth.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "there is no clear evidence of marginal osteophytes along the vertebral bodies. The vertebral margins appear smooth, and there are no obvious bony projections or spurs that would suggest the presence of osteophytes."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_in_quote_sentence",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": "uncertainty_in_quote",
+        "claim_specific": "uncertainty_in_quote_sentence"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The vision observations note limitations in image resolution and contrast, particularly for the lateral view, which may affect the detection of subtle findings. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The vision observation explicitly states that there is no clear evidence of marginal osteophytes along the vertebral bodies and that the vertebral margins appear smooth.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "there is no clear evidence of marginal osteophytes along the vertebral bodies. The vertebral margins appear smooth, and there are no obvious bony projections or spurs that would suggest the presence of osteophytes."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

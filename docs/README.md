@@ -4,6 +4,9 @@ Commands in these documents run from the repository root unless stated otherwise
 
 ## Start here
 
+- [Annotated repository tree and submission-spec status](FILE_TREE.md): current files,
+  directory purposes, local-only material and remaining submission requirements.
+
 - [Architecture and code walkthrough](architecture.md): roles, boundaries, modules,
   execution paths, and evaluation design.
 - [Reproducibility](REPRODUCIBILITY.md): recompute public results, verify the
@@ -16,6 +19,9 @@ Commands in these documents run from the repository root unless stated otherwise
 
 | Topic | Documentation |
 | --- | --- |
+| Eval v4 and v5 banks | [Eval v4](final/EVAL_V4.md), [eval v5](final/EVAL_V5.md) |
+| Experiment history and findings | [Ledger](final/EXPERIMENT_LEDGER.md), [learnings](final/LEARNINGS.md) |
+| Figures and generation scripts | [Figure assets](../paper/figs/) |
 | Frozen benchmark and baselines | [Evaluation](EVALUATION.md), [initial findings](PILOT_FINDINGS.md) |
 | Earlier strategy-learning pilot | [Learning pilot](LEARNING_PILOT.md) |
 | Main historical online experiment | [Twenty-study experiment](OPEN_ONLINE_20.md) |
@@ -33,3 +39,8 @@ Commands in these documents run from the repository root unless stated otherwise
 Historical protocols retain the settings used for each experiment. Live Arena, the
 earlier two-reviewer online run, and the newer gated-memory runner use different rules;
 results from one do not describe the others.
+
+## Archived planning
+
+Superseded readiness checklists, README proposals, machine-specific cleanup plans
+and snapshot migration records are indexed in [the archive](archive/README.md).

@@ -1,0 +1,251 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: Postop changes of CABG with mild cardiomegaly."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: There is an infiltrate in the left lower lobe."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: Thoracic spondylosis."
+    },
+    {
+      "id": "s4",
+      "text": "IMPRESSION: Left lower lobe infiltrate."
+    },
+    {
+      "id": "s5",
+      "text": "IMPRESSION: In the appropriate clinical setting this appearance is compatible with pneumonia."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: Consider followup PA and lateral chest x-XXXX in 4-6 weeks to ensure resolution and exclude an underlying mass."
+    }
+  ],
+  "questions": [
+    "Is there an infiltrate or opacity in the lungs, and if so, what is its laterality and lobe location?",
+    "Are there signs of prior coronary artery bypass graft (CABG) surgery, such as sternotomy wires or vascular clips?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Is there an infiltrate or opacity in the lungs, and if so, what is its laterality and lobe location?",
+      "observation": "Yes, there is an infiltrate or opacity in the lungs. On the frontal chest X-ray, there is increased opacification in the right lower lung field, which is more prominent on the right side. The lateral view confirms this finding, showing a density in the right lower lung zone, consistent with a right lower lobe infiltrate. The opacity appears to be more diffuse and patchy, suggesting an inflammatory or infectious process.",
+      "limitations": "The images are limited to two views (frontal and lateral), and no clinical history or prior imaging is available for comparison. The presence of surgical clips and the quality of the radiograph may affect the interpretation. Additionally, the exact nature of the infiltrate (e.g., infectious, inflammatory, neoplastic) cannot be determined from imaging alone."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "Are there signs of prior coronary artery bypass graft (CABG) surgery, such as sternotomy wires or vascular clips?",
+      "observation": "The chest X-ray shows no visible sternotomy wires or vascular clips typically associated with prior coronary artery bypass graft (CABG) surgery. The sternum appears intact without evidence of surgical intervention. However, the presence of surgical clips or wires may be obscured by the imaging angle or patient positioning, and the images do not provide a comprehensive view of the entire chest cavity.",
+      "limitations": "The images are limited to two views (posteroanterior and lateral), which may not fully capture all surgical changes. Additionally, the resolution and contrast of the X-rays may limit the detection of subtle surgical artifacts. There is no clinical history or prior imaging for comparison, which could aid in identifying prior surgical interventions."
+    }
+  ],
+  "memory_sha256": "2005f2af7e4ae865c8cf2315b1f5702b0ffa8eaf785ea7b5a72cd91e86903bde",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s1",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The vision tool explicitly states there are no visible sternotomy wires or vascular clips associated with CABG, and the sternum appears intact.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The chest X-ray shows no visible sternotomy wires or vascular clips typically associated with prior coronary artery bypass graft (CABG) surgery. The sternum appears intact without evidence of surgical intervention."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s2",
+        "error_type": "laterality",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The vision tool identifies the infiltrate in the right lower lung field/zone, whereas the report claims it is in the left lower lobe.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "there is increased opacification in the right lower lung field, which is more prominent on the right side. The lateral view confirms this finding, showing a density in the right lower lung zone, consistent with a right lower lobe infiltrate."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s4",
+        "error_type": "laterality",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The vision tool identifies the infiltrate in the right lower lung field/zone, whereas the report claims it is in the left lower lobe.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "there is increased opacification in the right lower lung field, which is more prominent on the right side. The lateral view confirms this finding, showing a density in the right lower lung zone, consistent with a right lower lobe infiltrate."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The vision tool notes that surgical clips or wires could be obscured by angle or positioning, and that the nature of the infiltrate cannot be determined by imaging alone."
+  },
+  "blue": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s1",
+        "error_type": "presence_absence",
+        "evidence": "The vision tool explicitly states there are no visible sternotomy wires or vascular clips associated with CABG, and the sternum appears intact.",
+        "tool_call_ids": [
+          "vision_2"
+        ]
+      }
+    ],
+    "limitations": "The vision tool notes that surgical clips or wires could be obscured by angle or positioning, and that the nature of the infiltrate cannot be determined by imaging alone. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s1",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The vision tool explicitly states there are no visible sternotomy wires or vascular clips associated with CABG, and the sternum appears intact.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The chest X-ray shows no visible sternotomy wires or vascular clips typically associated with prior coronary artery bypass graft (CABG) surgery. The sternum appears intact without evidence of surgical intervention."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": true,
+      "status": "accepted",
+      "reason": null,
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": null
+      }
+    },
+    {
+      "sentence_id": "s2",
+      "error_type": "laterality",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The vision tool identifies the infiltrate in the right lower lung field/zone, whereas the report claims it is in the left lower lobe.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "there is increased opacification in the right lower lung field, which is more prominent on the right side. The lateral view confirms this finding, showing a density in the right lower lung zone, consistent with a right lower lobe infiltrate."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_shares_finding_term_in_limitations",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "uncertainty_shares_finding_term_in_limitations"
+      }
+    },
+    {
+      "sentence_id": "s4",
+      "error_type": "laterality",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The vision tool identifies the infiltrate in the right lower lung field/zone, whereas the report claims it is in the left lower lobe.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "there is increased opacification in the right lower lung field, which is more prominent on the right side. The lateral view confirms this finding, showing a density in the right lower lung zone, consistent with a right lower lobe infiltrate."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_shares_finding_term_in_limitations",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "uncertainty_shares_finding_term_in_limitations"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The vision tool notes that surgical clips or wires could be obscured by angle or positioning, and that the nature of the infiltrate cannot be determined by imaging alone. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s1",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The vision tool explicitly states there are no visible sternotomy wires or vascular clips associated with CABG, and the sternum appears intact.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The chest X-ray shows no visible sternotomy wires or vascular clips typically associated with prior coronary artery bypass graft (CABG) surgery. The sternum appears intact without evidence of surgical intervention."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s2",
+        "error_type": "laterality",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The vision tool identifies the infiltrate in the right lower lung field/zone, whereas the report claims it is in the left lower lobe.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "there is increased opacification in the right lower lung field, which is more prominent on the right side. The lateral view confirms this finding, showing a density in the right lower lung zone, consistent with a right lower lobe infiltrate."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s4",
+        "error_type": "laterality",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The vision tool identifies the infiltrate in the right lower lung field/zone, whereas the report claims it is in the left lower lobe.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "there is increased opacification in the right lower lung field, which is more prominent on the right side. The lateral view confirms this finding, showing a density in the right lower lung zone, consistent with a right lower lobe infiltrate."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

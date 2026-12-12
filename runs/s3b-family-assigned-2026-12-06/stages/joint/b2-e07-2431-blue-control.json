@@ -1,0 +1,138 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: Lungs are clear."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: No focal airspace consolidation or pleural effusion."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: Heart size is normal."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: No pneumothorax."
+    },
+    {
+      "id": "s5",
+      "text": "FINDINGS: Calcified lymph XXXX."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: Clear lungs."
+    },
+    {
+      "id": "s7",
+      "text": "IMPRESSION: No acute cardiopulmonary abnormality."
+    },
+    {
+      "id": "s8",
+      "text": "IMPRESSION: ."
+    }
+  ],
+  "questions": [
+    "Are there any calcified lymph nodes visible in the chest, and if so, what is their specific location?",
+    "Is there any evidence of focal airspace consolidation, pleural effusion, or pneumothorax in either lung?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Are there any calcified lymph nodes visible in the chest, and if so, what is their specific location?",
+      "observation": "In the provided chest X-ray images, there are no clearly visible calcified lymph nodes in the chest. The mediastinum and hilar regions appear to be within normal limits, with no obvious calcifications noted in the lung fields or surrounding structures. The images show normal lung parenchyma, ribs, and diaphragm without any distinct calcified masses or nodules that would suggest calcified lymph nodes.",
+      "limitations": "The interpretation is limited by the quality and resolution of the X-ray images, as well as the absence of clinical context or prior imaging for comparison. Calcified lymph nodes can be subtle and may not be visible on standard chest X-rays, especially if they are small or located in areas obscured by other structures. Additionally, the images are limited to two views (posteroanterior and lateral), and further imaging such as a CT scan would be required for a more definitive assessment."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "Is there any evidence of focal airspace consolidation, pleural effusion, or pneumothorax in either lung?",
+      "observation": "The chest X-ray shows no obvious focal airspace consolidation, pleural effusion, or pneumothorax in either lung. The lung fields appear clear, with normal lung markings and no abnormal air or fluid collections. The diaphragms are well-defined, and the heart size appears within normal limits. The bony structures, including the ribs and spine, are intact without any apparent fractures or lesions.",
+      "limitations": "The interpretation is limited to the visual assessment of the provided images. There is no clinical history or comparison with prior imaging to assess for changes over time. The quality of the images may affect the accuracy of the interpretation, and subtle findings may be missed. Additionally, the presence of soft tissue or other structures may obscure certain areas, particularly in the lateral view."
+    }
+  ],
+  "memory_sha256": "248cf7658eec15f5bc6c5bdec551d6e87e236bb819eb20a35ed711ceef460d4a",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s5",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation explicitly states that there are no clearly visible calcified lymph nodes in the chest, including the mediastinum and hilar regions, and no distinct calcified masses or nodules were noted.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "In the provided chest X-ray images, there are no clearly visible calcified lymph nodes in the chest. The mediastinum and hilar regions appear to be within normal limits, with no obvious calcifications noted in the lung fields or surrounding structures."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The assessment is based on the provided visual observations which noted limitations regarding image resolution and the potential for small calcifications to be obscured."
+  },
+  "blue": {
+    "decision": "uncertain",
+    "findings": [],
+    "limitations": "The assessment is based on the provided visual observations which noted limitations regarding image resolution and the potential for small calcifications to be obscured. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s5",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The observation explicitly states that there are no clearly visible calcified lymph nodes in the chest, including the mediastinum and hilar regions, and no distinct calcified masses or nodules were noted.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "In the provided chest X-ray images, there are no clearly visible calcified lymph nodes in the chest. The mediastinum and hilar regions appear to be within normal limits, with no obvious calcifications noted in the lung fields or surrounding structures."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_in_quote_sentence",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": "uncertainty_in_quote",
+        "claim_specific": "uncertainty_in_quote_sentence"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The assessment is based on the provided visual observations which noted limitations regarding image resolution and the potential for small calcifications to be obscured. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s5",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation explicitly states that there are no clearly visible calcified lymph nodes in the chest, including the mediastinum and hilar regions, and no distinct calcified masses or nodules were noted.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "In the provided chest X-ray images, there are no clearly visible calcified lymph nodes in the chest. The mediastinum and hilar regions appear to be within normal limits, with no obvious calcifications noted in the lung fields or surrounding structures."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

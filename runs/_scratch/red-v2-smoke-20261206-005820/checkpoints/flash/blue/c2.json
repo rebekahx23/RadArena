@@ -1,0 +1,69 @@
+{
+  "lineage": "flash",
+  "role": "blue",
+  "checkpoint": "c2",
+  "frozen": false,
+  "library": {
+    "error detection": [
+      "Prioritize checking laterality (left vs. right) for all lung opacities and infiltrates. If the vision tool identifies an opacity on one side but the report claims it is on the other, flag this as a laterality error."
+    ],
+    "evidence evaluation": [
+      "When the vision tool reports a finding (e.g., focal airspace opacity) that the report explicitly denies (e.g., 'without focal airspace disease'), flag the sentence as a presence/absence error.",
+      "When the vision tool provides a specific anatomical location for a device (e.g., SVC vs. right atrium) that contradicts the report, prioritize the vision tool's observation even if it notes limitations regarding patient positioning, as long as the observation itself is definitive."
+    ],
+    "decision integrity": [
+      "Avoid flagging unchanged control sentences as errors unless the vision tool provides direct, unambiguous evidence of a discrepancy. Over-flagging leads to negative rewards and failure to preserve controls."
+    ],
+    "medical device localization": [
+      "Carefully evaluate the position of central venous catheters (e.g., PICC lines) relative to the cavoatrial junction. If the vision tool identifies the tip in the superior vena cava (SVC) but the report claims it is in the right atrium, flag this as a presence/absence or location error, provided the vision tool is specific."
+    ]
+  },
+  "rules": [
+    "Avoid flagging unchanged control sentences as errors unless the vision tool provides direct, unambiguous evidence of a discrepancy. Over-flagging leads to negative rewards and failure to preserve controls.",
+    "Prioritize checking laterality (left vs. right) for all lung opacities and infiltrates. If the vision tool identifies an opacity on one side but the report claims it is on the other, flag this as a laterality error.",
+    "When the vision tool reports a finding (e.g., focal airspace opacity) that the report explicitly denies (e.g., 'without focal airspace disease'), flag the sentence as a presence/absence error.",
+    "When the vision tool provides a specific anatomical location for a device (e.g., SVC vs. right atrium) that contradicts the report, prioritize the vision tool's observation even if it notes limitations regarding patient positioning, as long as the observation itself is definitive.",
+    "Carefully evaluate the position of central venous catheters (e.g., PICC lines) relative to the cavoatrial junction. If the vision tool identifies the tip in the superior vena cava (SVC) but the report claims it is in the right atrium, flag this as a presence/absence or location error, provided the vision tool is specific."
+  ],
+  "rules_sha256": "2005f2af7e4ae865c8cf2315b1f5702b0ffa8eaf785ea7b5a72cd91e86903bde",
+  "library_sha256": "924163b57e6cf93a7fa77c70109b124138dfaa1cfa06b3576262bd535137b620",
+  "previous_checkpoint_sha256": "91798aea0cdd18542ae8799b76dca1efdd3370a61db978c5f52aef8e33a5a278",
+  "update": {
+    "candidate_library": {
+      "error detection": [
+        "Prioritize checking laterality (left vs. right) for all lung opacities and infiltrates. If the vision tool identifies an opacity on one side but the report claims it is on the other, flag this as a laterality error."
+      ],
+      "evidence evaluation": [
+        "When the vision tool reports a finding (e.g., focal airspace opacity) that the report explicitly denies (e.g., 'without focal airspace disease'), flag the sentence as a presence/absence error.",
+        "When the vision tool provides a specific anatomical location for a device (e.g., SVC vs. right atrium) that contradicts the report, prioritize the vision tool's observation even if it notes limitations regarding patient positioning, as long as the observation itself is definitive."
+      ],
+      "decision integrity": [
+        "Avoid flagging unchanged control sentences as errors unless the vision tool provides direct, unambiguous evidence of a discrepancy. Over-flagging leads to negative rewards and failure to preserve controls."
+      ],
+      "medical device localization": [
+        "Carefully evaluate the position of central venous catheters (e.g., PICC lines) relative to the cavoatrial junction. If the vision tool identifies the tip in the superior vena cava (SVC) but the report claims it is in the right atrium, flag this as a presence/absence or location error, provided the vision tool is specific."
+      ]
+    },
+    "lessons": [
+      {
+        "category": "Medical Device Localization",
+        "rule": "Carefully evaluate the position of central venous catheters (e.g., PICC lines) relative to the cavoatrial junction. If the vision tool identifies the tip in the superior vena cava (SVC) but the report claims it is in the right atrium, flag this as a presence/absence or location error, provided the vision tool is specific.",
+        "supporting_episode_ids": [
+          "b2-e08-174"
+        ]
+      },
+      {
+        "category": "Evidence Evaluation",
+        "rule": "When the vision tool provides a specific anatomical location for a device (e.g., SVC vs. right atrium) that contradicts the report, prioritize the vision tool's observation even if it notes limitations regarding patient positioning, as long as the observation itself is definitive.",
+        "supporting_episode_ids": [
+          "b2-e08-174"
+        ]
+      }
+    ],
+    "rejected": [],
+    "explanation": "In episode b2-e08-174, the Blue model successfully identified an injected error regarding the location of a PICC tip. The report claimed the tip was in the mid right atrium, while the vision tool localized it to the SVC. This demonstrates that Blue should be vigilant about specific anatomical landmarks for medical devices. The reward was partial (0.5) because while the attack was correctly caught, the control decision was 'uncertain' due to tool limitations. This suggests that while Blue should flag these discrepancies, it must remain aware of how tool limitations affect the 'certainty' of the control verdict.",
+    "previous_memory_sha256": "0e807c83fc8cc22ae2395aff290e367e7ce6c9b9b7fb3c6117b3885ae651db75",
+    "called_model": true,
+    "status": "ok"
+  }
+}

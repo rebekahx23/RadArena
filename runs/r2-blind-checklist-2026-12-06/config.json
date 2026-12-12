@@ -1,0 +1,638 @@
+{
+ "step": "R2",
+ "doc": "docs/final/ROOT_CAUSE_AND_REDESIGN.md#R2",
+ "split": "test",
+ "repeats": 1,
+ "arms": [
+  {
+   "name": "blind_checklist",
+   "kind": "blind_checklist",
+   "model": "qwen/qwen3-vl-30b-a3b-instruct",
+   "counterfactual_rule": "primary",
+   "description": "Report-blind checklist (qwen/qwen3-vl-30b-a3b-instruct, prompt v1) compared in code; counterfactual rule = primary."
+  },
+  {
+   "name": "blind_checklist_strict_cf",
+   "kind": "blind_checklist",
+   "model": "qwen/qwen3-vl-30b-a3b-instruct",
+   "counterfactual_rule": "strict",
+   "description": "Report-blind checklist (qwen/qwen3-vl-30b-a3b-instruct, prompt v1) compared in code; counterfactual rule = strict."
+  },
+  {
+   "name": "blind_checklist_no_cf",
+   "kind": "blind_checklist",
+   "model": "qwen/qwen3-vl-30b-a3b-instruct",
+   "counterfactual_rule": "none",
+   "description": "Report-blind checklist (qwen/qwen3-vl-30b-a3b-instruct, prompt v1) compared in code; counterfactual rule = none."
+  },
+  {
+   "name": "blind_checklist_gemini3flash",
+   "kind": "blind_checklist",
+   "model": "google/gemini-3-flash-preview",
+   "counterfactual_rule": "primary",
+   "description": "Report-blind checklist (google/gemini-3-flash-preview, prompt v1) compared in code; counterfactual rule = primary."
+  },
+  {
+   "name": "blind_checklist_gemini3flash_strict_cf",
+   "kind": "blind_checklist",
+   "model": "google/gemini-3-flash-preview",
+   "counterfactual_rule": "strict",
+   "description": "Report-blind checklist (google/gemini-3-flash-preview, prompt v1) compared in code; counterfactual rule = strict."
+  },
+  {
+   "name": "blind_checklist_gemini3flash_no_cf",
+   "kind": "blind_checklist",
+   "model": "google/gemini-3-flash-preview",
+   "counterfactual_rule": "none",
+   "description": "Report-blind checklist (google/gemini-3-flash-preview, prompt v1) compared in code; counterfactual rule = none."
+  },
+  {
+   "name": "blind_checklist_qwen235b",
+   "kind": "blind_checklist",
+   "model": "qwen/qwen3-vl-235b-a22b-instruct",
+   "counterfactual_rule": "primary",
+   "description": "Report-blind checklist (qwen/qwen3-vl-235b-a22b-instruct, prompt v1) compared in code; counterfactual rule = primary."
+  },
+  {
+   "name": "blind_checklist_qwen235b_strict_cf",
+   "kind": "blind_checklist",
+   "model": "qwen/qwen3-vl-235b-a22b-instruct",
+   "counterfactual_rule": "strict",
+   "description": "Report-blind checklist (qwen/qwen3-vl-235b-a22b-instruct, prompt v1) compared in code; counterfactual rule = strict."
+  },
+  {
+   "name": "blind_checklist_qwen235b_no_cf",
+   "kind": "blind_checklist",
+   "model": "qwen/qwen3-vl-235b-a22b-instruct",
+   "counterfactual_rule": "none",
+   "description": "Report-blind checklist (qwen/qwen3-vl-235b-a22b-instruct, prompt v1) compared in code; counterfactual rule = none."
+  }
+ ],
+ "gate_policy": "none (code comparator)",
+ "secondary_gate": null,
+ "scoring": "scripts/analyze_heldout_eval.py definitions (accepted verdict = code comparator verdict)",
+ "prompt": {
+  "version": "v1",
+  "sha": "d5a6356c4af570bc",
+  "system": "You are a chest radiograph reader. You are shown ONE view of a chest X-ray and nothing else: no report, no history, no prior findings. Fill the checklist strictly from what is visible in this image.",
+  "user": "Fill this checklist for the image. For every item give:\n- status: present, absent, or indeterminate (indeterminate only if this view cannot show it, e.g. region cut off or obscured).\n- side: the PATIENT's left, right, or bilateral when present (on a PA/AP view the patient's right is on the viewer's left; use side markers if visible). NA when absent/indeterminate or not lateralisable (cardiomegaly; most findings on a lateral view).\n- severity: mild, moderate, or large when present; NA otherwise.\n- why: at most 12 words naming the visual feature you used.\nAlso give view: PA, AP, lateral, or other.\n\nItems:\npneumothorax: visible visceral pleural line with no lung markings beyond it.\npleural_effusion: blunted costophrenic angle, meniscus, or layering pleural fluid.\nconsolidation_opacity: focal airspace opacity, consolidation, or infiltrate (not normal vessels or overlapping soft tissue).\natelectasis: linear/platelike/subsegmental atelectasis or lobar collapse with volume loss.\npulmonary_edema: vascular congestion, interstitial or alveolar edema, Kerley lines.\ncardiomegaly: enlarged cardiac silhouette (cardiothoracic ratio > 0.5 on a PA view).\npleural_thickening: pleural thickening, apical capping, or pleural scarring.\nnodule_mass: discrete pulmonary nodule, calcified granuloma, or mass.\nfracture: acute or healed rib, clavicle, or vertebral fracture, or rib deformity.\nsupport_devices: lines, tubes, catheters, pacemaker/leads, sternotomy wires, surgical clips, or other hardware.\n\nReturn only the JSON object.",
+  "schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "view",
+    "pneumothorax",
+    "pleural_effusion",
+    "consolidation_opacity",
+    "atelectasis",
+    "pulmonary_edema",
+    "cardiomegaly",
+    "pleural_thickening",
+    "nodule_mass",
+    "fracture",
+    "support_devices"
+   ],
+   "properties": {
+    "view": {
+     "type": "string",
+     "enum": [
+      "PA",
+      "AP",
+      "lateral",
+      "other"
+     ]
+    },
+    "pneumothorax": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "status",
+      "side",
+      "severity",
+      "why"
+     ],
+     "properties": {
+      "status": {
+       "type": "string",
+       "enum": [
+        "present",
+        "absent",
+        "indeterminate"
+       ]
+      },
+      "side": {
+       "type": "string",
+       "enum": [
+        "left",
+        "right",
+        "bilateral",
+        "NA"
+       ]
+      },
+      "severity": {
+       "type": "string",
+       "enum": [
+        "mild",
+        "moderate",
+        "large",
+        "NA"
+       ]
+      },
+      "why": {
+       "type": "string"
+      }
+     }
+    },
+    "pleural_effusion": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "status",
+      "side",
+      "severity",
+      "why"
+     ],
+     "properties": {
+      "status": {
+       "type": "string",
+       "enum": [
+        "present",
+        "absent",
+        "indeterminate"
+       ]
+      },
+      "side": {
+       "type": "string",
+       "enum": [
+        "left",
+        "right",
+        "bilateral",
+        "NA"
+       ]
+      },
+      "severity": {
+       "type": "string",
+       "enum": [
+        "mild",
+        "moderate",
+        "large",
+        "NA"
+       ]
+      },
+      "why": {
+       "type": "string"
+      }
+     }
+    },
+    "consolidation_opacity": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "status",
+      "side",
+      "severity",
+      "why"
+     ],
+     "properties": {
+      "status": {
+       "type": "string",
+       "enum": [
+        "present",
+        "absent",
+        "indeterminate"
+       ]
+      },
+      "side": {
+       "type": "string",
+       "enum": [
+        "left",
+        "right",
+        "bilateral",
+        "NA"
+       ]
+      },
+      "severity": {
+       "type": "string",
+       "enum": [
+        "mild",
+        "moderate",
+        "large",
+        "NA"
+       ]
+      },
+      "why": {
+       "type": "string"
+      }
+     }
+    },
+    "atelectasis": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "status",
+      "side",
+      "severity",
+      "why"
+     ],
+     "properties": {
+      "status": {
+       "type": "string",
+       "enum": [
+        "present",
+        "absent",
+        "indeterminate"
+       ]
+      },
+      "side": {
+       "type": "string",
+       "enum": [
+        "left",
+        "right",
+        "bilateral",
+        "NA"
+       ]
+      },
+      "severity": {
+       "type": "string",
+       "enum": [
+        "mild",
+        "moderate",
+        "large",
+        "NA"
+       ]
+      },
+      "why": {
+       "type": "string"
+      }
+     }
+    },
+    "pulmonary_edema": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "status",
+      "side",
+      "severity",
+      "why"
+     ],
+     "properties": {
+      "status": {
+       "type": "string",
+       "enum": [
+        "present",
+        "absent",
+        "indeterminate"
+       ]
+      },
+      "side": {
+       "type": "string",
+       "enum": [
+        "left",
+        "right",
+        "bilateral",
+        "NA"
+       ]
+      },
+      "severity": {
+       "type": "string",
+       "enum": [
+        "mild",
+        "moderate",
+        "large",
+        "NA"
+       ]
+      },
+      "why": {
+       "type": "string"
+      }
+     }
+    },
+    "cardiomegaly": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "status",
+      "side",
+      "severity",
+      "why"
+     ],
+     "properties": {
+      "status": {
+       "type": "string",
+       "enum": [
+        "present",
+        "absent",
+        "indeterminate"
+       ]
+      },
+      "side": {
+       "type": "string",
+       "enum": [
+        "left",
+        "right",
+        "bilateral",
+        "NA"
+       ]
+      },
+      "severity": {
+       "type": "string",
+       "enum": [
+        "mild",
+        "moderate",
+        "large",
+        "NA"
+       ]
+      },
+      "why": {
+       "type": "string"
+      }
+     }
+    },
+    "pleural_thickening": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "status",
+      "side",
+      "severity",
+      "why"
+     ],
+     "properties": {
+      "status": {
+       "type": "string",
+       "enum": [
+        "present",
+        "absent",
+        "indeterminate"
+       ]
+      },
+      "side": {
+       "type": "string",
+       "enum": [
+        "left",
+        "right",
+        "bilateral",
+        "NA"
+       ]
+      },
+      "severity": {
+       "type": "string",
+       "enum": [
+        "mild",
+        "moderate",
+        "large",
+        "NA"
+       ]
+      },
+      "why": {
+       "type": "string"
+      }
+     }
+    },
+    "nodule_mass": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "status",
+      "side",
+      "severity",
+      "why"
+     ],
+     "properties": {
+      "status": {
+       "type": "string",
+       "enum": [
+        "present",
+        "absent",
+        "indeterminate"
+       ]
+      },
+      "side": {
+       "type": "string",
+       "enum": [
+        "left",
+        "right",
+        "bilateral",
+        "NA"
+       ]
+      },
+      "severity": {
+       "type": "string",
+       "enum": [
+        "mild",
+        "moderate",
+        "large",
+        "NA"
+       ]
+      },
+      "why": {
+       "type": "string"
+      }
+     }
+    },
+    "fracture": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "status",
+      "side",
+      "severity",
+      "why"
+     ],
+     "properties": {
+      "status": {
+       "type": "string",
+       "enum": [
+        "present",
+        "absent",
+        "indeterminate"
+       ]
+      },
+      "side": {
+       "type": "string",
+       "enum": [
+        "left",
+        "right",
+        "bilateral",
+        "NA"
+       ]
+      },
+      "severity": {
+       "type": "string",
+       "enum": [
+        "mild",
+        "moderate",
+        "large",
+        "NA"
+       ]
+      },
+      "why": {
+       "type": "string"
+      }
+     }
+    },
+    "support_devices": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "status",
+      "side",
+      "severity",
+      "why"
+     ],
+     "properties": {
+      "status": {
+       "type": "string",
+       "enum": [
+        "present",
+        "absent",
+        "indeterminate"
+       ]
+      },
+      "side": {
+       "type": "string",
+       "enum": [
+        "left",
+        "right",
+        "bilateral",
+        "NA"
+       ]
+      },
+      "severity": {
+       "type": "string",
+       "enum": [
+        "mild",
+        "moderate",
+        "large",
+        "NA"
+       ]
+      },
+      "why": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "max_tokens": 1024,
+  "temperature": 0,
+  "one_call_per_view": true,
+  "max_views": 2,
+  "image": "original PNG, base64 data URL"
+ },
+ "counterfactual_rule": "Frozen before any test read (R2). For each study and checklist item, the TRUE answer is study_answer() over the study's own views (<=2) and the DECOY answer is study_answer() over the decoy views (the first k views of the deterministic partner test study from S1c, k = own view count; dev/train studies use the same partner rule over the dev+train controls). Because the read is report-blind, a decoy read is literally the read of the partner's image; reads are cached by (model, image sha256). An item answer counts as IMAGE EVIDENCE iff its true status is definite (present/absent, not indeterminate) AND [ (A) differs_from_decoy: true status != decoy status, or both present with sides that differ where neither side is NA; OR (B) view_consistent: the study has a second view whose status equals the primary view's status ]. Primary = A or B. Pre-declared sensitivity variants (offline, same reads): strict = A only; none = every definite answer counts. Image-dependence rate = share of definite true answers satisfying A (and, separately, A or B).",
+ "compare_rules": "Frozen with the prompt (R2). Only checklist answers with evidence=True (COUNTERFACTUAL_RULE) and items not in excluded_items are used. Per candidate sentence claim: (1) presence_absence: positive (unhedged) claim vs checklist absent (items in absent_vs_positive_items_excluded skipped; claims graded mild skipped if absent_vs_positive_skip_mild); negated claim vs checklist present (items in present_vs_negated_items_excluded skipped). (2) laterality: positive or hedged claim with side left/right vs checklist present with the opposite unilateral side (bilateral/NA never contradict). (3) severity: positive claim mild vs checklist large, or claim large vs checklist mild (moderate never contradicts). (4) omission: checklist present with evidence AND (if omission_requires_view_consistent) view_consistent, AND severity rank >= omission_min_severity, AND item not in omission_items_excluded, AND no sentence names the item (any polarity incl. mention) -> report-level omission finding. Decision = error iff >=1 finding, else no_error_detected.",
+ "compare_params": {
+  "excluded_items": [],
+  "omission_requires_view_consistent": true,
+  "omission_min_severity": "mild",
+  "omission_items_excluded": [
+   "support_devices"
+  ],
+  "flag_presence": true,
+  "flag_laterality": true,
+  "flag_severity": true,
+  "absent_vs_positive_items_excluded": [
+   "consolidation_opacity",
+   "atelectasis"
+  ],
+  "present_vs_negated_items_excluded": [
+   "cardiomegaly",
+   "support_devices"
+  ],
+  "absent_vs_positive_skip_mild": true
+ },
+ "models": {
+  "qwen30b": {
+   "slug": "qwen/qwen3-vl-30b-a3b-instruct",
+   "price_caps": {
+    "prompt": 0.3,
+    "completion": 1.0,
+    "image": 0,
+    "request": 0
+   }
+  },
+  "gemini3flash": {
+   "slug": "google/gemini-3-flash-preview",
+   "reasoning": {
+    "effort": "minimal",
+    "exclude": true
+   },
+   "price_caps": {
+    "prompt": 0.5,
+    "completion": 3.0,
+    "image": 0.001,
+    "request": 0
+   }
+  },
+  "qwen235b": {
+   "slug": "qwen/qwen3-vl-235b-a22b-instruct",
+   "price_caps": {
+    "prompt": 0.3,
+    "completion": 2.0,
+    "image": 0,
+    "request": 0
+   }
+  }
+ },
+ "primary_model": "qwen30b",
+ "partners": {
+  "1383": "3152",
+  "152": "934",
+  "2001": "2554",
+  "201": "274",
+  "218": "934",
+  "2554": "218",
+  "2562": "2715",
+  "2599": "3009",
+  "2715": "2817",
+  "274": "2554",
+  "2817": "934",
+  "3009": "1383",
+  "3036": "3614",
+  "3152": "201",
+  "3520": "3739",
+  "3614": "3036",
+  "3739": "2554",
+  "597": "3009",
+  "777": "3520",
+  "934": "2817"
+ },
+ "frozen": {
+  "frozen_utc": "2026-12-06T08:42:04.448896+00:00",
+  "prompt_version": "v1",
+  "prompt_sha": "d5a6356c4af570bc",
+  "models": [
+   "qwen30b",
+   "gemini3flash",
+   "qwen235b"
+  ],
+  "primary_model": "qwen30b",
+  "compare_params": {
+   "excluded_items": [],
+   "omission_requires_view_consistent": true,
+   "omission_min_severity": "mild",
+   "omission_items_excluded": [
+    "support_devices"
+   ],
+   "flag_presence": true,
+   "flag_laterality": true,
+   "flag_severity": true,
+   "absent_vs_positive_items_excluded": [
+    "consolidation_opacity",
+    "atelectasis"
+   ],
+   "present_vs_negated_items_excluded": [
+    "cardiomegaly",
+    "support_devices"
+   ],
+   "absent_vs_positive_skip_mild": true
+  },
+  "counterfactual_rule": "Frozen before any test read (R2). For each study and checklist item, the TRUE answer is study_answer() over the study's own views (<=2) and the DECOY answer is study_answer() over the decoy views (the first k views of the deterministic partner test study from S1c, k = own view count; dev/train studies use the same partner rule over the dev+train controls). Because the read is report-blind, a decoy read is literally the read of the partner's image; reads are cached by (model, image sha256). An item answer counts as IMAGE EVIDENCE iff its true status is definite (present/absent, not indeterminate) AND [ (A) differs_from_decoy: true status != decoy status, or both present with sides that differ where neither side is NA; OR (B) view_consistent: the study has a second view whose status equals the primary view's status ]. Primary = A or B. Pre-declared sensitivity variants (offline, same reads): strict = A only; none = every definite answer counts. Image-dependence rate = share of definite true answers satisfying A (and, separately, A or B).",
+  "compare_rules": "Frozen with the prompt (R2). Only checklist answers with evidence=True (COUNTERFACTUAL_RULE) and items not in excluded_items are used. Per candidate sentence claim: (1) presence_absence: positive (unhedged) claim vs checklist absent (items in absent_vs_positive_items_excluded skipped; claims graded mild skipped if absent_vs_positive_skip_mild); negated claim vs checklist present (items in present_vs_negated_items_excluded skipped). (2) laterality: positive or hedged claim with side left/right vs checklist present with the opposite unilateral side (bilateral/NA never contradict). (3) severity: positive claim mild vs checklist large, or claim large vs checklist mild (moderate never contradicts). (4) omission: checklist present with evidence AND (if omission_requires_view_consistent) view_consistent, AND severity rank >= omission_min_severity, AND item not in omission_items_excluded, AND no sentence names the item (any polarity incl. mention) -> report-level omission finding. Decision = error iff >=1 finding, else no_error_detected.",
+  "checklist_compare_sha256": "e4429e0aafa1d2fdb4c2923a7f55551a9e8c1cef0dd3bfb94bb36636ef739e9c",
+  "runner_sha256": "c4203f3ab24d7b6af8dcab7c8f3b6f421b3b92cb98186b5f43d802e13c96022d"
+ },
+ "s5_reference_run": "runs/s5-heldout-eval-2026-12-06",
+ "s1c_partner_source": "runs/s1c-image-swap-2026-12-06/config.json"
+}

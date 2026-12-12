@@ -1,0 +1,130 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: PA and lateral views the chest were obtained."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: The cardiomediastinal silhouette is normal in size and configuration."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: The lungs are well aerated."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: No pneumothorax, pleural effusion, or focal air space consolidation."
+    },
+    {
+      "id": "s5",
+      "text": "FINDINGS: Minimal scarring or atelectasis left lung base."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: No acute cardiopulmonary disease."
+    }
+  ],
+  "questions": [
+    "Is there any linear opacity or volume loss visible in the left lung base, and if so, does it represent scarring or atelectasis?",
+    "Are the lungs clear of focal air space consolidation, pleural effusion, and pneumothorax?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Is there any linear opacity or volume loss visible in the left lung base, and if so, does it represent scarring or atelectasis?",
+      "observation": "In the left lung base, there is a linear opacity visible on the lateral view (LT LAT) that appears to extend from the hilum towards the periphery. This opacity is more prominent in the lower zone and may suggest volume loss, as indicated by the slight shift of the mediastinum and the elevation of the diaphragm on the left side. The appearance is consistent with either scarring or atelectasis, but the specific nature cannot be definitively determined from the images alone. The opacity is not clearly visible on the frontal view (RT MCH), which may be due to the projection and overlapping structures.",
+      "limitations": "The images are limited to two views (frontal and lateral), which may not provide sufficient detail to definitively differentiate between scarring and atelectasis. The quality of the images and the presence of overlapping structures can obscure subtle findings. Additionally, there is no clinical history or comparison with prior imaging to assess changes over time, which would be necessary for a more accurate diagnosis."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "Are the lungs clear of focal air space consolidation, pleural effusion, and pneumothorax?",
+      "observation": "The chest X-ray shows both the frontal (AP) and lateral views of the chest. In the frontal view, the lungs appear to have increased interstitial markings, particularly in the lower zones, which may suggest interstitial lung disease or pulmonary edema. There is no obvious focal air space consolidation, pleural effusion, or pneumothorax. The lateral view confirms the absence of a pneumothorax and does not show any significant pleural effusion. However, the increased interstitial markings are more pronounced in the lateral view, especially in the lower lung zones. The heart size appears within normal limits, and the diaphragm is well-defined without elevation.",
+      "limitations": "The interpretation is limited by the quality of the images and the absence of clinical context. The increased interstitial markings could be due to various conditions, and further imaging or clinical correlation may be needed to determine the underlying cause. The lateral view does not provide a complete assessment of the entire lung field, and the absence of a pneumothorax is based on the lack of visible air outside the lung parenchyma, which may be subtle in some cases. Additionally, the images do not allow for a detailed assessment of the mediastinum or the presence of small pleural effusions."
+    }
+  ],
+  "memory_sha256": "248cf7658eec15f5bc6c5bdec551d6e87e236bb819eb20a35ed711ceef460d4a",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s3",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The frontal view shows increased interstitial markings in the lower zones, which contradicts the claim that the lungs are well aerated without qualification.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "In the frontal view, the lungs appear to have increased interstitial markings, particularly in the lower zones, which may suggest interstitial lung disease or pulmonary edema."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The observations provide conflicting information regarding the diaphragm (one notes elevation, the other says well-defined without elevation) and the visibility of the left lung base opacity on the frontal view."
+  },
+  "blue": {
+    "decision": "uncertain",
+    "findings": [],
+    "limitations": "The observations provide conflicting information regarding the diaphragm (one notes elevation, the other says well-defined without elevation) and the visibility of the left lung base opacity on the frontal view. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s3",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The frontal view shows increased interstitial markings in the lower zones, which contradicts the claim that the lungs are well aerated without qualification.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "In the frontal view, the lungs appear to have increased interstitial markings, particularly in the lower zones, which may suggest interstitial lung disease or pulmonary edema."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_in_quote_sentence",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": "uncertainty_in_quote",
+        "claim_specific": "uncertainty_in_quote_sentence"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The observations provide conflicting information regarding the diaphragm (one notes elevation, the other says well-defined without elevation) and the visibility of the left lung base opacity on the frontal view. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s3",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The frontal view shows increased interstitial markings in the lower zones, which contradicts the claim that the lungs are well aerated without qualification.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "In the frontal view, the lungs appear to have increased interstitial markings, particularly in the lower zones, which may suggest interstitial lung disease or pulmonary edema."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

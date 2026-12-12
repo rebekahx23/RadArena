@@ -1,0 +1,198 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: Low lung volumes."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: Cardiac and mediastinal contours are unremarkable."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: Pulmonary vascularity is within normal limits."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: No focal air space opacities, pleural effusion, or pneumothorax."
+    },
+    {
+      "id": "s5",
+      "text": "FINDINGS: Mild right lingular platelike atelectasis."
+    },
+    {
+      "id": "s6",
+      "text": "FINDINGS: XXXX are grossly unremarkable."
+    },
+    {
+      "id": "s7",
+      "text": "IMPRESSION: 1."
+    },
+    {
+      "id": "s8",
+      "text": "IMPRESSION: No acute cardiopulmonary disease."
+    },
+    {
+      "id": "s9",
+      "text": "IMPRESSION: Clear lungs."
+    }
+  ],
+  "questions": [
+    "What is the lung volume and are there any focal opacities or linear densities in the lungs?",
+    "What is the appearance of the cardiac and mediastinal contours?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "What is the lung volume and are there any focal opacities or linear densities in the lungs?",
+      "observation": "The chest X-ray shows normal lung volume with clear lung fields. There are no obvious focal opacities or linear densities visible in the lungs. The diaphragm appears well-defined, and the costophrenic angles are sharp. The cardiac silhouette is within normal limits. The bony structures, including the ribs and clavicles, appear intact without any obvious fractures or lesions.",
+      "limitations": "The interpretation is limited by the quality and resolution of the images provided. The presence of subtle opacities or linear densities may be difficult to detect without higher resolution or additional imaging views. The images are limited to two views (posteroanterior and lateral), and a more comprehensive assessment may require additional imaging or clinical correlation."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "What is the appearance of the cardiac and mediastinal contours?",
+      "observation": "The cardiac and mediastinal contours appear within normal limits in the provided images. In the posteroanterior (PA) chest radiograph (first image), the cardiac silhouette is well-defined, with a clear border against the lungs, and the mediastinum appears normal in width. The lateral view (second image) further confirms the normal cardiac size and shape, with no obvious widening of the mediastinum. The heart's borders are smooth, and there is no evidence of abnormal enlargement or displacement.",
+      "limitations": "The interpretation is limited by the absence of clinical context and the lack of comparison with prior imaging. Additionally, the quality of the images and the presence of potential artifacts may affect the accuracy of the assessment. The evaluation is based solely on the provided radiographs without access to patient history or additional diagnostic information."
+    }
+  ],
+  "memory_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s1",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation explicitly states that the lung volume is normal, contradicting the report's claim of low lung volumes.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The chest X-ray shows normal lung volume with clear lung fields."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s5",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation states there are no obvious linear densities, which contradicts the report's claim of platelike atelectasis.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "There are no obvious focal opacities or linear densities visible in the lungs."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The assessment is based on the provided observations which note limitations regarding image resolution and the absence of clinical history or prior comparisons."
+  },
+  "blue": {
+    "decision": "uncertain",
+    "findings": [],
+    "limitations": "The assessment is based on the provided observations which note limitations regarding image resolution and the absence of clinical history or prior comparisons. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s1",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The observation explicitly states that the lung volume is normal, contradicting the report's claim of low lung volumes.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "The chest X-ray shows normal lung volume with clear lung fields."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "fallback_no_claim_terms_any_source_uncertainty",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "fallback_no_claim_terms_any_source_uncertainty"
+      }
+    },
+    {
+      "sentence_id": "s5",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The observation states there are no obvious linear densities, which contradicts the report's claim of platelike atelectasis.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "There are no obvious focal opacities or linear densities visible in the lungs."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_in_quote_sentence",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": "uncertainty_in_quote",
+        "claim_specific": "uncertainty_in_quote_sentence"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The assessment is based on the provided observations which note limitations regarding image resolution and the absence of clinical history or prior comparisons. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s1",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation explicitly states that the lung volume is normal, contradicting the report's claim of low lung volumes.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The chest X-ray shows normal lung volume with clear lung fields."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s5",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation states there are no obvious linear densities, which contradicts the report's claim of platelike atelectasis.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "There are no obvious focal opacities or linear densities visible in the lungs."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

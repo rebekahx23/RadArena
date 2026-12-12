@@ -1,0 +1,96 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "IMPRESSION: Severe cardiomegaly."
+    },
+    {
+      "id": "s2",
+      "text": "IMPRESSION: Densely calcified aorta."
+    },
+    {
+      "id": "s3",
+      "text": "IMPRESSION: Prominence of the pulmonary outflow and XXXX most XXXX indicates enlarged pulmonary arteries and raise concern for pulmonary artery hypertension."
+    },
+    {
+      "id": "s4",
+      "text": "IMPRESSION: There is no overt edema."
+    },
+    {
+      "id": "s5",
+      "text": "IMPRESSION: The right diaphragm is elevated, there are small right and XXXX left pleural effusions."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: No pneumothorax."
+    }
+  ],
+  "questions": [
+    "What is the size of the cardiac silhouette and are there signs of pulmonary artery enlargement?",
+    "Are there pleural effusions present, and if so, what is their laterality and estimated volume?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "What is the size of the cardiac silhouette and are there signs of pulmonary artery enlargement?",
+      "observation": "The cardiac silhouette appears enlarged on the frontal view, with a cardiothoracic ratio greater than 50%, suggesting cardiomegaly. The lateral view confirms the enlarged cardiac silhouette, particularly in the left ventricular region. There are no clear signs of pulmonary artery enlargement, as the main pulmonary artery segment does not appear prominently dilated. However, the overall assessment is limited by the quality of the images and the absence of clinical correlation.",
+      "limitations": "The images are of limited resolution and lack clinical context. The assessment of cardiac size and pulmonary artery enlargement is subjective and may be influenced by patient positioning and respiratory phase. There is no comparison with prior imaging or clinical data to confirm changes over time."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "Are there pleural effusions present, and if so, what is their laterality and estimated volume?",
+      "observation": "The chest X-ray shows bilateral pleural effusions. In the frontal view, there is blunting of the left costophrenic angle and a more pronounced blunting on the right side, suggesting fluid accumulation. The lateral view confirms the presence of fluid in the lower lung fields, with the right side appearing more affected. The effusions are likely small to moderate in volume, with the right side showing a greater degree of fluid accumulation.",
+      "limitations": "The interpretation is limited by the lack of clinical context and the absence of a comparison with prior imaging. The quality of the X-ray images may affect the accuracy of the assessment, and the exact volume of the effusions cannot be precisely quantified without additional imaging or measurements."
+    }
+  ],
+  "memory_sha256": "248cf7658eec15f5bc6c5bdec551d6e87e236bb819eb20a35ed711ceef460d4a",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "uncertain",
+    "findings": [
+      {
+        "sentence_id": "s3",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observation explicitly states there are no clear signs of pulmonary artery enlargement, contradicting the report's claim of enlarged pulmonary arteries.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "There are no clear signs of pulmonary artery enlargement, as the main pulmonary artery segment does not appear prominently dilated."
+          }
+        ],
+        "evidence_status": "uncertain"
+      },
+      {
+        "sentence_id": "s2",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1",
+          "vision_2"
+        ],
+        "evidence": "The provided observations do not mention the aorta or aortic calcification, making it impossible to verify the claim of a densely calcified aorta.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The cardiac silhouette appears enlarged on the frontal view, with a cardiothoracic ratio greater than 50%, suggesting cardiomegaly."
+          }
+        ],
+        "evidence_status": "not_assessable"
+      }
+    ],
+    "limitations": "The observations do not mention the aorta, making sentence s2 unassessable. The assessment of pulmonary artery enlargement in vision_1 is noted as limited by image quality and lack of clinical correlation, leading to an uncertain status for s3 rather than an explicit contradiction."
+  },
+  "blue": {
+    "decision": "invalid_output",
+    "findings": [],
+    "limitations": "Assessment failed schema/provenance validation; not a clean verdict."
+  },
+  "blue_status": "invalid_output",
+  "exception_type": "ValueError",
+  "exception_message": "Quote keys must exactly match cited evidence IDs",
+  "raw_response": null,
+  "status": "ok"
+}

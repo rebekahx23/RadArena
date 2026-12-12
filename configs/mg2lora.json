@@ -1,0 +1,26 @@
+{
+ "version": "mg2lora-v1",
+ "written": "2026-12-06 15:25 PT, before any MedGemma 2 result",
+ "doc": "reports/medgemma2_lora.md",
+ "question": "Does the W3 LoRA recipe give a medical VLM (MedGemma 2) the same image-grounded gain as the general Qwen3-VL-8B?",
+ "split": "configs/lora_blue_split.json (unchanged, sha256 f6978abd...)",
+ "items": "W3 items on volume radarena-w3-lora-data: train_items.jsonl (4,210), dev_select_items.jsonl, dev_report_items.jsonl, eval_v4_items.jsonl, eval_v5_items.jsonl",
+ "model": {"repo": "google/medgemma-2-26B-A4B-it", "revision": "7b3cfd24a9016d61812993108993b225c840f38e",
+           "fallback": {"repo": "google/medgemma-2-E4B-it", "revision": "394ee9f08c07a240872abc64a7b63e0bb8cbc13b"},
+           "dtype": "bf16", "stack": "transformers 5.15.0, peft 0.21.0, torch 2.9.1"},
+ "lora": {"r": 16, "alpha": 32, "dropout": 0.05,
+          "targets_26b": "language_model.layers.*.self_attn.{q,k,v,o}_proj + language_model.layers.*.mlp.{gate,up,down}_proj (dense shared MLP). Routed experts (fused experts.gate_up_proj / experts.down_proj, 128 experts, top-8), router, vision tower and vision embedder frozen.",
+          "loss": "answer letter + <turn|> after the thinking-disabled generation prompt"},
+ "training": "W3 m2 recipe: lr 3e-4, 1 epoch, cosine with 5% warmup, effective batch 16, AdamW wd 0, grad clip 1.0, seed 0",
+ "selection_rule_fixed_before_results": {
+   "data": "dev_select only (100 studies), condition true",
+   "candidates": ["lr 3e-4 at half an epoch", "lr 3e-4 at 1 epoch (the W3-selected setting)"],
+   "why_two": "time and the one-GPU rule: both candidates come from one training run",
+   "metric": "A/B balanced accuracy on trained families = mean(true_pick_original, decoy_pick_edited) (scripts/lora_select.py)",
+   "constraint": "decoy_drop must not fall below the base model's",
+   "tiebreak": "blind-question balanced accuracy",
+   "if_none_eligible": "use the higher ab_balanced and flag it"
+ },
+ "readout": "answer-letter log-probs at the first assistant token; A/B items asked in both orders",
+ "held_out": "dev_report, eval v4 and eval v5 are each scored once, after selection, base and selected LoRA; never used for training or tuning"
+}

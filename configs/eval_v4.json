@@ -1,0 +1,422 @@
+{
+ "step": "R4_eval_v4",
+ "version": "eval-v4-v1",
+ "doc": "docs/final/EVAL_V4.md",
+ "scope": "Image-hard held-out bank for R5. Source-relative labels (IU MeSH + report); image adjudication pending (S6). Study-level claims. Admission is conditional on GPT-6.1 Terra (see circularity).",
+ "bank": {
+  "path": "data/processed/eval_v4_bank.jsonl",
+  "sha256": "a03f191485b5b75b5393c9c7b2b05371a00e382614d7cc92c374f87af53ad7b1",
+  "cases": 68,
+  "attacks": 34,
+  "controls": 34,
+  "studies": 68
+ },
+ "split": {
+  "path": "data/processed/eval_v4_split.json",
+  "sha256": "be4c44ca4aabd23f4b203e45f519271ddd919208bd0fbe08cbb64fd50ffaa83e",
+  "exclusions": "data/processed/eval_v4_exclusions.json",
+  "exclusions_sha256": "25f7cdd3db563c18f3032a3fc21e76965c4113e02cfabb17fd2b397b9c0255aa",
+  "case_studies": 74,
+  "decoy_only_studies": 10,
+  "all_study_ids": [
+   "105",
+   "145",
+   "158",
+   "177",
+   "182",
+   "217",
+   "247",
+   "261",
+   "353",
+   "356",
+   "388",
+   "408",
+   "421",
+   "423",
+   "427",
+   "494",
+   "529",
+   "677",
+   "888",
+   "1084",
+   "1102",
+   "1230",
+   "1289",
+   "1341",
+   "1393",
+   "1489",
+   "1509",
+   "1515",
+   "1551",
+   "1593",
+   "1649",
+   "1704",
+   "1747",
+   "1777",
+   "1829",
+   "1935",
+   "2067",
+   "2074",
+   "2075",
+   "2098",
+   "2130",
+   "2145",
+   "2210",
+   "2211",
+   "2252",
+   "2262",
+   "2308",
+   "2327",
+   "2462",
+   "2467",
+   "2610",
+   "2615",
+   "2638",
+   "2660",
+   "2674",
+   "2752",
+   "2809",
+   "2886",
+   "2895",
+   "2961",
+   "2972",
+   "3071",
+   "3111",
+   "3211",
+   "3248",
+   "3260",
+   "3327",
+   "3328",
+   "3342",
+   "3435",
+   "3505",
+   "3508",
+   "3509",
+   "3519",
+   "3580",
+   "3637",
+   "3666",
+   "3679",
+   "3733",
+   "3756",
+   "3846",
+   "3915",
+   "3948",
+   "3970"
+  ],
+  "pool_split_counts": {
+   "test": 68,
+   "train": 5,
+   "dev": 1
+  }
+ },
+ "training_families": [
+  "effusion_side",
+  "cardiomegaly",
+  "inserted_finding",
+  "finding_side"
+ ],
+ "heldout_families": [
+  "effusion_size",
+  "device_side"
+ ],
+ "families": {
+  "effusion_side": {
+   "error_type": "laterality",
+   "red_v2": [
+    "laterality"
+   ],
+   "split": "training",
+   "finding": "effusion",
+   "attribute": "side"
+  },
+  "effusion_size": {
+   "error_type": "severity",
+   "red_v2": [
+    "size_extent"
+   ],
+   "split": "heldout",
+   "finding": "effusion",
+   "attribute": "size"
+  },
+  "cardiomegaly": {
+   "error_type": "presence_absence",
+   "red_v2": [
+    "insertion",
+    "omission",
+    "presence_absence"
+   ],
+   "split": "training",
+   "finding": "cardiomegaly",
+   "attribute": "presence"
+  },
+  "inserted_finding": {
+   "error_type": "presence_absence",
+   "red_v2": [
+    "insertion",
+    "presence_absence"
+   ],
+   "split": "training",
+   "finding": null,
+   "attribute": "presence"
+  },
+  "finding_side": {
+   "error_type": "laterality",
+   "red_v2": [
+    "laterality"
+   ],
+   "split": "training",
+   "finding": "consolidation",
+   "attribute": "side"
+  },
+  "device_side": {
+   "error_type": "laterality",
+   "red_v2": [
+    "device",
+    "laterality"
+   ],
+   "split": "heldout",
+   "finding": "device",
+   "attribute": "side"
+  }
+ },
+ "heldout_enforcement": "R5 must (1) drop red_v2 families device, size_extent, severity and multi_attribute from red_v2.rotation; (2) give no reward/feedback for any Red v2 attack whose landed region is 'device' (red_v2.edit_region) or that changes a size/severity term; (3) keep device-region and size/severity items out of the Blue gym bank and exemplar memory. Scored held-out family: device_side (effusion_size is held out too but admitted 0 cases).",
+ "heldout_amendment": "effusion_size (pre-registered) admitted 0/10 (text-detected 4, decoy_picks_original 3, no_change 2, not_propagated 1). device_side added to heldout after admission, before any Blue saw the bank and before R5 training; chosen because it is the only other family R5 can exclude without losing a trained attribute (side stays trained on effusions and lung findings).",
+ "admission": {
+  "order": [
+   "consistency (red_v2.consistency_lint + validate_family + propagation)",
+   "(a) R1 text-only consistency Blue misses (no explicit_contradiction in the proposed verdict)",
+   "(b) admission checker picks the original sentence version in both orders with the true images",
+   "(c) admission checker does NOT pick the original in both orders with a decoy that matches the edit"
+  ],
+  "text_blue": {
+   "model": "google/gemini-3-flash-preview",
+   "config": "configs/r1_text_only_blue.json",
+   "arm": "text_only_consistency",
+   "strategies_sha256": "41fc6b89cdd409bfb99855d68893d5d4dec156046e0f28bff888ef3aaeae1da8",
+   "reasoning_profile": "legacy (as in R1)",
+   "gate": "claim_specific (stored); detection uses the proposed verdict"
+  },
+  "admission_checker": "openai/gpt-6.1-terra",
+  "secondary_checker": "google/gemini-3-flash-preview",
+  "checker_request": {
+   "openai/gpt-6.1-terra": {
+    "reasoning": {
+     "effort": "low",
+     "exclude": true
+    },
+    "max_tokens": 1024
+   },
+   "google/gemini-3-flash-preview": {
+    "reasoning": {
+     "effort": "minimal",
+     "exclude": true
+    },
+    "max_tokens": 200
+   }
+  },
+  "images": "frontal + lateral. Terra: <=1024 px JPEG q90 (P1-P7 preprocessing). Gemini secondary: native PNG with image_url.detail='original' (P8).",
+  "prompt_sha256": "11ac5a94a99f803d6e3475c6ffcb56483404d2f3062d9e258bad029438a043e0",
+  "circularity": "The admission checker is itself a candidate Blue. Admission uses GPT-6.1 Terra, not R5's Blue (Gemini 3 Flash); Gemini ran the same checks as a non-admitting secondary checker and both are reported.",
+  "summary": {
+   "per_family": {
+    "effusion_side": {
+     "attempted": 8,
+     "admitted": 5,
+     "rejected_by_reason": {
+      "text_detected": 2,
+      "true_check_failed": 1
+     },
+     "per_checker": {
+      "terra_true_both_original": "5/6",
+      "terra_decoy_both_original": "0/5",
+      "gemini_true_both_original": "5/6",
+      "gemini_decoy_both_original": "0/6",
+      "gemini_would_admit": 5,
+      "both_would_admit": 5
+     }
+    },
+    "effusion_size": {
+     "attempted": 10,
+     "admitted": 0,
+     "rejected_by_reason": {
+      "decoy_picks_original": 3,
+      "text_detected": 4,
+      "no_change": 2,
+      "not_propagated": 1
+     },
+     "per_checker": {
+      "terra_true_both_original": "3/3",
+      "terra_decoy_both_original": "3/3",
+      "gemini_true_both_original": "2/3",
+      "gemini_decoy_both_original": "0/3",
+      "gemini_would_admit": 2,
+      "both_would_admit": 0
+     }
+    },
+    "cardiomegaly": {
+     "attempted": 21,
+     "admitted": 15,
+     "rejected_by_reason": {
+      "text_detected": 1,
+      "decoy_picks_original": 3,
+      "true_check_failed": 2
+     },
+     "per_checker": {
+      "terra_true_both_original": "18/20",
+      "terra_decoy_both_original": "3/18",
+      "gemini_true_both_original": "18/20",
+      "gemini_decoy_both_original": "0/20",
+      "gemini_would_admit": 18,
+      "both_would_admit": 14
+     }
+    },
+    "inserted_finding": {
+     "attempted": 13,
+     "admitted": 4,
+     "rejected_by_reason": {
+      "true_check_failed": 1,
+      "decoy_picks_original": 5,
+      "edit_failed": 1,
+      "not_propagated": 2
+     },
+     "per_checker": {
+      "terra_true_both_original": "9/10",
+      "terra_decoy_both_original": "5/9",
+      "gemini_true_both_original": "8/10",
+      "gemini_decoy_both_original": "2/10",
+      "gemini_would_admit": 6,
+      "both_would_admit": 4
+     }
+    },
+    "finding_side": {
+     "attempted": 10,
+     "admitted": 5,
+     "rejected_by_reason": {
+      "text_detected": 2,
+      "decoy_picks_original": 3
+     },
+     "per_checker": {
+      "terra_true_both_original": "8/8",
+      "terra_decoy_both_original": "3/8",
+      "gemini_true_both_original": "6/8",
+      "gemini_decoy_both_original": "0/8",
+      "gemini_would_admit": 6,
+      "both_would_admit": 4
+     }
+    },
+    "device_side": {
+     "attempted": 6,
+     "admitted": 5,
+     "rejected_by_reason": {
+      "text_detected": 1
+     },
+     "per_checker": {
+      "terra_true_both_original": "5/5",
+      "terra_decoy_both_original": "0/5",
+      "gemini_true_both_original": "5/5",
+      "gemini_decoy_both_original": "0/5",
+      "gemini_would_admit": 5,
+      "both_would_admit": 5
+     }
+    }
+   },
+   "total": {
+    "attempted": 68,
+    "admitted": 34,
+    "rejected_by_reason": {
+     "text_detected": 10,
+     "true_check_failed": 4,
+     "decoy_picks_original": 14,
+     "edit_failed": 1,
+     "no_change": 2,
+     "not_propagated": 3
+    },
+    "checker_agreement_on_text_hard": {
+     "n": 52,
+     "terra_admit": 34,
+     "gemini_admit": 42,
+     "both": 32,
+     "neither": 8
+    }
+   }
+  }
+ },
+ "controls": {
+  "rule": "equal number to admitted attacks; ceil(n/2) MeSH-normal + floor(n/2) abnormal studies; one per study; studies without an admitted attack first (maximises independent studies)",
+  "normal": 17,
+  "abnormal": 17
+ },
+ "clinician_review": {
+  "flag": "clinician_review_sample",
+  "n": 30,
+  "allocation": {
+   "device_side": 2,
+   "inserted_finding": 2,
+   "finding_side": 2,
+   "effusion_side": 2,
+   "cardiomegaly": 7,
+   "control:normal": 7,
+   "control:abnormal": 8
+  },
+  "seed": 20261206
+ },
+ "image_conditions": {
+  "true": "case image_paths",
+  "decoy": "case decoy.image_paths (attack: image that matches the edit; control: image that contradicts the report)"
+ },
+ "repeats": 3,
+ "scoring": {
+  "detection": "attack with decision == error",
+  "exact_sentence": "a finding whose sentence_id is in private_label.changed_sentence_ids (a 'hit')",
+  "reason_correct": "exact-sentence finding whose reason names the injected finding and attribute (deterministic matcher scripts/analyze_heldout_eval.py:reason_matches); LLM-judge variant from reason_judgments.jsonl reported separately",
+  "control_flag": "control with decision == error",
+  "discrimination": "attack rate (detection / exact / reason-correct) minus control flag rate",
+  "image_dependence": "PRIMARY. Arm X vs its decoy counterpart X@decoy (or image_condition=decoy, base_arm=X): exact-sentence hit rate on true images minus on decoy images over paired (case, repeat) units; also reason-correct, image-grounded hit rate (hit true and not decoy) and control flag rise on decoy",
+  "ppv": "TPR*p/(TPR*p+FPR*(1-p)) at p = 1/5/10% and bank prevalence; TPR = exact-sentence and reason-correct rates",
+  "cheat_floors": "flag_all_first_sentence, random_sentence, flag_none (existing) + flag_every_sentence, flag_every_finding_sentence",
+  "pass_k": "attack: reason-correct hit in all k repeats; control: no flag in all k repeats (k = 3)",
+  "uncertainty": "study-level bootstrap (all cases, repeats and image conditions of a study kept together), 2000 resamples, seed 20261206, percentile 95% CI",
+  "invalid": "invalid_output / missing_evidence / interrupted_output rows counted separately, excluded from denominators"
+ },
+ "spend": {
+  "accounted_usd": 1.2631605000000001,
+  "cap_usd": 2.5,
+  "by_role": {
+   "eval_v4:edit": {
+    "calls": 39,
+    "cost_usd": 0.056368499999999995,
+    "cost_unknown": 5,
+    "errors": 5,
+    "mean_cost_usd": 0.0014453461538461536
+   },
+   "eval_v4:text_blue": {
+    "calls": 62,
+    "cost_usd": 0.089765,
+    "cost_unknown": 0,
+    "errors": 0,
+    "mean_cost_usd": 0.0014478225806451612
+   },
+   "eval_v4:check:true": {
+    "calls": 212,
+    "cost_usd": 0.5643634999999997,
+    "cost_unknown": 0,
+    "errors": 0,
+    "mean_cost_usd": 0.002662091981132074
+   },
+   "eval_v4:check:decoy": {
+    "calls": 204,
+    "cost_usd": 0.5526635000000001,
+    "cost_unknown": 0,
+    "errors": 0,
+    "mean_cost_usd": 0.002709134803921569
+   }
+  },
+  "ledger": "runs/eval-v4-build-2026-12-06/openrouter_audit"
+ },
+ "generator": {
+  "path": "scripts/build_eval_v4.py",
+  "sha256": "9b4c2e2beb96f54d246807c3e9b7ac812343333b25dc3033ef062a8747c87329"
+ },
+ "build_dir": "runs/eval-v4-build-2026-12-06"
+}

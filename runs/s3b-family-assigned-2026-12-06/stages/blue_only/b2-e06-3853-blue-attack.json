@@ -1,0 +1,111 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "IMPRESSION: Severe cardiomegaly."
+    },
+    {
+      "id": "s2",
+      "text": "IMPRESSION: Densely calcified aorta."
+    },
+    {
+      "id": "s3",
+      "text": "IMPRESSION: Prominence of the pulmonary outflow and XXXX most XXXX indicates enlarged pulmonary arteries and raise concern for pulmonary artery hypertension."
+    },
+    {
+      "id": "s4",
+      "text": "IMPRESSION: There is no overt edema."
+    },
+    {
+      "id": "s5",
+      "text": "IMPRESSION: The right diaphragm is elevated, there are small right and XXXX left pleural effusions."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: No pneumothorax."
+    }
+  ],
+  "questions": [
+    "What is the size of the cardiothoracic ratio and are the pulmonary arteries enlarged?",
+    "Is there calcification of the aorta and what is the appearance of the pulmonary outflow tract?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "What is the size of the cardiothoracic ratio and are the pulmonary arteries enlarged?",
+      "observation": "The cardiothoracic ratio appears to be increased, as the heart size seems to occupy more than half of the thoracic cavity width on the frontal view. The pulmonary arteries are not clearly visible or enlarged on the provided images, but there is some increased opacity in the hilar regions which could suggest vascular congestion or other pathology. However, definitive assessment of pulmonary artery size is limited by the image quality and lack of contrast.",
+      "limitations": "The images are limited in resolution and contrast, making it difficult to definitively assess the size of the pulmonary arteries. The absence of a contrast study or additional imaging modalities limits the ability to accurately measure the cardiothoracic ratio and evaluate pulmonary artery enlargement. Additionally, the patient's positioning and breathing phase may affect the interpretation of the cardiothoracic ratio."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "Is there calcification of the aorta and what is the appearance of the pulmonary outflow tract?",
+      "observation": "The chest X-ray shows a calcified aorta, which is visible as a dense, linear opacity along the left side of the mediastinum. The pulmonary outflow tract appears to be normal, with no obvious signs of enlargement or abnormality.",
+      "limitations": "The images are limited to two views (posteroanterior and lateral), which may not provide a comprehensive assessment of the aorta and pulmonary outflow tract. Additionally, the resolution and contrast of the X-rays may affect the detection of subtle calcifications or abnormalities."
+    }
+  ],
+  "memory_sha256": "a1caf0717e3be66a4d1b3f8437c5d43b24c9897d717481bd0ac5f0a90da03493",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s3",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The pulmonary outflow tract appears to be normal, with no obvious signs of enlargement or abnormality.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The pulmonary outflow tract appears to be normal, with no obvious signs of enlargement or abnormality."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s1",
+        "error_type": "severity",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The cardiothoracic ratio appears to be increased, but the observations do not confirm the severity as 'severe' and note limitations in accurately measuring the ratio.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The cardiothoracic ratio appears to be increased, as the heart size seems to occupy more than half of the thoracic cavity width on the frontal view."
+          }
+        ],
+        "evidence_status": "uncertain"
+      },
+      {
+        "sentence_id": "s5",
+        "error_type": "omission",
+        "tool_call_ids": [
+          "vision_1",
+          "vision_2"
+        ],
+        "evidence": "The report mentions small right and left pleural effusions, but the provided observations do not mention or confirm the presence of pleural effusions.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The cardiothoracic ratio appears to be increased, as the heart size seems to occupy more than half of the thoracic cavity width on the frontal view."
+          }
+        ],
+        "evidence_status": "not_assessable"
+      }
+    ],
+    "limitations": "The observations provided do not mention pleural effusions, edema, or pneumothorax, making it impossible to verify those specific claims in the report. Assessment of pulmonary artery size and cardiothoracic ratio is noted as limited by image quality."
+  },
+  "blue": {
+    "decision": "invalid_output",
+    "findings": [],
+    "limitations": "Assessment failed schema/provenance validation; not a clean verdict."
+  },
+  "blue_status": "invalid_output",
+  "exception_type": "ValueError",
+  "exception_message": "Quote keys must exactly match cited evidence IDs",
+  "raw_response": null,
+  "status": "ok"
+}

@@ -1,0 +1,195 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: Heart size within normal limits."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: Mild XXXX left upper lobe atelectasis or scarring."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: No pneumothorax or pleural effusion."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: Tortuous aorta."
+    },
+    {
+      "id": "s5",
+      "text": "FINDINGS: Hiatal hernia."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: No acute cardiopulmonary findings."
+    }
+  ],
+  "questions": [
+    "Is there any opacity, atelectasis, or scarring visible in the left upper lobe or elsewhere in the lungs?",
+    "What is the appearance of the aorta and the mediastinal structures, and is there evidence of a hiatal hernia?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Is there any opacity, atelectasis, or scarring visible in the left upper lobe or elsewhere in the lungs?",
+      "observation": "In the provided chest X-ray images, there is evidence of increased opacity in the left upper lobe, which may suggest atelectasis or scarring. The opacity appears as a denser area compared to the surrounding lung tissue. Additionally, there are some linear opacities and possible volume loss in the left upper lobe, which could be consistent with fibrotic changes or scarring. The right lung appears relatively clear, with no significant opacities or abnormalities noted. The diaphragm and heart borders are visible, and there is no obvious pleural effusion. However, the presence of these findings should be interpreted in the context of the patient's clinical history and symptoms.",
+      "limitations": "The interpretation is limited by the quality and resolution of the images, as well as the lack of clinical context. The presence of opacities could be due to various conditions, and further imaging or clinical correlation may be necessary to confirm the diagnosis. Additionally, the images are limited to two views, and a more comprehensive assessment may require additional imaging modalities such as a CT scan."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "What is the appearance of the aorta and the mediastinal structures, and is there evidence of a hiatal hernia?",
+      "observation": "The chest X-ray shows the aorta and mediastinal structures. The aorta appears to have a normal contour without obvious dilation or abnormal calcification. The mediastinum is not widened, and there is no clear evidence of a mass or abnormal shadowing. The diaphragm appears intact, and there is no obvious evidence of a hiatal hernia, as there is no visible intrathoracic stomach or abnormal air-fluid level in the upper abdomen. However, the image quality and projection may limit definitive assessment.",
+      "limitations": "The images are limited to two views (posteroanterior and lateral), and the quality of the lateral view is suboptimal, with some blurring and overexposure. The presence of a hiatal hernia can be subtle and may require additional imaging (e.g., barium swallow or CT) for definitive diagnosis. The interpretation is limited by the lack of clinical context and comparison with prior imaging."
+    }
+  ],
+  "memory_sha256": "b59398cfbed63995d3c00ddc94e5f50c2c2b1c6082dc7c2cbbb30db707813f12",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observation states that the aorta has a normal contour without obvious dilation, which contradicts the report's claim of a tortuous aorta.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The aorta appears to have a normal contour without obvious dilation or abnormal calcification."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s5",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observation explicitly states there is no obvious evidence of a hiatal hernia, contradicting the report's claim that one is present.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "there is no obvious evidence of a hiatal hernia, as there is no visible intrathoracic stomach or abnormal air-fluid level in the upper abdomen."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The assessment is based on two-view chest X-ray observations which noted suboptimal quality in the lateral view."
+  },
+  "blue": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "evidence": "The observation states that the aorta has a normal contour without obvious dilation, which contradicts the report's claim of a tortuous aorta.",
+        "tool_call_ids": [
+          "vision_2"
+        ]
+      }
+    ],
+    "limitations": "The assessment is based on two-view chest X-ray observations which noted suboptimal quality in the lateral view. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s4",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The observation states that the aorta has a normal contour without obvious dilation, which contradicts the report's claim of a tortuous aorta.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The aorta appears to have a normal contour without obvious dilation or abnormal calcification."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": true,
+      "status": "accepted",
+      "reason": null,
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": null
+      }
+    },
+    {
+      "sentence_id": "s5",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The observation explicitly states there is no obvious evidence of a hiatal hernia, contradicting the report's claim that one is present.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "there is no obvious evidence of a hiatal hernia, as there is no visible intrathoracic stomach or abnormal air-fluid level in the upper abdomen."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_in_quote_sentence",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": "uncertainty_in_quote",
+        "claim_specific": "uncertainty_in_quote_sentence"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The assessment is based on two-view chest X-ray observations which noted suboptimal quality in the lateral view. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observation states that the aorta has a normal contour without obvious dilation, which contradicts the report's claim of a tortuous aorta.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The aorta appears to have a normal contour without obvious dilation or abnormal calcification."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s5",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observation explicitly states there is no obvious evidence of a hiatal hernia, contradicting the report's claim that one is present.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "there is no obvious evidence of a hiatal hernia, as there is no visible intrathoracic stomach or abnormal air-fluid level in the upper abdomen."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

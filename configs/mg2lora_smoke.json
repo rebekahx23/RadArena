@@ -1,0 +1,11 @@
+{"model": "mg2_26b", "name": "smoke26", "gpu": "A100-80GB",
+ "steps": [
+  {"op": "eval", "items": "dev_select_items.jsonl", "conditions": ["true", "text", "blank", "mirror"], "limit": 12, "which": "base", "tag": "base_smoke"},
+  {"op": "train", "tag": "t_smoke", "limit": 48,
+   "cfg": {"r": 16, "alpha": 32, "dropout": 0.05, "lr": 3e-4, "grad_accum": 2, "micro_bs": 4, "grad_ckpt": true, "epochs": 1, "seed": 0, "max_steps": 6, "save_at": {"half": 0.5, "epoch1": 1.0}},
+   "ckpt_eval": {"items": "dev_select_items.jsonl", "conditions": ["true"], "limit": 8}},
+  {"op": "select", "base": "eval_base_smoke.jsonl", "cands": {"half": "eval_t_smoke_half.jsonl", "epoch1": "eval_t_smoke_epoch1.jsonl"},
+   "paths": {"half": "/out/smoke26/t_smoke/half", "epoch1": "/out/smoke26/t_smoke/epoch1"}},
+  {"op": "eval", "items": "eval_v5_items.jsonl", "conditions": ["true", "blank"], "limit": 8, "which": "lora", "tag": "lora_smoke_v5"},
+  {"op": "eval", "items": "eval_v5_items.jsonl", "conditions": ["true"], "limit": 8, "which": "base", "tag": "base_smoke_v5"}
+ ]}

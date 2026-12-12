@@ -24,6 +24,24 @@ rows, and 7,470 PNG files; 3,826 studies have usable report text and every refer
 image. The export version and original acquisition date are unknown. See
 [dataset terms](LICENSE.md).
 
+## Quick-start subset (no full download)
+
+`scripts/fetch_iu_subset.py` installs only the files a few eval v4 cases need. The default quick-start case
+needs 4 PNGs and 2 CSVs (about 8 MB), `--n 5` needs 20 files, and `--all` (all 68 cases) needs 150 files (about
+280 MB). It checks every image against the SHA-256 in `processed/eval_v4_bank.jsonl` and both CSVs against
+`reports/benchmark_inventory.json`. It takes the files from a folder of single-file downloads (`--from-dir`),
+the full ZIP (`--from-zip`, which extracts only the needed members), the Kaggle API (`--kaggle`, untested), or
+an optional in-repo sample pack at `data/quickstart/iu_xray/`. Use `--list` to print the Kaggle paths.
+
+On 2026-12-06, the unauthenticated Kaggle download URL used below returned HTTP 404, so a Kaggle sign-in or API
+token may now be required.
+
+Licence note on a sample pack: CC BY-NC-ND 4.0 permits sharing unmodified copies of the material, in whole or in
+part, for non-commercial purposes with attribution. Shipping the unmodified CSVs and a few unmodified PNGs, with
+this attribution, therefore appears permitted. Resized or re-encoded images are adaptations and are not
+permitted. The upstream licence is the export uploader's declaration (see `LICENSE.md`); decide before
+committing.
+
 ## Download and verify
 
 Raw CSVs, PNGs, and ZIP downloads are gitignored; processed records and experiment

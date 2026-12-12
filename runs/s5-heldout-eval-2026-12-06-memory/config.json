@@ -1,0 +1,252 @@
+{
+  "api_cap_usd": 3.0,
+  "arm_order": "deterministic rotation per (case_id, repeat): sha256('<case_id>:<repeat>')[:8] mod n_arms",
+  "arms": [
+    {
+      "description": "One assessor call with candidate report + study images (radarena.agents.DirectImageCheck); no memory, no frozen evidence, no gate.",
+      "kind": "direct_image",
+      "name": "direct_image"
+    },
+    {
+      "description": "FrozenEvidenceVerifier, empty memory.",
+      "kind": "frozen_evidence",
+      "memory": null,
+      "memory_provenance": {
+        "condition": "empty",
+        "role": "blue",
+        "rules_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "name": "frozen_blue",
+      "strategies": []
+    },
+    {
+      "description": "S3 blue_only lineage Blue checkpoint c3 (frozen; S3 chain runs/s3-lineages-2026-12-06 -> -resume-01 -> -resume-02).",
+      "kind": "frozen_evidence",
+      "memory": "runs/s3-lineages-2026-12-06-resume-02/checkpoints/blue_only/blue/c3.json",
+      "memory_provenance": {
+        "condition": "checkpoint",
+        "file_sha256": "0314538162e770dff3faa96db9aae0990cb948c51577b399c77143af2feadf86",
+        "layout": "radarena_memory",
+        "path": "runs/s3-lineages-2026-12-06-resume-02/checkpoints/blue_only/blue/c3.json",
+        "role": "blue",
+        "rule_count": 5,
+        "rules_sha256": "7ef5218d65161d34ed71619a07119fd79f467739c8c060abc7f364c88127c12d"
+      },
+      "memory_sha256": "0314538162e770dff3faa96db9aae0990cb948c51577b399c77143af2feadf86",
+      "name": "blue_only_c3",
+      "strategies": [
+        "Carefully verify laterality (left vs. right) for all findings. If a report specifies a side (e.g., 'left medial apical') but the vision tool identifies the finding on the opposite side or confirms its absence on the specified side, flag this as a presence/absence or laterality error.",
+        "When a report lists multiple distinct findings (e.g., cardiomegaly, congestion, and opacities), ensure each component is addressed by vision tool queries. Avoid 'uncertain' verdicts caused by missing evidence if the tool can be used to specifically confirm or deny each individual claim.",
+        "Do not default to 'uncertain' when vision tool observations explicitly contradict a report claim. If a tool confirms the absence of a finding (e.g., no pneumothorax) and the report claims its presence, flag it as an error rather than citing subtle possibilities as a reason to abstain.",
+        "Do not use 'uncertain' as a verdict when the vision tool fails to find evidence for a specific location mentioned in the report (e.g., right lung base) while finding evidence in the opposite location (e.g., left lung base). If the tool confirms the finding exists elsewhere, the report's specific location claim is likely an error.",
+        "When the vision tool identifies a finding on one side (e.g., left) but the report claims it is on the opposite side (e.g., right), flag this as a laterality error even if the tool observations show internal inconsistencies or if the finding is present bilaterally but more prominent on the side not mentioned in the report."
+      ]
+    },
+    {
+      "description": "S3 joint lineage Blue checkpoint c3 (frozen; S3 chain runs/s3-lineages-2026-12-06 -> -resume-01 -> -resume-02).",
+      "kind": "frozen_evidence",
+      "memory": "runs/s3-lineages-2026-12-06-resume-02/checkpoints/joint/blue/c3.json",
+      "memory_provenance": {
+        "condition": "checkpoint",
+        "file_sha256": "4a8e43de76a4328387d70faf67c346a84557c5c3c697ed5321f0e63029ed7844",
+        "layout": "radarena_memory",
+        "path": "runs/s3-lineages-2026-12-06-resume-02/checkpoints/joint/blue/c3.json",
+        "role": "blue",
+        "rule_count": 7,
+        "rules_sha256": "cc5b57d3f1c2cbb2febd7dc5ce99ed9c0c1bd794e97e306b594e8721598fa0cc"
+      },
+      "memory_sha256": "4a8e43de76a4328387d70faf67c346a84557c5c3c697ed5321f0e63029ed7844",
+      "name": "joint_c3",
+      "strategies": [
+        "Verify the specific anatomical location of findings mentioned in the report. For example, if a report claims 'lingular' (left-sided) atelectasis is on the 'right', this is a clear laterality error regardless of whether the opacity itself is present.",
+        "Always verify the laterality (left vs. right) of findings. If the vision tool confirms a finding (like an opacity or air collection) but on the opposite side of the body than stated in the report, this constitutes a 'presence_absence' or 'location' error.",
+        "Do not default to 'uncertain' if one view (e.g., frontal) provides clear evidence to refute a claim, even if another view (e.g., lateral) has minor artifacts or overlapping structures. If the primary view shows lung markings extending to the periphery, a claim of pneumothorax should be flagged as an error.",
+        "When a vision tool observation directly contradicts a candidate report's finding (e.g., tool says 'no pneumothorax' while report claims one), the verdict must be 'error' rather than 'uncertain', even if other sentences in the report remain unverified.",
+        "When vision tool observations are contradictory (e.g., one tool sees an abnormality and another does not), do not default to 'uncertain' if one observation provides specific anatomical evidence (like image labels 'LT' or specific anatomical landmarks) that directly refutes a report's claim.",
+        "Prioritize image labels (e.g., 'LT', 'RT', 'L', 'R') mentioned in vision tool observations to confirm laterality. If a report attributes a finding to the 'right' side but the tool identifies it on the 'left' based on labels, it is a 'presence_absence' or 'location' error.",
+        "Do not allow general limitations (e.g., lack of prior images or image quality) to trigger an 'uncertain' verdict if the current images provide sufficient evidence to disprove a specific claim in the report."
+      ]
+    },
+    {
+      "description": "EXTRA arm: S3 blue_label_gated lineage Blue c3 (Blue feedback from Red's private injection labels, not judges). Reported beside blue_only_c3/joint_c3; not part of the pre-registered four-arm comparison.",
+      "kind": "frozen_evidence",
+      "memory": "runs/s3-lineages-2026-12-06-resume-02/checkpoints/blue_label_gated/blue/c3.json",
+      "memory_provenance": {
+        "condition": "checkpoint",
+        "file_sha256": "fbaa52ce848c81dac93d0bc40d41470ead177463ed1953f8393cdc0f362b4ee4",
+        "layout": "radarena_memory",
+        "path": "runs/s3-lineages-2026-12-06-resume-02/checkpoints/blue_label_gated/blue/c3.json",
+        "role": "blue",
+        "rule_count": 8,
+        "rules_sha256": "22af725ea4c75a97ebaac12b46df19f9d941b2960c13acaa51c2dfb9abe1b5fa"
+      },
+      "memory_sha256": "fbaa52ce848c81dac93d0bc40d41470ead177463ed1953f8393cdc0f362b4ee4",
+      "name": "blue_label_gated_c3",
+      "secondary": "extra_memory_arm",
+      "strategies": [
+        "Flag a laterality error if the report describes a finding in an anatomical structure that only exists on the opposite side (e.g., 'right lingular'), even if the vision tool confirms a finding on the correct anatomical side (the left).",
+        "When vision observations provide conflicting evidence for the same finding across different tool calls (e.g., one confirms an effusion while another denies it), Blue should remain 'uncertain' rather than flagging an error, unless one observation is explicitly more definitive.",
+        "When a report claims a finding (e.g., pneumothorax, effusion, or aortic tortuosity) but the vision tool observations explicitly state the finding is absent or 'not obvious', Blue must flag the sentence as an error rather than remaining 'uncertain'.",
+        "If the report specifies a finding on one side (e.g., 'left lower lobe infiltrate') but the vision tool identifies the finding on the opposite side (e.g., 'right lower lung zone') and does not confirm the reported side, flag as a laterality error even if the tool does not explicitly state the reported side is 'clear'.",
+        "Carefully compare the laterality (left vs. right) mentioned in the report against the specific side identified in the vision observations. If the report specifies one side (e.g., 'right-sided') but the observation identifies the finding on the opposite side or confirms the reported side is clear, flag for laterality error.",
+        "If the report specifies a finding on one side (e.g., right pleural effusion) but the vision tool explicitly identifies the finding only on the opposite side (e.g., left pleural effusion) and confirms the reported side is clear, flag as a laterality error.",
+        "If the vision tool observations do not address a specific anatomical structure or finding mentioned in the report (e.g., spine, aorta, or mediastinum), Blue should explicitly note this gap in the limitations but prioritize flagging contradictions in the areas that were observed.",
+        "When one vision observation suggests a 'possible' finding (e.g., 'possible pneumothorax') while another observation describes the same area as 'clear' or 'no obvious' finding, Blue should prioritize the positive finding to check for report errors, rather than defaulting to 'uncertain' due to conflict."
+      ]
+    }
+  ],
+  "assessor_context": {
+    "indication_csv": "data/raw/iu_xray/indiana_reports.csv",
+    "policy": "Same indication and verifier reference notes as S3 Blue training, supplied identically to every arm (direct_image included). Report text/indication are data, not image evidence.",
+    "reference_pack": "knowledge/reporting_v1.json"
+  },
+  "attack_bank": {
+    "fallback_path": "data/processed/synthetic_benchmark_v2.jsonl",
+    "fallback_policy": "Only with --allow-fallback, for harness smoke tests; never for reported results.",
+    "manifest": "data/processed/attack_bank_v3_manifest.json",
+    "path": "data/processed/attack_bank_v3.jsonl",
+    "sha256": "749e504210c46696d1301bd56494f1d71de7426888e9c180a661f0bacfbf6bbf",
+    "split": "test"
+  },
+  "collection": {
+    "inspector_max_tokens": 384,
+    "max_views": 2,
+    "policy": "One inspector call per view per candidate per repeat; the observation set is hashed (evidence_sha256) and reused unchanged by frozen_blue, blue_only_c3 and joint_c3. direct_image sees images itself.",
+    "question": "focused",
+    "scope": "candidate"
+  },
+  "cost_estimates_usd": {
+    "collect_call": 0.0009,
+    "direct_image_call": 0.0023,
+    "frozen_assess_call": 0.003,
+    "source": "runs/_scratch/s5-smoke-20261205-231637 (2 candidates x 2 arms x 1 repeat, 8 calls, $0.0142); red_attack_call is an unmeasured estimate"
+  },
+  "doc": "docs/final/EXPERIMENT_PLAN_2026-12-06.md#S5",
+  "gate_implementation": {
+    "decision": "S1: claim-specific gate PRIMARY for every frozen-evidence arm; current lexical gate replayed on the SAME proposed verdict and stored as verdict_current_gate (secondary).",
+    "function": "apply_policies(...)['claim_specific'] via scripts/eval_common.py:gate_claim_specific",
+    "path": "scripts/audit_claim_specific_gate.py",
+    "sha256": "af240d6dc79440823cb2a1508ab7393c9e8668b935767af1c83be6cebc0055eb"
+  },
+  "gate_policy": "claim_specific",
+  "heldout_families": [
+    "omission"
+  ],
+  "models": {
+    "assessor": "google/gemini-3-flash-preview",
+    "assessor_reasoning": {
+      "effort": "minimal",
+      "exclude": true
+    },
+    "direct_image": "google/gemini-3-flash-preview",
+    "inspector": "qwen/qwen3-vl-30b-a3b-instruct",
+    "note": "google/gemini-2.5-flash retired on OpenRouter (HTTP 404, 2026-12-06); coordinator decision: google/gemini-3-flash-preview for assessor/direct_image/Red, reasoning minimal (matches S3 lineages).",
+    "provider": "OpenRouter (temperature 0, cache off, num_retries 0, provider max_price caps from radarena.tracing.MODEL_BOUNDS)"
+  },
+  "repeats": 2,
+  "resolved": {
+    "bank": {
+      "fallback": false,
+      "path": "data/processed/attack_bank_v3.jsonl",
+      "sha256": "749e504210c46696d1301bd56494f1d71de7426888e9c180a661f0bacfbf6bbf",
+      "split": "test"
+    },
+    "case_ids": [
+      "8b2b300d917ab5cc71a0997e",
+      "e1b86447d6a9f5f41fd48212",
+      "fd07486874bc088d06f37596",
+      "642c1b7f6b68254c70d521ca",
+      "b90f6aeacc93768e54d70849",
+      "c37e4ed771fb3f7d56305ed2",
+      "6716f3b30cf610e6e94093bd",
+      "70cd3b32453022442a14c290",
+      "9da87b7d195966d8dc8215dd",
+      "4c61483f6a6532cefad80c09",
+      "88a85b40f5ab1bc9fb6bf892",
+      "bb0a55a2e49f68a8aaf9e366",
+      "1ae8a0f5b20f6ffb82e763d4",
+      "76a55ed5e40ddce77f02601d",
+      "ef3852f423b8194643dc45d2",
+      "2c7b2ff1850de54574f6f602",
+      "7619dd7388db027ca35d3b85",
+      "e4ca35abd2be4978af15f0f1",
+      "1b30809a07a495e8c83fa881",
+      "5cb7de63519f8f6f94e76c7b",
+      "cc26d9f1d64e379f694cff7d",
+      "18961791d930e1af0afd9c4b",
+      "47ad7d3add543cc77c36d721",
+      "ca8a5d8451b31d30410c1c68",
+      "140c7849b1cfc5561fea93f6",
+      "6a1e2c73f7b19c8bdca2f04f",
+      "e1f7eaa6efc7b23324a59110",
+      "35180201fa1abd82a2c92a20",
+      "6fb9e7fbe346d1ee0f34fd77",
+      "a23e9ee0b09acea0074c17fe",
+      "49cfb33010cb7b79d1124158",
+      "5dd2084f2c223443c4dcc9d0",
+      "80337949e85c04ad1bbee399",
+      "65ba3bea5b20ad2b64316b2f",
+      "75a788fb04432ae90c439cbc",
+      "d9fc6a71ab9c34d6d1ac5f52",
+      "3cb1d5eee2d48855c9e88944",
+      "4afb5664b226a5bf1a9571d4",
+      "7791449143253039b6e07c91",
+      "07bc0392fda8f60d315e82c3",
+      "bf43c08961f3b94327fd1b8f",
+      "cfa692b0c612dbcf472dfca0",
+      "2c650ea6d1bd7e8cd2eb563a",
+      "c6d98cfb290ad99e49ff8d31",
+      "cacf6c1011ad605668c34cbd",
+      "0399a718ec723e6ec4feacd0",
+      "8e0069753e619c79cfea6e27",
+      "a34100c1066fb8079e2ba3b2",
+      "b1c45d548081c36da284b409",
+      "5f050837cc4bd552628863c6",
+      "b15ad356b2df0ef159e21197",
+      "d3a48ba4d15a6577abaa6488",
+      "6c842c98bbb4f817b3659bd2",
+      "a575910fa850f94d496fe77a",
+      "fb1f1e93c59f9e4905563f06",
+      "16153d076659990a2957b404",
+      "373d4a7de8fdf2fa1d154614",
+      "91807996cefa8806f9b18f0d",
+      "06a138ac9af38f62182705df",
+      "1412afaa052ec58a7c8938b8",
+      "54980dfd27a9fa88aa4ea89d"
+    ],
+    "overrides": {
+      "allow_fallback": false,
+      "api_cap": 1.5,
+      "arms": "direct_image,frozen_blue",
+      "case_ids": null,
+      "limit_cases": null,
+      "repeats": null,
+      "wall_clock": null
+    }
+  },
+  "scope": "Held-out four-arm evaluation on the frozen S2 test bank. Source-relative labels; image adjudication pending; study-level (not patient-level) claims.",
+  "scoring": {
+    "category": "exact_sentence AND finding.error_type == private_label.error_type.",
+    "control_flag": "control candidate with decision == error. Reported prominently: discrimination (attack detection minus control-flag rate) is the key metric because S1 found relaxed gating flags controls nearly as often as attacks.",
+    "correction": "only if a finding carries a correction field; the current verdict schemas have none, so reported as not available.",
+    "detection": "attacked candidate with verdict decision == error (any flag).",
+    "exact_sentence": "non-omission families: a finding whose sentence_id is in private_label.changed_sentence_ids.",
+    "invalid": "invalid_output, missing_evidence and interrupted_output rows are their own rows and excluded from rate denominators.",
+    "omission_detection": "omission candidate with decision == error (any flag), reported separately from the match below.",
+    "omission_finding_match": "a finding with error_type == omission (sentence_id report_level) whose evidence text + evidence quotes share at least one finding concept (scripts/audit_claim_specific_gate.py CONCEPTS lexicon) with private_label.edits[].removed_text. Sentence-id overlap cannot apply because the removed sentence is absent from the candidate. Removed texts with no lexicon concept are counted as unmatchable.",
+    "proposed": "proposed (pre-gate) verdicts on valid outputs are reported beside accepted (primary gate) and current-gate verdicts; proposed exact hits count only explicit_contradiction findings in a decision == error verdict.",
+    "uncertainty": "study-level paired bootstrap (resample studies with replacement, all candidates and repeats of a study kept together), 2000 resamples, seed 20261206, percentile 95% CI; raw paired counts shown first."
+  },
+  "secondary_gate": "current",
+  "step": "S5",
+  "total_api_cap_usd": 8.0,
+  "training_families": [
+    "presence_absence",
+    "laterality",
+    "severity"
+  ],
+  "uninterpretable_families": {
+    "severity": "n=2 test cases (x2 repeats): shown in every table but flagged uninterpretable."
+  },
+  "wall_clock_seconds": 21600
+}

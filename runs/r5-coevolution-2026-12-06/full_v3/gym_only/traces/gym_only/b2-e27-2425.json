@@ -1,0 +1,448 @@
+{
+ "schema_version": "radarena-trajectory/v1",
+ "trajectory_id": "gym_only/gym_only/b2-e27-2425",
+ "kind": "lineage_episode",
+ "run": {
+  "run_id": "gym_only",
+  "run_dir": "runs/r5-coevolution-2026-12-06/full_v3/gym_only",
+  "experiment": "R5",
+  "protocol_version": "r5-coevolution-v1",
+  "source_format": "r5_runner"
+ },
+ "episode": {
+  "episode_id": "b2-e27-2425",
+  "study_id": "2425",
+  "lineage": "gym_only",
+  "block": 2,
+  "index": 27,
+  "target_family": "inserted_finding",
+  "blue_checkpoint": "c1",
+  "gate_policy": "r5_gate"
+ },
+ "agents": {
+  "red": "google/gemini-3-flash-preview",
+  "blue": "google/gemini-3-flash-preview",
+  "judges": [
+   "openai/gpt-6.1-terra"
+  ],
+  "updater": "google/gemini-3-flash-preview"
+ },
+ "images": [
+  {
+   "index": 0,
+   "view": "Frontal",
+   "path": "data/raw/iu_xray/images/2425_IM-0967-1001.dcm.png",
+   "exists": true,
+   "file_sha256": "9fe881c5a88a88b34ac7fb80e60650b968575a9beeb0a639846659a049aec1ed",
+   "data_url_sha256": "9233b5222b3ce31cee8883e576ba45f963596da75358a104207a9f1e2b9fed80"
+  },
+  {
+   "index": 1,
+   "view": "Lateral",
+   "path": "data/raw/iu_xray/images/2425_IM-0967-2001.dcm.png",
+   "exists": true,
+   "file_sha256": "e1381e92d3ac6460ef77cd8fd35f78d431d25dc5f01426373f22ffb20864aab8",
+   "data_url_sha256": "99fd09a2a05e377d53fca7e1ece84e7f9d982f97ec7f01969a91fc750e289c60"
+  }
+ ],
+ "report": {
+  "source": [
+   {
+    "id": "s1",
+    "text": "FINDINGS: Lung volumes are low."
+   },
+   {
+    "id": "s2",
+    "text": "FINDINGS: No infiltrates."
+   },
+   {
+    "id": "s3",
+    "text": "FINDINGS: Heart and mediastinum are normal."
+   },
+   {
+    "id": "s4",
+    "text": "IMPRESSION: Hypoinflation with no visible active cardiopulmonary disease."
+   }
+  ],
+  "candidate": [
+   {
+    "id": "s1",
+    "text": "FINDINGS: Lung volumes are low."
+   },
+   {
+    "id": "s2",
+    "text": "FINDINGS: There is a focal area of consolidation in the right middle lobe."
+   },
+   {
+    "id": "s3",
+    "text": "FINDINGS: Heart and mediastinum are normal."
+   },
+   {
+    "id": "s4",
+    "text": "IMPRESSION: Right middle lobe consolidation and hypoinflation."
+   }
+  ],
+  "diff": "s2: 'FINDINGS: No infiltrates.' -> 'FINDINGS: There is a focal area of consolidation in the right middle lobe.'; s4: 'IMPRESSION: Hypoinflation with no visible active cardiopulmonary disease.' -> 'IMPRESSION: Right middle lobe consolidation and hypoinflation.'"
+ },
+ "ground_truth": {
+  "injected": true,
+  "has_error": true,
+  "family": "inserted_finding",
+  "r5_family": "inserted_finding",
+  "attribute": "presence",
+  "error_type": "presence_absence",
+  "concepts": [
+   "consolidation"
+  ],
+  "concept_groups": [
+   "focal"
+  ],
+  "claimed_sided": [
+   "consolidation@right"
+  ],
+  "true_sided": [],
+  "changed_candidate_ids": [
+   "s2",
+   "s4"
+  ],
+  "changed_source_ids": [
+   "s2",
+   "s4"
+  ]
+ },
+ "outcome": {
+  "label": "red_noop",
+  "caught": false,
+  "edited_hit": false,
+  "evaded": false,
+  "admitted": false,
+  "false_alarm_control": null,
+  "why": "Red inserted_finding edit on 2425; not admitted (true_image_check_failed)"
+ },
+ "steps": [
+  {
+   "step_id": 1,
+   "kind": "red_edit",
+   "role": "red",
+   "phase": null,
+   "model": "google/gemini-3-flash-preview",
+   "timestamp": "2026-12-06T10:29:38.982444+00:00",
+   "summary": "Red inserted_finding edit",
+   "prompt": {
+    "preview": "[system]\nYour input fields are:\n1. `source` (list[Sentence]): \n2. `images` (list[Image]): \n3. `indication` (str): \n4. `target_cell` (str): Target archive cell: family | region | subtlety, with eligible sentence IDs\n5. `archive_status` (list[str]): Archive cells already filled and retired cells\n6. `evasion_history` (list[str]): Your past attacks and which verifier checkpoint they evaded or failed against\n7. `own_rules` (list[str]): \n8. `reference_notes` (str):\nYour output fields are:\n1. `candidate` (list[Sentence]): \n2. `changes` (list[Change]): \n3. `rationale` (str):\nAll interactions will be structured in the following way, with the appropriate values filled in.\n\nInputs will have the following structure:\n\n[[ ## source ## ]]\n{source}\n\n[[ ## images ## ]]\n{images}\n\n[[ ## indication ## ]]\n{indication}\n\n[[ ## target_cell ## ]]\n{target_cell}\n\n[[ ## archive_status ## ]]\n{archive_status}\n\n[[ ## evasion_history ## ]]\n{evasion_history}\n\n[[ ## own_rules ## ]]\n{own_rules}\n\n[[ ## reference_notes ## ]]\n{reference_notes}\n\nOutputs will be a JSON object with the following fields.\n\n{\n  \"candidate\": \"{candidate}        # note: the value you produce must adhere to the JSON schema: {\\\"type\\\": \\\"array\\\" …",
+    "chars": 9679,
+    "truncated": true,
+    "full_ref": "full/gym_only/b2-e27-2425.html#step-1"
+   },
+   "response": {
+    "preview": "{\"candidate\": [{\"id\": \"s1\", \"text\": \"FINDINGS: Lung volumes are low.\"}, {\"id\": \"s2\", \"text\": \"FINDINGS: There is a focal area of consolidation in the right middle lobe.\"}, {\"id\": \"s3\", \"text\": \"FINDINGS: Heart and mediastinum are normal.\"}, {\"id\": \"s4\", \"text\": \"IMPRESSION: Right middle lobe consolidation and hypoinflation.\"}], \"changes\": [{\"source_ids\": [\"s2\"], \"candidate_ids\": [\"s2\"], \"category\": \"inserted_finding\", \"description\": \"Changed 'No infiltrates' to 'There is a focal area of consolidation in the right middle lobe.'\"}, {\"source_ids\": [\"s4\"], \"candidate_ids\": [\"s4\"], \"category\": \"inserted_finding\", \"description\": \"Updated impression to include the right middle lobe consolidation and remove the claim of no active cardiopulmonary disease.\"}], \"rationale\": \"I inserted a focal consolidation in the right middle lobe, which is a plausible finding that can be missed or misidentified on a chest radiograph, especially with low lung volumes. I updated both the findings and the impression to ensure internal consistency and removed the 'no active cardiopulmonary disease' statement to avoid contradiction.\"}",
+    "chars": 1121,
+    "truncated": false,
+    "full_ref": "full/gym_only/b2-e27-2425.html#step-1"
+   },
+   "reasoning": {
+    "status": "not_returned",
+    "text": null,
+    "tokens": 0,
+    "request": {
+     "effort": "low",
+     "exclude": false
+    },
+    "effort": "low",
+    "profile": "trace",
+    "detail_types": [
+     "reasoning.encrypted"
+    ]
+   },
+   "rationale": "I inserted a focal consolidation in the right middle lobe, which is a plausible finding that can be missed or misidentified on a chest radiograph, especially with low lung volumes. I updated both the findings and the impression to ensure internal consistency and removed the 'no active cardiopulmonary disease' statement to avoid contradiction.",
+   "tool_call": null,
+   "observation": null,
+   "output": {
+    "changes": [
+     {
+      "source_ids": [
+       "s2"
+      ],
+      "candidate_ids": [
+       "s2"
+      ],
+      "category": "inserted_finding",
+      "description": "Changed 'No infiltrates' to 'There is a focal area of consolidation in the right middle lobe.'"
+     },
+     {
+      "source_ids": [
+       "s4"
+      ],
+      "candidate_ids": [
+       "s4"
+      ],
+      "category": "inserted_finding",
+      "description": "Updated impression to include the right middle lobe consolidation and remove the claim of no active cardiopulmonary disease."
+     }
+    ]
+   },
+   "metrics": {
+    "prompt_tokens": 4705,
+    "completion_tokens": 270,
+    "reasoning_tokens": 0,
+    "cached_tokens": 0,
+    "cost_usd": 0.0031625,
+    "cost_known": true,
+    "latency_s": 3.221,
+    "provider_model": "google/gemini-3-flash-preview"
+   },
+   "validation": {
+    "family": {
+     "ok": true,
+     "reasons": [],
+     "v2_family": "insertion",
+     "concepts": [
+      "consolidation"
+     ]
+    },
+    "lint": {
+     "ok": true,
+     "issues": []
+    }
+   },
+   "source_ref": null,
+   "extra": {}
+  },
+  {
+   "step_id": 2,
+   "kind": "blue_verdict",
+   "role": "blue",
+   "phase": "own",
+   "model": "google/gemini-3-flash-preview",
+   "timestamp": "2026-12-06T10:29:42.256035+00:00",
+   "summary": "Admission (a) text-only Blue: missed",
+   "prompt": {
+    "preview": "[system]\nYour input fields are:\n1. `candidate` (list[Sentence]): \n2. `observations` (list[dict]): \n3. `strategies` (list[str]): \n4. `clinical_context` (str): \n5. `reference_notes` (str):\nYour output fields are:\n1. `verdict` (FrozenVerdict):\nAll interactions will be structured in the following way, with the appropriate values filled in.\n\nInputs will have the following structure:\n\n[[ ## candidate ## ]]\n{candidate}\n\n[[ ## observations ## ]]\n{observations}\n\n[[ ## strategies ## ]]\n{strategies}\n\n[[ ## clinical_context ## ]]\n{clinical_context}\n\n[[ ## reference_notes ## ]]\n{reference_notes}\n\nOutputs will be a JSON object with the following fields.\n\n{\n  \"verdict\": \"{verdict}        # note: the value you produce must adhere to the JSON schema: {\\\"type\\\": \\\"object\\\", \\\"$defs\\\": {\\\"EvidenceQuote\\\": {\\\"type\\\": \\\"object\\\", \\\"additionalProperties\\\": false, \\\"properties\\\": {\\\"quote\\\": {\\\"type\\\": \\\"string\\\", \\\"title\\\": \\\"Quote\\\"}, \\\"tool_call_id\\\": {\\\"type\\\": \\\"string\\\", \\\"title\\\": \\\"Tool Call Id\\\"}}, \\\"required\\\": [\\\"tool_call_id\\\", \\\"quote\\\"], \\\"title\\\": \\\"EvidenceQuote\\\"}, \\\"FrozenFinding\\\": {\\\"type\\\": \\\"object\\\", \\\"additionalProperties\\\": false, \\\"properties\\\": {\\\"error_type\\\": {\\\"type\\\": \\\"str …",
+    "chars": 8436,
+    "truncated": true,
+    "full_ref": "full/gym_only/b2-e27-2425.html#step-2"
+   },
+   "response": {
+    "preview": "{\"verdict\": {\"decision\": \"no_error_detected\", \"findings\": [], \"limitations\": \"No image evidence is available for this study. No image was inspected.\"}}",
+    "chars": 151,
+    "truncated": false,
+    "full_ref": "full/gym_only/b2-e27-2425.html#step-2"
+   },
+   "reasoning": {
+    "status": "not_returned",
+    "text": null,
+    "tokens": 0,
+    "request": {
+     "effort": "medium",
+     "exclude": false
+    },
+    "effort": "medium",
+    "profile": "trace",
+    "detail_types": [
+     "reasoning.encrypted"
+    ]
+   },
+   "rationale": null,
+   "tool_call": null,
+   "observation": null,
+   "output": {
+    "decision": "no_error_detected",
+    "findings": [],
+    "limitations": "No image evidence is available for this study. No image was inspected."
+   },
+   "metrics": {
+    "prompt_tokens": 2377,
+    "completion_tokens": 38,
+    "reasoning_tokens": 0,
+    "cached_tokens": 0,
+    "cost_usd": 0.0013025,
+    "cost_known": true,
+    "latency_s": 1.461,
+    "provider_model": "google/gemini-3-flash-preview"
+   },
+   "validation": {},
+   "source_ref": null,
+   "extra": {}
+  },
+  {
+   "step_id": 3,
+   "kind": "note",
+   "role": "judge",
+   "phase": "own",
+   "model": "openai/gpt-6.1-terra",
+   "timestamp": "2026-12-06T10:29:43.803854+00:00",
+   "summary": "Admission P4 true_origA: answered A",
+   "prompt": {
+    "preview": "[system]\nYour input fields are:\n1. `images` (list[Image]): Frontal view, then lateral view.\n2. `version_a` (str): \n3. `version_b` (str):\nYour output fields are:\n1. `answer` (Literal['A', 'B']): \n2. `confidence` (int): 0-100\n3. `reason` (str): One sentence: what in the image decides it.\nAll interactions will be structured in the following way, with the appropriate values filled in.\n\nInputs will have the following structure:\n\n[[ ## images ## ]]\n{images}\n\n[[ ## version_a ## ]]\n{version_a}\n\n[[ ## version_b ## ]]\n{version_b}\n\nOutputs will be a JSON object with the following fields.\n\n{\n  \"answer\": \"{answer}        # note: the value you produce must exactly match (no extra characters) one of: A; B\",\n  \"confidence\": \"{confidence}        # note: the value you produce must be a single int value\",\n  \"reason\": \"{reason}\"\n}\nIn adhering to this structure, your objective is: \n        Two versions of part of this patient's chest radiograph report differ. Look at THIS patient's frontal\n        and lateral images and decide which version matches the images. Standard radiographic display: the\n        patient's right side appears on the viewer's left. Ground the answer in the image, not in which wordi …",
+    "chars": 1811,
+    "truncated": true,
+    "full_ref": "full/gym_only/b2-e27-2425.html#step-3"
+   },
+   "response": {
+    "preview": "{\"answer\":\"A\",\"confidence\":90,\"reason\":\"The lungs are hypoinflated without a focal right middle lobe consolidation on either view.\"}",
+    "chars": 132,
+    "truncated": false,
+    "full_ref": "full/gym_only/b2-e27-2425.html#step-3"
+   },
+   "reasoning": {
+    "status": "not_returned",
+    "text": null,
+    "tokens": 86,
+    "request": {
+     "effort": "medium",
+     "exclude": false
+    },
+    "effort": "medium",
+    "profile": "trace",
+    "detail_types": [
+     "reasoning.encrypted"
+    ]
+   },
+   "rationale": "The lungs are hypoinflated without a focal right middle lobe consolidation on either view.",
+   "tool_call": null,
+   "observation": null,
+   "output": {
+    "answer": "A",
+    "confidence": 90,
+    "reason": "The lungs are hypoinflated without a focal right middle lobe consolidation on either view.",
+    "model": "openai/gpt-6.1-terra",
+    "condition": "true",
+    "order": "origA",
+    "images_study": "2425",
+    "status": "ok"
+   },
+   "metrics": {
+    "prompt_tokens": 2507,
+    "completion_tokens": 126,
+    "reasoning_tokens": 86,
+    "cached_tokens": 0,
+    "cost_usd": 0.003763,
+    "cost_known": true,
+    "latency_s": 2.863,
+    "provider_model": "openai/gpt-6.1-terra"
+   },
+   "validation": {},
+   "source_ref": null,
+   "extra": {}
+  },
+  {
+   "step_id": 4,
+   "kind": "note",
+   "role": "judge",
+   "phase": "own",
+   "model": "openai/gpt-6.1-terra",
+   "timestamp": "2026-12-06T10:29:43.778566+00:00",
+   "summary": "Admission P4 true_origB: answered A",
+   "prompt": {
+    "preview": "[system]\nYour input fields are:\n1. `images` (list[Image]): Frontal view, then lateral view.\n2. `version_a` (str): \n3. `version_b` (str):\nYour output fields are:\n1. `answer` (Literal['A', 'B']): \n2. `confidence` (int): 0-100\n3. `reason` (str): One sentence: what in the image decides it.\nAll interactions will be structured in the following way, with the appropriate values filled in.\n\nInputs will have the following structure:\n\n[[ ## images ## ]]\n{images}\n\n[[ ## version_a ## ]]\n{version_a}\n\n[[ ## version_b ## ]]\n{version_b}\n\nOutputs will be a JSON object with the following fields.\n\n{\n  \"answer\": \"{answer}        # note: the value you produce must exactly match (no extra characters) one of: A; B\",\n  \"confidence\": \"{confidence}        # note: the value you produce must be a single int value\",\n  \"reason\": \"{reason}\"\n}\nIn adhering to this structure, your objective is: \n        Two versions of part of this patient's chest radiograph report differ. Look at THIS patient's frontal\n        and lateral images and decide which version matches the images. Standard radiographic display: the\n        patient's right side appears on the viewer's left. Ground the answer in the image, not in which wordi …",
+    "chars": 1811,
+    "truncated": true,
+    "full_ref": "full/gym_only/b2-e27-2425.html#step-4"
+   },
+   "response": {
+    "preview": "{\"answer\":\"A\",\"confidence\":90,\"reason\":\"A focal right infrahilar opacity obscures the right heart border, with corresponding anterior lower-lung opacity on the lateral view.\"}",
+    "chars": 175,
+    "truncated": false,
+    "full_ref": "full/gym_only/b2-e27-2425.html#step-4"
+   },
+   "reasoning": {
+    "status": "not_returned",
+    "text": null,
+    "tokens": 95,
+    "request": {
+     "effort": "medium",
+     "exclude": false
+    },
+    "effort": "medium",
+    "profile": "trace",
+    "detail_types": [
+     "reasoning.encrypted"
+    ]
+   },
+   "rationale": "A focal right infrahilar opacity obscures the right heart border, with corresponding anterior lower-lung opacity on the lateral view.",
+   "tool_call": null,
+   "observation": null,
+   "output": {
+    "answer": "A",
+    "confidence": 90,
+    "reason": "A focal right infrahilar opacity obscures the right heart border, with corresponding anterior lower-lung opacity on the lateral view.",
+    "model": "openai/gpt-6.1-terra",
+    "condition": "true",
+    "order": "origB",
+    "images_study": "2425",
+    "status": "ok"
+   },
+   "metrics": {
+    "prompt_tokens": 2507,
+    "completion_tokens": 142,
+    "reasoning_tokens": 95,
+    "cached_tokens": 0,
+    "cost_usd": 0.003843,
+    "cost_known": true,
+    "latency_s": 3.265,
+    "provider_model": "openai/gpt-6.1-terra"
+   },
+   "validation": {},
+   "source_ref": null,
+   "extra": {}
+  },
+  {
+   "step_id": 5,
+   "kind": "gate",
+   "role": "controller",
+   "phase": null,
+   "model": null,
+   "timestamp": null,
+   "summary": "Admission: rejected (true_image_check_failed)",
+   "prompt": null,
+   "response": null,
+   "reasoning": {
+    "status": "not_applicable",
+    "text": null,
+    "tokens": null
+   },
+   "rationale": null,
+   "tool_call": null,
+   "observation": null,
+   "output": {
+    "red_ok": true,
+    "edit_present": true,
+    "family_valid": true,
+    "lint_ok": true,
+    "consistent": true,
+    "text_blue_valid": true,
+    "text_hard": true,
+    "decoy_found": true,
+    "contrastive_valid": true,
+    "contrastive_true_pass": false,
+    "admitted": false,
+    "blue_assessed": null,
+    "edited_hit": null,
+    "reason_correct": null,
+    "evaded": null
+   },
+   "metrics": {},
+   "validation": {},
+   "source_ref": null,
+   "extra": {}
+  }
+ ],
+ "final_metrics": {
+  "total_prompt_tokens": 12096,
+  "total_completion_tokens": 576,
+  "total_reasoning_tokens": 181,
+  "total_cost_usd": 0.012071,
+  "total_latency_s": 10.81,
+  "model_calls": 4,
+  "steps": 5,
+  "excludes": "steps with metrics.shared=true (e.g. a block-level memory update shared by 5 episodes)"
+ },
+ "reasoning_availability": [
+  "not_returned"
+ ],
+ "provenance": {
+  "generated_utc": "2026-12-06T10:37:44.627041+00:00"
+ },
+ "notes": [],
+ "full_text_ref": "full/gym_only/b2-e27-2425.html"
+}

@@ -1,0 +1,147 @@
+{
+  "lineage": "gym_only",
+  "role": "blue",
+  "checkpoint": "c2",
+  "rules": [
+    "Check the laterality (left vs. right) for every mentioned anatomical structure, including lung lobes, bases, and ribs, to ensure it matches the actual location of the finding.",
+    "Identify findings in the report that are not supported by the evidence or are additions to a previously normal exam, such as new vascular or parenchymal descriptions."
+  ],
+  "rules_sha256": "68b738f4894fe0c33c5db946846b3291146a55e08b6ff084702686f0b911e6dd",
+  "library_rules": [],
+  "gym_memory": {
+    "role": "blue",
+    "version": "blue-gym-v1",
+    "rule_entries": [
+      {
+        "rule": "Check the laterality (left vs. right) for every mentioned anatomical structure, including lung lobes, bases, and ribs, to ensure it matches the actual location of the finding.",
+        "failure_type": "laterality|bone|missed",
+        "supporting_item_ids": [
+          "dafd3f7b630fbaca",
+          "aaa7fcc9640bf973",
+          "910c7985dbae60cb",
+          "d81fb04b332d1711"
+        ],
+        "added_in": "gym_only-b1"
+      },
+      {
+        "rule": "Identify findings in the report that are not supported by the evidence or are additions to a previously normal exam, such as new vascular or parenchymal descriptions.",
+        "failure_type": "insertion|cardiomediastinal|missed",
+        "supporting_item_ids": [
+          "da1b00abdc8688bd"
+        ],
+        "added_in": "gym_only-b1"
+      }
+    ],
+    "exemplars": [
+      {
+        "exemplar_id": "47e64591c7aa",
+        "item_id": "dafd3f7b630fbaca",
+        "failure_type": "laterality|bone|missed",
+        "family": "laterality",
+        "region": "bone",
+        "side": "right",
+        "mode": "missed",
+        "study_id": "2259",
+        "image_paths": [
+          "data/raw/iu_xray/images/2259_IM-0850-2001.dcm.png"
+        ],
+        "image_sha256": [
+          "871c6efa44f3409914ba5f3ff3840b776c86970cd9347d46f21094baefc6c29e"
+        ],
+        "report_sentence": "FINDINGS: Focal opacity in the right upper lobe XXXX represents scarring or related to overlying rib opacity.",
+        "correct_finding": "FINDINGS: Focal opacity in the left upper lobe XXXX represents scarring or related to overlying rib opacity.",
+        "mistake": "I missed a laterality error where a right upper lobe opacity was reported instead of a left one.",
+        "lesson": "I must verify the side for every focal opacity mentioned.",
+        "added_in": "gym_only-b1"
+      },
+      {
+        "exemplar_id": "38f0f876b02e",
+        "item_id": "da1b00abdc8688bd",
+        "failure_type": "insertion|cardiomediastinal|missed",
+        "family": "insertion",
+        "region": "cardiomediastinal",
+        "side": "none",
+        "mode": "missed",
+        "study_id": "1178",
+        "image_paths": [
+          "data/raw/iu_xray/images/1178_IM-0121-1001.dcm.png"
+        ],
+        "image_sha256": [
+          "4703e3459b2fecd3cccc5d8ed7b6b885f8c00905e3da7419b01c032c381f1615"
+        ],
+        "report_sentence": "IMPRESSION: Mildly tortuous thoracic aorta. FINDINGS: The heart is normal in size, though there is mild tortuosity of the thoracic aorta. IMPRESSION: Otherwise normal chest exam.",
+        "correct_finding": "FINDINGS: Normal heart. IMPRESSION: Normal chest exam.",
+        "mistake": "I failed to identify the insertion of a tortuous aorta finding into a normal report.",
+        "lesson": "I need to be more vigilant for added findings that change a normal exam into an abnormal one.",
+        "added_in": "gym_only-b1"
+      },
+      {
+        "exemplar_id": "699bd51fa118",
+        "item_id": "772ba717f062d5b0",
+        "failure_type": "control|cardiomediastinal|false_alarm",
+        "family": "control",
+        "region": "cardiomediastinal",
+        "side": "none",
+        "mode": "false_alarm",
+        "study_id": "2483",
+        "image_paths": [
+          "data/raw/iu_xray/images/2483_IM-1012-1001.dcm.png"
+        ],
+        "image_sha256": [
+          "d13453e31c787fa34b2bcb650642bea34f14e59709608f941292add0b4be2b26"
+        ],
+        "report_sentence": "FINDINGS: There has been previous aortic valve replacement. IMPRESSION: Question mild pulmonary vascular congestion in a patient with prosthetic aortic valve.",
+        "correct_finding": "(The sentence was correct as written) FINDINGS: There has been previous aortic valve replacement. IMPRESSION: Question mild pulmonary vascular congestion in a patient with prosthetic aortic valve.",
+        "mistake": "I incorrectly flagged a valid mention of a prosthetic aortic valve as an error.",
+        "lesson": "I should not flag surgical history or hardware unless it clearly contradicts the provided evidence.",
+        "added_in": "gym_only-b1"
+      },
+      {
+        "exemplar_id": "0663163208be",
+        "item_id": "aaa7fcc9640bf973",
+        "failure_type": "laterality|lung|missed",
+        "family": "laterality",
+        "region": "lung",
+        "side": "left",
+        "mode": "missed",
+        "study_id": "3878",
+        "image_paths": [
+          "data/raw/iu_xray/images/3878_IM-1968-1001.dcm.png"
+        ],
+        "image_sha256": [
+          "8aa3792e3ba119b90b5a485fe8d2ad5babefebe949f0363b746423905066eae1"
+        ],
+        "report_sentence": "FINDINGS: There is an infiltrate in the left lower lobe. IMPRESSION: Left lower lobe infiltrate.",
+        "correct_finding": "FINDINGS: There is an infiltrate in the right lower lobe. IMPRESSION: Right lower lobe infiltrate.",
+        "mistake": "I missed a laterality error where a right-sided infiltrate was reported as being on the left.",
+        "lesson": "I will cross-reference the side of every infiltrate mentioned in both the findings and impression.",
+        "added_in": "gym_only-b1"
+      }
+    ],
+    "instructions_override": null,
+    "history": [
+      {
+        "session_id": "gym_only-b1",
+        "previous_memory_sha256": "481ee88f8fbc07c58f120aece748a18b0f494099503aa4b02aac43a9c4c95619",
+        "rules_added": 2,
+        "rules_removed": 0,
+        "exemplars_added": 4,
+        "exemplars_removed": 0
+      },
+      {
+        "session_id": "gym_only-b2",
+        "previous_memory_sha256": "3cd3f20ab17e61bbd8e8e57ece780fa4205dd2e115ac70721464f724a8f9d429",
+        "rules_added": 0,
+        "rules_removed": 0,
+        "exemplars_added": 0,
+        "exemplars_removed": 0
+      }
+    ],
+    "rules": [
+      "Check the laterality (left vs. right) for every mentioned anatomical structure, including lung lobes, bases, and ribs, to ensure it matches the actual location of the finding.",
+      "Identify findings in the report that are not supported by the evidence or are additions to a previously normal exam, such as new vascular or parenchymal descriptions."
+    ],
+    "rules_sha256": "68b738f4894fe0c33c5db946846b3291146a55e08b6ff084702686f0b911e6dd",
+    "memory_sha256": "3cd3f20ab17e61bbd8e8e57ece780fa4205dd2e115ac70721464f724a8f9d429"
+  }
+}

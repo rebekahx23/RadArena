@@ -1,0 +1,46 @@
+{
+ "model": "qwen3vl8b",
+ "name": "rep_visible_s4",
+ "gpu": "H100",
+ "steps": [
+  {
+   "op": "train",
+   "tag": "visible_s4",
+   "items": "/out/items/visible_s4_items.jsonl",
+   "cfg": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "lr": 0.0002,
+    "grad_accum": 4,
+    "micro_bs": 4,
+    "grad_ckpt": true,
+    "epochs": 3,
+    "seed": 4
+   }
+  },
+  {
+   "op": "eval",
+   "items": "eval_v5_items.jsonl",
+   "conditions": [
+    "true",
+    "text",
+    "blank"
+   ],
+   "adapter": "/out/rep_visible_s4/visible_s4/epoch3",
+   "tag": "visible_s4_v5"
+  },
+  {
+   "op": "eval",
+   "items": "/out/items/eval_v4_items.jsonl",
+   "conditions": [
+    "true",
+    "text",
+    "blank",
+    "mirror"
+   ],
+   "adapter": "/out/rep_visible_s4/visible_s4/epoch3",
+   "tag": "visible_s4_ev4"
+  }
+ ]
+}

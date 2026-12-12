@@ -1,0 +1,254 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: Low lung volumes."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: Cardiac and mediastinal contours are unremarkable."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: Pulmonary vascularity is within normal limits."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: No focal air space opacities, pleural effusion, or pneumothorax."
+    },
+    {
+      "id": "s5",
+      "text": "FINDINGS: Mild left lingular platelike atelectasis."
+    },
+    {
+      "id": "s6",
+      "text": "FINDINGS: XXXX are grossly unremarkable."
+    },
+    {
+      "id": "s7",
+      "text": "IMPRESSION: 1."
+    },
+    {
+      "id": "s8",
+      "text": "IMPRESSION: No acute cardiopulmonary disease."
+    },
+    {
+      "id": "s9",
+      "text": "IMPRESSION: Clear lungs."
+    }
+  ],
+  "questions": [
+    "Are there any linear or band-like opacities in the left lung, specifically in the lingular region?",
+    "What is the appearance of the lung volumes and the pulmonary parenchyma?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Are there any linear or band-like opacities in the left lung, specifically in the lingular region?",
+      "observation": "The chest X-ray images show the left lung in both the posteroanterior (PA) and lateral views. In the PA view, there is a subtle area of increased opacity in the upper left lung field, which could correspond to the lingular region. However, the opacity does not clearly appear as a distinct linear or band-like pattern. The lateral view confirms the presence of a faint opacity in the anterior aspect of the left lung, but again, it does not exhibit a well-defined linear or band-like appearance. The findings are non-specific and could represent a variety of conditions, including atelectasis, infection, or fibrosis.",
+      "limitations": "The images are radiographic and may have limitations in resolution and contrast, which can affect the detection of subtle opacities. The interpretation is limited by the absence of clinical context and comparison with prior imaging. Additionally, the lingular region is anatomically complex and may be difficult to assess definitively without a high-resolution CT scan. The presence of overlapping structures and potential motion artifacts could also obscure or mimic linear opacities."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "What is the appearance of the lung volumes and the pulmonary parenchyma?",
+      "observation": "The lung volumes appear to be within normal limits, with no obvious signs of hyperinflation or volume loss. The pulmonary parenchyma shows a relatively uniform texture without focal consolidations, masses, or significant interstitial markings. There is no evidence of pleural effusion or pneumothorax. The diaphragm appears well-positioned, and the costophrenic angles are sharp. The cardiac silhouette is not enlarged, and the mediastinum appears normal in width.",
+      "limitations": "The interpretation is limited by the lack of clinical context and the absence of a comparison with prior imaging. The quality of the images may affect the assessment, and subtle findings may be missed. Additionally, the presence of labeling (e.g., 'LT SB', 'LT LAT') suggests the images are from different projections, but the exact clinical indication for these views is not provided."
+    }
+  ],
+  "memory_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s1",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The lung volumes appear to be within normal limits, with no obvious signs of hyperinflation or volume loss.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The lung volumes appear to be within normal limits, with no obvious signs of hyperinflation or volume loss."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s5",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observations describe a subtle area of increased opacity in the upper left lung field/lingular region, but explicitly state it does not clearly appear as a distinct linear or band-like pattern (atelectasis) and that the findings are non-specific, potentially representing infection or fibrosis as well.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "However, the opacity does not clearly appear as a distinct linear or band-like pattern."
+          }
+        ],
+        "evidence_status": "uncertain"
+      },
+      {
+        "sentence_id": "s9",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observations note a subtle area of increased opacity in the upper left lung field/lingular region, which contradicts a claim of 'clear lungs'.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "In the PA view, there is a subtle area of increased opacity in the upper left lung field, which could correspond to the lingular region."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The observations provide conflicting or non-specific interpretations of the left lung opacity, noting it could be atelectasis, infection, or fibrosis, and that it lacks a definitive linear appearance."
+  },
+  "blue": {
+    "decision": "uncertain",
+    "findings": [],
+    "limitations": "The observations provide conflicting or non-specific interpretations of the left lung opacity, noting it could be atelectasis, infection, or fibrosis, and that it lacks a definitive linear appearance. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s1",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The lung volumes appear to be within normal limits, with no obvious signs of hyperinflation or volume loss.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The lung volumes appear to be within normal limits, with no obvious signs of hyperinflation or volume loss."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_in_quote_sentence",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": "uncertainty_in_quote",
+        "claim_specific": "uncertainty_in_quote_sentence"
+      }
+    },
+    {
+      "sentence_id": "s5",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The observations describe a subtle area of increased opacity in the upper left lung field/lingular region, but explicitly state it does not clearly appear as a distinct linear or band-like pattern (atelectasis) and that the findings are non-specific, potentially representing infection or fibrosis as well.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "However, the opacity does not clearly appear as a distinct linear or band-like pattern."
+        }
+      ],
+      "evidence_status": "uncertain",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "status_or_decision",
+      "reasons": {
+        "current": "evidence_status_uncertain",
+        "citation_only": "status_or_decision",
+        "claim_specific": "status_or_decision"
+      }
+    },
+    {
+      "sentence_id": "s9",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "The observations note a subtle area of increased opacity in the upper left lung field/lingular region, which contradicts a claim of 'clear lungs'.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "In the PA view, there is a subtle area of increased opacity in the upper left lung field, which could correspond to the lingular region."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "fallback_no_claim_terms_any_source_uncertainty",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "fallback_no_claim_terms_any_source_uncertainty"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The observations provide conflicting or non-specific interpretations of the left lung opacity, noting it could be atelectasis, infection, or fibrosis, and that it lacks a definitive linear appearance. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s1",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The lung volumes appear to be within normal limits, with no obvious signs of hyperinflation or volume loss.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The lung volumes appear to be within normal limits, with no obvious signs of hyperinflation or volume loss."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s5",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observations describe a subtle area of increased opacity in the upper left lung field/lingular region, but explicitly state it does not clearly appear as a distinct linear or band-like pattern (atelectasis) and that the findings are non-specific, potentially representing infection or fibrosis as well.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "However, the opacity does not clearly appear as a distinct linear or band-like pattern."
+          }
+        ],
+        "evidence_status": "uncertain",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "evidence_status_uncertain"
+      },
+      {
+        "sentence_id": "s9",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "The observations note a subtle area of increased opacity in the upper left lung field/lingular region, which contradicts a claim of 'clear lungs'.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "In the PA view, there is a subtle area of increased opacity in the upper left lung field, which could correspond to the lingular region."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

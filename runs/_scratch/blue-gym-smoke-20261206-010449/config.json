@@ -1,0 +1,165 @@
+{
+  "config": {
+    "step": "blue_gym",
+    "doc": "docs/final/BLUE_GYM.md",
+    "enabled": false,
+    "enabled_note": "Default off. scripts/run_blue_gym.py refuses to run unless enabled is true or --enable is passed. The lineage hook (lineage_hook below) is inert unless merged into an S3-style lineage config.",
+    "seed": "blue-gym-2026-12-06",
+    "models": {
+      "blue": "google/gemini-3-flash-preview",
+      "updater": "google/gemini-3-flash-preview",
+      "note": "Direct-image Blue: Gemini 3 Flash sees this study's images plus retrieved exemplar images (MODEL_BOUNDS max_images 8). Reasoning minimal, temperature 0, via scripts/eval_common.make_lm (audited)."
+    },
+    "max_tokens": 2048,
+    "max_views": 2,
+    "image_max_side": 1024,
+    "image_note": "Images downscaled to <=1024 px JPEG q90 (same convention as the special-forces probes) and cached in <run>/img_cache.",
+    "exemplar_renderer": "image",
+    "exemplar_renderer_note": "image | text | none | 'module:function'. docs/final/SPECIAL_FORCES_LOG.md did not exist when this was written; the image path is pluggable so R5 can swap in whatever interface the probes pick.",
+    "context": {
+      "indication": true,
+      "indication_csv": "data/raw/iu_xray/indiana_reports.csv",
+      "reference_pack": "knowledge/reporting_v1.json"
+    },
+    "pool": {
+      "splits": [
+        "train",
+        "dev"
+      ],
+      "note": "studies.jsonl train/dev splits only, 1-2 existing images. Excluded: the 20 S5 test studies, every studies.jsonl test-split study, every attack_bank_v3 study (keeps the ordinary set disjoint) and the regression studies."
+    },
+    "probe": {
+      "n_attacks": 24,
+      "n_controls": 8,
+      "note": "Lexical seed attacks (family rotation) + controls run on Blue with empty memory; its failures form the bank."
+    },
+    "bank": {
+      "max_items": 10,
+      "extra_sources": [],
+      "extra_sources_example": [
+        {
+          "kind": "lineage_runs",
+          "runs": [
+            "runs/s3-lineages-2026-12-06-resume-02"
+          ],
+          "lineages": [
+            "blue_label_gated"
+          ]
+        }
+      ]
+    },
+    "session": {
+      "attempts_per_item": 2,
+      "hint_level": "outcome",
+      "note": "Attempt 1 blind; if wrong, attempt 2 gets the outcome type (missed / wrong sentence / wrong category / false alarm). The reflection always sees the exact label."
+    },
+    "memory_bounds": {
+      "max_rules": 12,
+      "max_rules_per_type": 2,
+      "max_rules_per_session": 4,
+      "max_exemplars": 8,
+      "max_exemplars_per_type": 2,
+      "max_exemplars_per_session": 4,
+      "exemplars_k": 2,
+      "exemplar_views": 1
+    },
+    "fresh": {
+      "per_item": 1
+    },
+    "regression": {
+      "max_cases": 8,
+      "sources": [
+        {
+          "kind": "red_v2_runs",
+          "runs": [
+            "runs/_scratch/red-v2-smoke-20261206-005820"
+          ],
+          "lineages": null,
+          "note": "Red v2 regression suite: <run>/regression/<lineage>/<reg_id>.json (docs/final/RED_V2.md section 5). Read only. Point runs at the R5 Red v2 run dirs."
+        },
+        {
+          "kind": "file",
+          "path": "data/processed/red_v2_regression_set.jsonl",
+          "note": "Optional JSONL of regression rows in any normalize_case layout. Skipped if absent."
+        },
+        {
+          "kind": "lineage_runs",
+          "runs": [
+            "runs/s3-lineages-2026-12-06-resume-02"
+          ],
+          "lineages": [
+            "blue_only",
+            "joint",
+            "blue_label_gated"
+          ],
+          "note": "Stand-in until Red v2 exists: S3 live-Red attacks that evaded Blue (read only)."
+        }
+      ]
+    },
+    "ordinary": {
+      "n_attacks": 8,
+      "n_controls": 8,
+      "note": "attack_bank_v3 train+dev splits (never test)."
+    },
+    "gepa": {
+      "enabled": false,
+      "apply_instructions": false,
+      "max_metric_calls": 30,
+      "minibatch": 3,
+      "note": "Optional dspy.GEPA prompt-optimization pass over the failure bank (dspy 3.4.0 exposes dspy.GEPA). Off by default; apply_instructions controls whether the optimized instructions replace GymImageCheck's in the after-gym memory."
+    },
+    "api_cap_usd": 0.9,
+    "wall_clock_seconds": 3600,
+    "cost_estimate_per_call_usd": 0.004,
+    "lineage_hook": {
+      "note": "For R5. Merge 'blue_gym' into an S3/S3b lineage config and add the lineages below. Absent => S3/S3b behave exactly as before.",
+      "blue_gym": {
+        "enabled": true,
+        "attempts_per_item": 2,
+        "hint_level": "outcome",
+        "max_items_per_session": 6,
+        "exemplar_renderer": "text",
+        "memory_bounds": {
+          "max_rules": 12,
+          "max_rules_per_type": 2,
+          "max_rules_per_session": 4,
+          "max_exemplars": 8,
+          "max_exemplars_per_type": 2,
+          "max_exemplars_per_session": 4,
+          "exemplars_k": 2,
+          "exemplar_views": 1
+        },
+        "fixed_bank": "runs/<gym-run>/failure_bank.jsonl",
+        "gym_only_items_per_block": 5
+      },
+      "lineages": {
+        "arena_only": {
+          "update_roles": [
+            "blue"
+          ],
+          "blue_feedback": "injection_labels"
+        },
+        "arena_gym": {
+          "update_roles": [
+            "blue"
+          ],
+          "blue_feedback": "injection_labels",
+          "gym": true
+        },
+        "gym_only": {
+          "update_roles": [
+            "blue"
+          ],
+          "gym_only": true
+        }
+      }
+    }
+  },
+  "mode": "execute",
+  "bank_from": null,
+  "start_memory": null,
+  "implementation_sha256": {
+    "scripts/run_blue_gym.py": "b3591df17af7a313a63f79831e02046c8f3410954f255a798f003bb945563e1c",
+    "src/radarena/blue_gym.py": "e85be035c35a86609648441b40bea4407a25dcc35a3a57d73dffe73706f9ec56"
+  }
+}

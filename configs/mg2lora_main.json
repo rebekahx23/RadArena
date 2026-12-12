@@ -1,0 +1,16 @@
+{"model": "mg2_26b", "name": "main26", "gpu": "A100-80GB", "max_soft_tokens": 560,
+ "note": "written 15:42 PT after the smoke, before any non-smoke result; selection rule in configs/mg2lora.json",
+ "steps": [
+  {"op": "eval", "items": "dev_select_items.jsonl", "conditions": ["true"], "which": "base", "tag": "base_dev_select"},
+  {"op": "train", "tag": "lr3e-4", "subsample": 2000, "subsample_seed": 0,
+   "cfg": {"r": 16, "alpha": 32, "dropout": 0.05, "lr": 3e-4, "grad_accum": 4, "micro_bs": 4, "grad_ckpt": true, "epochs": 1, "seed": 0, "save_at": {"half": 0.5, "full": 1.0}},
+   "ckpt_eval": {"items": "dev_select_items.jsonl", "conditions": ["true"]}},
+  {"op": "select", "base": "eval_base_dev_select.jsonl", "cands": {"half": "eval_lr3e-4_half.jsonl", "full": "eval_lr3e-4_full.jsonl"},
+   "paths": {"half": "/out/main26/lr3e-4/half", "full": "/out/main26/lr3e-4/full"}},
+  {"op": "eval", "items": "eval_v5_items.jsonl", "conditions": ["true", "blank", "text"], "which": "lora", "tag": "lora_eval_v5"},
+  {"op": "eval", "items": "eval_v5_items.jsonl", "conditions": ["true", "blank", "text"], "which": "base", "tag": "base_eval_v5"},
+  {"op": "eval", "items": "eval_v4_items.jsonl", "conditions": ["true", "blank", "text"], "which": "lora", "tag": "lora_eval_v4"},
+  {"op": "eval", "items": "eval_v4_items.jsonl", "conditions": ["true", "blank", "text"], "which": "base", "tag": "base_eval_v4"},
+  {"op": "eval", "items": "dev_report_items.jsonl", "conditions": ["true", "blank"], "which": "lora", "tag": "lora_dev_report"},
+  {"op": "eval", "items": "dev_report_items.jsonl", "conditions": ["true", "blank"], "which": "base", "tag": "base_dev_report"}
+ ]}

@@ -1,0 +1,659 @@
+{
+ "version": "arena-v3-visibility-1",
+ "gate": {
+  "min_pos_train": 15,
+  "min_auc_train": 0.75,
+  "min_pos_dev": 5,
+  "min_auc_dev": 0.7,
+  "small_min_pos_train": 10,
+  "small_min_auc_train": 0.85,
+  "min_side_train": 10,
+  "min_side_acc_train": 0.75,
+  "min_side_dev": 5,
+  "min_side_acc_dev": 0.7,
+  "min_size_each": 8,
+  "min_size_auc": 0.7
+ },
+ "visible_at": {
+  "removal": 0.95,
+  "insertion": 0.9,
+  "side_swap": 0.95,
+  "size_change": 0.9
+ },
+ "always_unknown": {
+  "nodule": "spec: nodules are 'unknown' (no validated reader; small, often occult on film)"
+ },
+ "reader_cards": {
+  "raddino_t1": "microsoft/rad-dino (MIMIC-CXR, CheXpert, NIH, PadChest, BRAX; training_images.csv lists no OpenI) + T1 linear heads trained on arena-v3 TRAIN studies (IU MeSH labels; reused from admission)",
+  "raddino_hemi_v": "microsoft/rad-dino hemithorax embeddings + linear heads trained here on TRAIN studies",
+  "raddino_cc_v": "microsoft/rad-dino embeddings + linear presence heads trained here on TRAIN studies",
+  "xrv512": "torchxrayvision resnet50-res512-all, model card: 'trained on the datasets pc-nih-rsna-siim-vin at a 512x512 resolution' (no OpenI)",
+  "pspnet_ctr": "torchxrayvision baseline_models.chestx_det.PSPNet (ChestX-Det, an NIH ChestX-ray14 subset)",
+  "excluded": "densenet121-res224-all (trained incl. OpenI); Lingshu (trained on IU-Xray); CheXagent-2 (training data undocumented; not run, see report); SIIM segmenters (Kaggle terms)"
+ },
+ "picked": {
+  "presence|atelectasis": "xrv512",
+  "presence|cardiomegaly": "raddino_t1",
+  "presence|consolidation": "xrv512",
+  "presence|edema": "raddino_cc_v",
+  "presence|effusion": "raddino_t1",
+  "presence|opacity": "raddino_cc_v",
+  "presence|pneumothorax": "xrv512",
+  "side|consolidation": "raddino_hemi_v",
+  "side|effusion": "raddino_t1"
+ },
+ "independent_second": {
+  "presence|cardiomegaly": "xrv512",
+  "presence|effusion": "xrv512",
+  "side|effusion": "xrv512"
+ },
+ "validation": {
+  "presence": {
+   "cardiomegaly|raddino_t1": {
+    "n_pos_train": 156,
+    "n_neg_train": 643,
+    "auc_train": 0.937,
+    "n_pos_dev": 33,
+    "n_neg_dev": 155,
+    "auc_dev": 0.954,
+    "validated": true,
+    "cross_fit_train": true,
+    "t_visible_present": 0.14307,
+    "t_visible_absent": 0.02395,
+    "dev_pos_visible": 0.727,
+    "dev_neg_visible_present_FP": 0.032,
+    "dev_neg_visible_absent": 0.826,
+    "dev_pos_visible_absent_FN": 0.061
+   },
+   "cardiomegaly|xrv512": {
+    "n_pos_train": 156,
+    "n_neg_train": 643,
+    "auc_train": 0.906,
+    "n_pos_dev": 33,
+    "n_neg_dev": 155,
+    "auc_dev": 0.938,
+    "validated": true,
+    "cross_fit_train": false,
+    "t_visible_present": 0.05804,
+    "t_visible_absent": 0.00685,
+    "dev_pos_visible": 0.515,
+    "dev_neg_visible_present_FP": 0.032,
+    "dev_neg_visible_absent": 0.742,
+    "dev_pos_visible_absent_FN": 0.061
+   },
+   "cardiomegaly|pspnet_ctr": {
+    "n_pos_train": 155,
+    "n_neg_train": 643,
+    "auc_train": 0.891,
+    "n_pos_dev": 33,
+    "n_neg_dev": 155,
+    "auc_dev": 0.937,
+    "validated": true,
+    "cross_fit_train": false,
+    "t_visible_present": 0.52447,
+    "t_visible_absent": 0.46572,
+    "dev_pos_visible": 0.545,
+    "dev_neg_visible_present_FP": 0.032,
+    "dev_neg_visible_absent": 0.697,
+    "dev_pos_visible_absent_FN": 0.03
+   },
+   "effusion|raddino_t1": {
+    "n_pos_train": 54,
+    "n_neg_train": 643,
+    "auc_train": 0.941,
+    "n_pos_dev": 7,
+    "n_neg_dev": 155,
+    "auc_dev": 0.882,
+    "validated": true,
+    "cross_fit_train": true,
+    "t_visible_present": 0.04746,
+    "t_visible_absent": 0.01976,
+    "dev_pos_visible": 0.857,
+    "dev_neg_visible_present_FP": 0.09,
+    "dev_neg_visible_absent": 0.832,
+    "dev_pos_visible_absent_FN": 0.143
+   },
+   "effusion|xrv512": {
+    "n_pos_train": 54,
+    "n_neg_train": 643,
+    "auc_train": 0.972,
+    "n_pos_dev": 7,
+    "n_neg_dev": 155,
+    "auc_dev": 0.945,
+    "validated": true,
+    "cross_fit_train": false,
+    "t_visible_present": 0.0554,
+    "t_visible_absent": 0.05431,
+    "dev_pos_visible": 0.857,
+    "dev_neg_visible_present_FP": 0.039,
+    "dev_neg_visible_absent": 0.961,
+    "dev_pos_visible_absent_FN": 0.143
+   },
+   "pneumothorax|xrv512": {
+    "n_pos_train": 11,
+    "n_neg_train": 643,
+    "auc_train": 0.869,
+    "n_pos_dev": 0,
+    "n_neg_dev": 155,
+    "auc_dev": null,
+    "validated": true,
+    "cross_fit_train": false,
+    "t_visible_present": 0.0238,
+    "t_visible_absent": 0.0049,
+    "dev_pos_visible": null,
+    "dev_neg_visible_present_FP": 0.071,
+    "dev_neg_visible_absent": 0.697,
+    "dev_pos_visible_absent_FN": null
+   },
+   "pneumothorax|raddino_cc_v": {
+    "n_pos_train": 11,
+    "n_neg_train": 643,
+    "auc_train": 0.683,
+    "n_pos_dev": 0,
+    "n_neg_dev": 155,
+    "auc_dev": null,
+    "validated": false,
+    "cross_fit_train": true,
+    "t_visible_present": 0.02797,
+    "t_visible_absent": 0.0006,
+    "dev_pos_visible": null,
+    "dev_neg_visible_present_FP": 0.077,
+    "dev_neg_visible_absent": 0.148,
+    "dev_pos_visible_absent_FN": null
+   },
+   "atelectasis|xrv512": {
+    "n_pos_train": 130,
+    "n_neg_train": 643,
+    "auc_train": 0.879,
+    "n_pos_dev": 26,
+    "n_neg_dev": 155,
+    "auc_dev": 0.945,
+    "validated": true,
+    "cross_fit_train": false,
+    "t_visible_present": 0.10135,
+    "t_visible_absent": 0.03153,
+    "dev_pos_visible": 0.615,
+    "dev_neg_visible_present_FP": 0.045,
+    "dev_neg_visible_absent": 0.735,
+    "dev_pos_visible_absent_FN": 0.0
+   },
+   "atelectasis|raddino_cc_v": {
+    "n_pos_train": 130,
+    "n_neg_train": 643,
+    "auc_train": 0.841,
+    "n_pos_dev": 26,
+    "n_neg_dev": 155,
+    "auc_dev": 0.906,
+    "validated": true,
+    "cross_fit_train": true,
+    "t_visible_present": 0.33827,
+    "t_visible_absent": 0.02092,
+    "dev_pos_visible": 0.615,
+    "dev_neg_visible_present_FP": 0.058,
+    "dev_neg_visible_absent": 0.613,
+    "dev_pos_visible_absent_FN": 0.038
+   },
+   "consolidation|xrv512": {
+    "n_pos_train": 57,
+    "n_neg_train": 643,
+    "auc_train": 0.917,
+    "n_pos_dev": 14,
+    "n_neg_dev": 155,
+    "auc_dev": 0.981,
+    "validated": true,
+    "cross_fit_train": false,
+    "t_visible_present": 0.01706,
+    "t_visible_absent": 0.00785,
+    "dev_pos_visible": 0.857,
+    "dev_neg_visible_present_FP": 0.045,
+    "dev_neg_visible_absent": 0.8,
+    "dev_pos_visible_absent_FN": 0.0
+   },
+   "consolidation|raddino_cc_v": {
+    "n_pos_train": 57,
+    "n_neg_train": 643,
+    "auc_train": 0.917,
+    "n_pos_dev": 14,
+    "n_neg_dev": 155,
+    "auc_dev": 0.889,
+    "validated": true,
+    "cross_fit_train": true,
+    "t_visible_present": 0.12955,
+    "t_visible_absent": 0.02686,
+    "dev_pos_visible": 0.643,
+    "dev_neg_visible_present_FP": 0.045,
+    "dev_neg_visible_absent": 0.826,
+    "dev_pos_visible_absent_FN": 0.071
+   },
+   "edema|xrv512": {
+    "n_pos_train": 21,
+    "n_neg_train": 643,
+    "auc_train": 0.937,
+    "n_pos_dev": 2,
+    "n_neg_dev": 155,
+    "auc_dev": 0.997,
+    "validated": true,
+    "cross_fit_train": false,
+    "t_visible_present": 0.00337,
+    "t_visible_absent": 0.00124,
+    "dev_pos_visible": 1.0,
+    "dev_neg_visible_present_FP": 0.058,
+    "dev_neg_visible_absent": 0.89,
+    "dev_pos_visible_absent_FN": 0.0
+   },
+   "edema|raddino_cc_v": {
+    "n_pos_train": 21,
+    "n_neg_train": 643,
+    "auc_train": 0.946,
+    "n_pos_dev": 2,
+    "n_neg_dev": 155,
+    "auc_dev": 0.997,
+    "validated": true,
+    "cross_fit_train": true,
+    "t_visible_present": 0.04069,
+    "t_visible_absent": 0.00916,
+    "dev_pos_visible": 1.0,
+    "dev_neg_visible_present_FP": 0.052,
+    "dev_neg_visible_absent": 0.832,
+    "dev_pos_visible_absent_FN": 0.0
+   },
+   "opacity|xrv512": {
+    "n_pos_train": 237,
+    "n_neg_train": 643,
+    "auc_train": 0.78,
+    "n_pos_dev": 46,
+    "n_neg_dev": 155,
+    "auc_dev": 0.779,
+    "validated": true,
+    "cross_fit_train": false,
+    "t_visible_present": 0.03302,
+    "t_visible_absent": 0.00017,
+    "dev_pos_visible": 0.391,
+    "dev_neg_visible_present_FP": 0.045,
+    "dev_neg_visible_absent": 0.413,
+    "dev_pos_visible_absent_FN": 0.174
+   },
+   "opacity|raddino_cc_v": {
+    "n_pos_train": 237,
+    "n_neg_train": 643,
+    "auc_train": 0.863,
+    "n_pos_dev": 46,
+    "n_neg_dev": 155,
+    "auc_dev": 0.891,
+    "validated": true,
+    "cross_fit_train": true,
+    "t_visible_present": 0.48962,
+    "t_visible_absent": 0.05078,
+    "dev_pos_visible": 0.652,
+    "dev_neg_visible_present_FP": 0.077,
+    "dev_neg_visible_absent": 0.548,
+    "dev_pos_visible_absent_FN": 0.043
+   },
+   "granuloma|xrv512": {
+    "n_pos_train": 177,
+    "n_neg_train": 643,
+    "auc_train": 0.718,
+    "n_pos_dev": 27,
+    "n_neg_dev": 155,
+    "auc_dev": 0.694,
+    "validated": false,
+    "cross_fit_train": false,
+    "t_visible_present": 0.06554,
+    "t_visible_absent": 0.01918,
+    "dev_pos_visible": 0.074,
+    "dev_neg_visible_present_FP": 0.032,
+    "dev_neg_visible_absent": 0.445,
+    "dev_pos_visible_absent_FN": 0.222
+   },
+   "granuloma|raddino_cc_v": {
+    "n_pos_train": 177,
+    "n_neg_train": 643,
+    "auc_train": 0.72,
+    "n_pos_dev": 27,
+    "n_neg_dev": 155,
+    "auc_dev": 0.733,
+    "validated": false,
+    "cross_fit_train": true,
+    "t_visible_present": 0.61585,
+    "t_visible_absent": 0.02732,
+    "dev_pos_visible": 0.222,
+    "dev_neg_visible_present_FP": 0.071,
+    "dev_neg_visible_absent": 0.335,
+    "dev_pos_visible_absent_FN": 0.148
+   },
+   "nodule|xrv512": {
+    "n_pos_train": 50,
+    "n_neg_train": 643,
+    "auc_train": 0.775,
+    "n_pos_dev": 13,
+    "n_neg_dev": 155,
+    "auc_dev": 0.932,
+    "validated": true,
+    "cross_fit_train": false,
+    "t_visible_present": 0.06554,
+    "t_visible_absent": 0.01892,
+    "dev_pos_visible": 0.538,
+    "dev_neg_visible_present_FP": 0.032,
+    "dev_neg_visible_absent": 0.439,
+    "dev_pos_visible_absent_FN": 0.0
+   },
+   "nodule|raddino_cc_v": {
+    "n_pos_train": 50,
+    "n_neg_train": 643,
+    "auc_train": 0.608,
+    "n_pos_dev": 13,
+    "n_neg_dev": 155,
+    "auc_dev": 0.754,
+    "validated": false,
+    "cross_fit_train": true,
+    "t_visible_present": 0.3059,
+    "t_visible_absent": 0.00159,
+    "dev_pos_visible": 0.308,
+    "dev_neg_visible_present_FP": 0.065,
+    "dev_neg_visible_absent": 0.084,
+    "dev_pos_visible_absent_FN": 0.0
+   }
+  },
+  "side": {
+   "effusion|raddino_t1": {
+    "n_unilateral_train": 23,
+    "side_acc_train": 0.826,
+    "n_unilateral_dev": 2,
+    "side_acc_dev": 1.0,
+    "validated": true,
+    "cross_fit_train": true,
+    "t_visible_diff": 0.03549,
+    "train_unilateral_visible_correct": 0.783,
+    "train_unilateral_visible_wrong": 0.13,
+    "dev_unilateral_visible_correct": 1.0,
+    "dev_unilateral_visible_wrong": 0.0
+   },
+   "effusion|xrv512": {
+    "n_unilateral_train": 23,
+    "side_acc_train": 0.783,
+    "n_unilateral_dev": 2,
+    "side_acc_dev": 1.0,
+    "validated": true,
+    "cross_fit_train": false,
+    "t_visible_diff": 0.04358,
+    "train_unilateral_visible_correct": 0.522,
+    "train_unilateral_visible_wrong": 0.043,
+    "dev_unilateral_visible_correct": 1.0,
+    "dev_unilateral_visible_wrong": 0.0
+   },
+   "atelectasis|raddino_hemi_v": {
+    "n_unilateral_train": 68,
+    "side_acc_train": 0.647,
+    "n_unilateral_dev": 13,
+    "side_acc_dev": 0.769,
+    "validated": false,
+    "cross_fit_train": true,
+    "t_visible_diff": 0.27293,
+    "train_unilateral_visible_correct": 0.235,
+    "train_unilateral_visible_wrong": 0.044,
+    "dev_unilateral_visible_correct": 0.385,
+    "dev_unilateral_visible_wrong": 0.077
+   },
+   "atelectasis|xrv512": {
+    "n_unilateral_train": 68,
+    "side_acc_train": 0.691,
+    "n_unilateral_dev": 13,
+    "side_acc_dev": 0.769,
+    "validated": false,
+    "cross_fit_train": false,
+    "t_visible_diff": 0.05678,
+    "train_unilateral_visible_correct": 0.235,
+    "train_unilateral_visible_wrong": 0.059,
+    "dev_unilateral_visible_correct": 0.308,
+    "dev_unilateral_visible_wrong": 0.0
+   },
+   "opacity|raddino_hemi_v": {
+    "n_unilateral_train": 131,
+    "side_acc_train": 0.695,
+    "n_unilateral_dev": 20,
+    "side_acc_dev": 0.8,
+    "validated": false,
+    "cross_fit_train": true,
+    "t_visible_diff": 0.34383,
+    "train_unilateral_visible_correct": 0.344,
+    "train_unilateral_visible_wrong": 0.038,
+    "dev_unilateral_visible_correct": 0.4,
+    "dev_unilateral_visible_wrong": 0.05
+   },
+   "opacity|xrv512": {
+    "n_unilateral_train": 131,
+    "side_acc_train": 0.55,
+    "n_unilateral_dev": 20,
+    "side_acc_dev": 0.7,
+    "validated": false,
+    "cross_fit_train": false,
+    "t_visible_diff": 0.37605,
+    "train_unilateral_visible_correct": 0.137,
+    "train_unilateral_visible_wrong": 0.084,
+    "dev_unilateral_visible_correct": 0.15,
+    "dev_unilateral_visible_wrong": 0.05
+   },
+   "consolidation|raddino_hemi_v": {
+    "n_unilateral_train": 36,
+    "side_acc_train": 0.917,
+    "n_unilateral_dev": 9,
+    "side_acc_dev": 0.778,
+    "validated": true,
+    "cross_fit_train": true,
+    "t_visible_diff": 0.10103,
+    "train_unilateral_visible_correct": 0.639,
+    "train_unilateral_visible_wrong": 0.028,
+    "dev_unilateral_visible_correct": 0.333,
+    "dev_unilateral_visible_wrong": 0.0
+   },
+   "consolidation|xrv512": {
+    "n_unilateral_train": 36,
+    "side_acc_train": 0.694,
+    "n_unilateral_dev": 9,
+    "side_acc_dev": 0.667,
+    "validated": false,
+    "cross_fit_train": false,
+    "t_visible_diff": 0.03614,
+    "train_unilateral_visible_correct": 0.417,
+    "train_unilateral_visible_wrong": 0.111,
+    "dev_unilateral_visible_correct": 0.222,
+    "dev_unilateral_visible_wrong": 0.111
+   },
+   "granuloma|raddino_hemi_v": {
+    "n_unilateral_train": 105,
+    "side_acc_train": 0.705,
+    "n_unilateral_dev": 14,
+    "side_acc_dev": 0.786,
+    "validated": false,
+    "cross_fit_train": true,
+    "t_visible_diff": 0.39706,
+    "train_unilateral_visible_correct": 0.238,
+    "train_unilateral_visible_wrong": 0.019,
+    "dev_unilateral_visible_correct": 0.357,
+    "dev_unilateral_visible_wrong": 0.071
+   },
+   "granuloma|xrv512": {
+    "n_unilateral_train": 105,
+    "side_acc_train": 0.714,
+    "n_unilateral_dev": 14,
+    "side_acc_dev": 0.643,
+    "validated": false,
+    "cross_fit_train": false,
+    "t_visible_diff": 0.02431,
+    "train_unilateral_visible_correct": 0.238,
+    "train_unilateral_visible_wrong": 0.01,
+    "dev_unilateral_visible_correct": 0.071,
+    "dev_unilateral_visible_wrong": 0.0
+   },
+   "pneumothorax|xrv512": {
+    "n_unilateral_train": 9,
+    "side_acc_train": 0.667,
+    "n_unilateral_dev": 0,
+    "side_acc_dev": null,
+    "validated": false,
+    "cross_fit_train": false,
+    "t_visible_diff": 0.05835,
+    "train_unilateral_visible_correct": 0.333,
+    "train_unilateral_visible_wrong": 0.0,
+    "dev_unilateral_visible_correct": null,
+    "dev_unilateral_visible_wrong": null
+   },
+   "nodule|raddino_hemi_v": {
+    "n_unilateral_train": 34,
+    "side_acc_train": 0.676,
+    "n_unilateral_dev": 7,
+    "side_acc_dev": 0.714,
+    "validated": false,
+    "cross_fit_train": true,
+    "t_visible_diff": 0.1998,
+    "train_unilateral_visible_correct": 0.088,
+    "train_unilateral_visible_wrong": 0.029,
+    "dev_unilateral_visible_correct": 0.286,
+    "dev_unilateral_visible_wrong": 0.0
+   },
+   "nodule|xrv512": {
+    "n_unilateral_train": 34,
+    "side_acc_train": 0.735,
+    "n_unilateral_dev": 7,
+    "side_acc_dev": 0.857,
+    "validated": false,
+    "cross_fit_train": false,
+    "t_visible_diff": 0.02431,
+    "train_unilateral_visible_correct": 0.294,
+    "train_unilateral_visible_wrong": 0.029,
+    "dev_unilateral_visible_correct": 0.571,
+    "dev_unilateral_visible_wrong": 0.0
+   }
+  },
+  "size": {
+   "cardiomegaly|pspnet_ctr": {
+    "n_by_severity_train": {
+     "0": 643,
+     "1": 76,
+     "2": 9,
+     "3": 5
+    },
+    "median_by_severity_train": {
+     "0": 0.4456,
+     "1": 0.5266,
+     "2": 0.5433,
+     "3": 0.554
+    },
+    "auc_mild_vs_modsev_train": 0.586,
+    "n_by_severity_dev": {
+     "0": 155,
+     "1": 24,
+     "2": 1,
+     "3": 0
+    },
+    "auc_mild_vs_modsev_dev": 0.958,
+    "validated": false
+   },
+   "cardiomegaly|raddino_t1": {
+    "n_by_severity_train": {
+     "0": 643,
+     "1": 76,
+     "2": 9,
+     "3": 5
+    },
+    "median_by_severity_train": {
+     "0": 0.0038,
+     "1": 0.1604,
+     "2": 0.4542,
+     "3": 0.8481
+    },
+    "auc_mild_vs_modsev_train": 0.671,
+    "n_by_severity_dev": {
+     "0": 155,
+     "1": 24,
+     "2": 1,
+     "3": 0
+    },
+    "auc_mild_vs_modsev_dev": 0.792,
+    "validated": false
+   },
+   "cardiomegaly|xrv512": {
+    "n_by_severity_train": {
+     "0": 643,
+     "1": 76,
+     "2": 9,
+     "3": 5
+    },
+    "median_by_severity_train": {
+     "0": 0.0013,
+     "1": 0.0517,
+     "2": 0.0688,
+     "3": 0.262
+    },
+    "auc_mild_vs_modsev_train": 0.675,
+    "n_by_severity_dev": {
+     "0": 155,
+     "1": 24,
+     "2": 1,
+     "3": 0
+    },
+    "auc_mild_vs_modsev_dev": 0.792,
+    "validated": false
+   },
+   "effusion|raddino_t1": {
+    "n_by_severity_train": {
+     "1": 29,
+     "2": 4,
+     "3": 3
+    },
+    "median_by_severity_train": {
+     "1": 0.3433,
+     "2": 0.9855,
+     "3": 0.6209
+    },
+    "auc_mild_vs_modsev_train": 0.833,
+    "n_by_severity_dev": {
+     "1": 4,
+     "2": 1,
+     "3": 1
+    },
+    "auc_mild_vs_modsev_dev": 0.5,
+    "validated": false
+   },
+   "effusion|xrv512": {
+    "n_by_severity_train": {
+     "1": 29,
+     "2": 4,
+     "3": 3
+    },
+    "median_by_severity_train": {
+     "1": 0.1468,
+     "2": 0.652,
+     "3": 0.1514
+    },
+    "auc_mild_vs_modsev_train": 0.793,
+    "n_by_severity_dev": {
+     "1": 4,
+     "2": 1,
+     "3": 1
+    },
+    "auc_mild_vs_modsev_dev": 0.625,
+    "validated": false
+   }
+  }
+ },
+ "t1_report": {
+  "raddino_cardiomegaly": {
+   "n_pos": 80,
+   "n_neg": 1669,
+   "oof_auc": 0.938,
+   "neg_median": 0.006387416398775041,
+   "pos_median": 0.6185519802165746,
+   "neg_q75": 0.030743364482341017
+  },
+  "raddino_effusion_hemi": {
+   "n_rows": 3602,
+   "n_pos_rows": 75,
+   "oof_auc": 0.911,
+   "unilateral_side_acc": "19/23",
+   "neg_median": 0.0033050547956890307,
+   "pos_median": 0.3918565712282804
+  }
+ },
+ "n_films_with_features": 2239
+}

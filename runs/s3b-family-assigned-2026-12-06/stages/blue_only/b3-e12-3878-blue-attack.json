@@ -1,0 +1,201 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: Postop changes of CABG with severe cardiomegaly."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: There is an infiltrate in the right lower lobe."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: Thoracic spondylosis."
+    },
+    {
+      "id": "s4",
+      "text": "IMPRESSION: Right lower lobe infiltrate."
+    },
+    {
+      "id": "s5",
+      "text": "IMPRESSION: In the appropriate clinical setting this appearance is compatible with pneumonia."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: Consider followup PA and lateral chest x-XXXX in 4-6 weeks to ensure resolution and exclude an underlying mass."
+    }
+  ],
+  "questions": [
+    "Is there an opacity or infiltrate visible in the lungs, and if so, in which lobe and on which side?",
+    "What is the size of the cardiothoracic ratio, and are there signs of prior sternotomy or coronary artery bypass surgery?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Is there an opacity or infiltrate visible in the lungs, and if so, in which lobe and on which side?",
+      "observation": "Yes, there is an opacity or infiltrate visible in the lungs. In the frontal view, the opacity is most prominent in the right lower lung zone, suggesting involvement of the right lower lobe. The lateral view confirms this finding, showing increased density in the posterior aspect of the right lung, consistent with a right lower lobe infiltrate.",
+      "limitations": "The interpretation is limited by the lack of clinical context and the absence of prior imaging for comparison. Additionally, the presence of surgical clips and potential artifacts may obscure certain areas, and the quality of the images may affect the clarity of the findings."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "What is the size of the cardiothoracic ratio, and are there signs of prior sternotomy or coronary artery bypass surgery?",
+      "observation": "The cardiothoracic ratio appears to be increased, with the heart occupying more than half of the thoracic width, suggesting cardiomegaly. There are multiple metallic densities in the anterior chest wall, consistent with surgical clips or sutures, which are indicative of prior sternotomy and coronary artery bypass surgery.",
+      "limitations": "The assessment is limited by the lack of clinical history and the absence of a standardized measurement protocol. The quality of the images may affect the accuracy of the cardiothoracic ratio calculation, and the presence of surgical artifacts may obscure certain anatomical details."
+    }
+  ],
+  "memory_sha256": "ddc5a1d71c5f9cb429eab91e93bc358d60126afb7f3e455e3c1d506c112b7476",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "uncertain",
+    "findings": [
+      {
+        "sentence_id": "s1",
+        "error_type": "severity",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observation confirms cardiomegaly based on the cardiothoracic ratio but does not characterize it as 'severe'. The limitations note the absence of a standardized measurement protocol, making the specific severity qualifier 'severe' not assessable based on the provided observations.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The cardiothoracic ratio appears to be increased, with the heart occupying more than half of the thoracic width, suggesting cardiomegaly."
+          }
+        ],
+        "evidence_status": "not_assessable"
+      },
+      {
+        "sentence_id": "s3",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1",
+          "vision_2"
+        ],
+        "evidence": "The observations do not mention thoracic spondylosis or any findings related to the thoracic spine. While the report claims it, there is no evidence in the provided observations to confirm or deny its presence.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "Yes, there is an opacity or infiltrate visible in the lungs."
+          },
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The cardiothoracic ratio appears to be increased, with the heart occupying more than half of the thoracic width, suggesting cardiomegaly."
+          }
+        ],
+        "evidence_status": "not_assessable"
+      }
+    ],
+    "limitations": "The observations do not provide a severity assessment for the cardiomegaly beyond its presence, nor do they comment on the thoracic spine, preventing a definitive verdict on those specific claims."
+  },
+  "blue": {
+    "decision": "uncertain",
+    "findings": [],
+    "limitations": "The observations do not provide a severity assessment for the cardiomegaly beyond its presence, nor do they comment on the thoracic spine, preventing a definitive verdict on those specific claims. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s1",
+      "error_type": "severity",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The observation confirms cardiomegaly based on the cardiothoracic ratio but does not characterize it as 'severe'. The limitations note the absence of a standardized measurement protocol, making the specific severity qualifier 'severe' not assessable based on the provided observations.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The cardiothoracic ratio appears to be increased, with the heart occupying more than half of the thoracic width, suggesting cardiomegaly."
+        }
+      ],
+      "evidence_status": "not_assessable",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "status_or_decision",
+      "reasons": {
+        "current": "evidence_status_not_assessable",
+        "citation_only": "status_or_decision",
+        "claim_specific": "status_or_decision"
+      }
+    },
+    {
+      "sentence_id": "s3",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1",
+        "vision_2"
+      ],
+      "evidence": "The observations do not mention thoracic spondylosis or any findings related to the thoracic spine. While the report claims it, there is no evidence in the provided observations to confirm or deny its presence.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "Yes, there is an opacity or infiltrate visible in the lungs."
+        },
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The cardiothoracic ratio appears to be increased, with the heart occupying more than half of the thoracic width, suggesting cardiomegaly."
+        }
+      ],
+      "evidence_status": "not_assessable",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "status_or_decision",
+      "reasons": {
+        "current": "evidence_status_not_assessable",
+        "citation_only": "status_or_decision",
+        "claim_specific": "status_or_decision"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The observations do not provide a severity assessment for the cardiomegaly beyond its presence, nor do they comment on the thoracic spine, preventing a definitive verdict on those specific claims. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s1",
+        "error_type": "severity",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observation confirms cardiomegaly based on the cardiothoracic ratio but does not characterize it as 'severe'. The limitations note the absence of a standardized measurement protocol, making the specific severity qualifier 'severe' not assessable based on the provided observations.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The cardiothoracic ratio appears to be increased, with the heart occupying more than half of the thoracic width, suggesting cardiomegaly."
+          }
+        ],
+        "evidence_status": "not_assessable",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "evidence_status_not_assessable"
+      },
+      {
+        "sentence_id": "s3",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1",
+          "vision_2"
+        ],
+        "evidence": "The observations do not mention thoracic spondylosis or any findings related to the thoracic spine. While the report claims it, there is no evidence in the provided observations to confirm or deny its presence.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "Yes, there is an opacity or infiltrate visible in the lungs."
+          },
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The cardiothoracic ratio appears to be increased, with the heart occupying more than half of the thoracic width, suggesting cardiomegaly."
+          }
+        ],
+        "evidence_status": "not_assessable",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "evidence_status_not_assessable"
+      }
+    ]
+  },
+  "status": "ok"
+}

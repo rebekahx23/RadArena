@@ -1,0 +1,130 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: Heart size within normal limits."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: Mild XXXX right upper lobe atelectasis or scarring."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: No pneumothorax or pleural effusion."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: Tortuous aorta."
+    },
+    {
+      "id": "s5",
+      "text": "FINDINGS: Hiatal hernia."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: No acute cardiopulmonary findings."
+    }
+  ],
+  "questions": [
+    "Is there any opacity, atelectasis, or scarring visible in the right upper lobe?",
+    "Is the aorta normal in caliber and course, or is it tortuous?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Is there any opacity, atelectasis, or scarring visible in the right upper lobe?",
+      "observation": "In the provided images, the right upper lobe appears to have areas of increased opacity, particularly in the lateral and posterior aspects. The opacity is diffuse and may suggest the presence of atelectasis or scarring. The lung markings in the right upper lobe are somewhat distorted, which could be consistent with fibrotic changes or partial collapse. However, the findings are not definitively clear due to the overlapping structures and the quality of the images.",
+      "limitations": "The images are limited by their resolution and the presence of overlapping anatomical structures, which can obscure subtle findings. Additionally, the absence of clinical context or prior imaging makes it difficult to determine if the observed changes are new or chronic. The interpretation is also limited by the lack of a side-by-side comparison with previous studies."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "Is the aorta normal in caliber and course, or is it tortuous?",
+      "observation": "The aorta appears to have a normal caliber and course in the provided images. In the frontal chest X-ray, the aortic knob is visible and does not show signs of abnormal enlargement. The aorta follows a typical path down the mediastinum without significant deviation or tortuosity. The lateral view further confirms the normal alignment and contour of the aorta, with no evidence of abnormal curvature or dilation.",
+      "limitations": "The assessment is limited by the two-dimensional nature of the X-ray images, which may not fully capture the three-dimensional course of the aorta. Additionally, the images do not provide contrast enhancement, which could be necessary to definitively assess the aorta's caliber and tortuosity. The presence of overlapping structures and potential motion artifacts may also affect the clarity of the aortic visualization."
+    }
+  ],
+  "memory_sha256": "b59398cfbed63995d3c00ddc94e5f50c2c2b1c6082dc7c2cbbb30db707813f12",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observation explicitly states that the aorta follows a typical path without significant deviation or tortuosity, and the lateral view confirms normal alignment and contour.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The aorta follows a typical path down the mediastinum without significant deviation or tortuosity. The lateral view further confirms the normal alignment and contour of the aorta, with no evidence of abnormal curvature or dilation."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The assessment of the aorta is limited by the 2D nature of X-rays and lack of contrast, as noted in the observations."
+  },
+  "blue": {
+    "decision": "uncertain",
+    "findings": [],
+    "limitations": "The assessment of the aorta is limited by the 2D nature of X-rays and lack of contrast, as noted in the observations. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s4",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The observation explicitly states that the aorta follows a typical path without significant deviation or tortuosity, and the lateral view confirms normal alignment and contour.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The aorta follows a typical path down the mediastinum without significant deviation or tortuosity. The lateral view further confirms the normal alignment and contour of the aorta, with no evidence of abnormal curvature or dilation."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_shares_finding_term_in_limitations",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "uncertainty_shares_finding_term_in_limitations"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The assessment of the aorta is limited by the 2D nature of X-rays and lack of contrast, as noted in the observations. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observation explicitly states that the aorta follows a typical path without significant deviation or tortuosity, and the lateral view confirms normal alignment and contour.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The aorta follows a typical path down the mediastinum without significant deviation or tortuosity. The lateral view further confirms the normal alignment and contour of the aorta, with no evidence of abnormal curvature or dilation."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

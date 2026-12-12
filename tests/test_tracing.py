@@ -67,3 +67,25 @@ def test_failures_keep_reserve_and_unapproved_settings_never_invoke(tmp_path):
     with pytest.raises(ValueError):
         audit.invoke(lm, fail, max_tokens=9999)
     assert audit.calls == 1
+
+
+def test_pro_reserve_is_bounded_and_rejects_large_or_multimodal_requests(tmp_path):
+    lm = SimpleNamespace(model="openrouter/google/gemini-3.1-pro-preview",
+                         kwargs={"max_tokens": 2048}, history=[])
+    audit = AuditSession(tmp_path, max_cost_usd=.5)
+    calls = []
+
+    def invoke(*args, **kwargs):
+        calls.append(True)
+        return ["fixture"]
+
+    audit.invoke(lm, invoke, messages=[{"role": "user", "content": "Text only"}])
+    assert .09 < audit.accounted_cost < .10
+    with pytest.raises(ValueError, match="prompt-byte"):
+        audit.invoke(lm, invoke, messages=[{"role": "user", "content": "x" * 40000}])
+    with pytest.raises(ValueError, match="image-count"):
+        audit.invoke(lm, invoke, messages=[{"role": "user", "content": [
+            {"type": "image_url", "image_url": {"url": "https://example.com/x.png"}}]}])
+    with pytest.raises(ValueError, match="text only"):
+        audit.invoke(lm, invoke, messages=[{"role": "user", "content": "data:image/png;base64,AAAA"}])
+    assert len(calls) == 1

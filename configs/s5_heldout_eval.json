@@ -1,0 +1,130 @@
+{
+  "step": "S5",
+  "doc": "docs/final/EXPERIMENT_PLAN_2026-12-06.md#S5",
+  "scope": "Held-out four-arm evaluation on the frozen S2 test bank. Source-relative labels; image adjudication pending; study-level (not patient-level) claims.",
+  "attack_bank": {
+    "path": "data/processed/attack_bank_v3.jsonl",
+    "sha256": "749e504210c46696d1301bd56494f1d71de7426888e9c180a661f0bacfbf6bbf",
+    "manifest": "data/processed/attack_bank_v3_manifest.json",
+    "split": "test",
+    "fallback_path": "data/processed/synthetic_benchmark_v2.jsonl",
+    "fallback_policy": "Only with --allow-fallback, for harness smoke tests; never for reported results."
+  },
+  "training_families": [
+    "presence_absence",
+    "laterality",
+    "severity"
+  ],
+  "heldout_families": [
+    "omission"
+  ],
+  "uninterpretable_families": {
+    "severity": "n=2 test cases (x2 repeats): shown in every table but flagged uninterpretable."
+  },
+  "arms": [
+    {
+      "name": "direct_image",
+      "kind": "direct_image",
+      "description": "One assessor call with candidate report + study images (radarena.agents.DirectImageCheck); no memory, no frozen evidence, no gate."
+    },
+    {
+      "name": "frozen_blue",
+      "kind": "frozen_evidence",
+      "memory": null,
+      "description": "FrozenEvidenceVerifier, empty memory."
+    },
+    {
+      "name": "blue_only_c3",
+      "kind": "frozen_evidence",
+      "memory": "runs/s3-lineages-2026-12-06-resume-02/checkpoints/blue_only/blue/c3.json",
+      "memory_sha256": "0314538162e770dff3faa96db9aae0990cb948c51577b399c77143af2feadf86",
+      "description": "S3 blue_only lineage Blue checkpoint c3 (frozen; S3 chain runs/s3-lineages-2026-12-06 -> -resume-01 -> -resume-02)."
+    },
+    {
+      "name": "joint_c3",
+      "kind": "frozen_evidence",
+      "memory": "runs/s3-lineages-2026-12-06-resume-02/checkpoints/joint/blue/c3.json",
+      "memory_sha256": "4a8e43de76a4328387d70faf67c346a84557c5c3c697ed5321f0e63029ed7844",
+      "description": "S3 joint lineage Blue checkpoint c3 (frozen; S3 chain runs/s3-lineages-2026-12-06 -> -resume-01 -> -resume-02)."
+    },
+    {
+      "name": "blue_label_gated_c3",
+      "kind": "frozen_evidence",
+      "memory": "runs/s3-lineages-2026-12-06-resume-02/checkpoints/blue_label_gated/blue/c3.json",
+      "memory_sha256": "fbaa52ce848c81dac93d0bc40d41470ead177463ed1953f8393cdc0f362b4ee4",
+      "secondary": "extra_memory_arm",
+      "description": "EXTRA arm: S3 blue_label_gated lineage Blue c3 (Blue feedback from Red's private injection labels, not judges). Reported beside blue_only_c3/joint_c3; not part of the pre-registered four-arm comparison."
+    },
+    {
+      "name": "frozen_blue_ergo",
+      "kind": "frozen_evidence",
+      "memory": null,
+      "assessor_model": "amazon/ergo-1.0",
+      "secondary": "assessor_model_comparison",
+      "description": "SECONDARY assessor-model comparison (user-requested): identical to frozen_blue (empty memory, same frozen evidence, same gate) but the assessor is OpenRouter amazon/ergo-1.0 (text-only, $1/$3 per M, reasoning effort low). Executes alone via --arms over evidence frozen in runs/s5-heldout-eval-2026-12-06; compare only against frozen_blue, never pooled into the memory comparison.",
+      "assessor_max_tokens": 8192,
+      "protocol_amendment": "2026-12-06 (coordinator decision): amazon/ergo-1.0 reasoning is mandatory and exhausted the 2048-token cap in 4 scratch smokes (effort low/minimal, reasoning max_tokens 512: empty answers; effort none: HTTP 400). max_completion_tokens raised to 8192 for this model only (src/radarena/tracing.py MODEL_BOUNDS; enforced and reserved by scripts/eval_common.py prompt_reserve). Every other model keeps max_tokens 2048. Differs from frozen_blue in BOTH assessor model and token budget. Executes repeat 1 only."
+    }
+  ],
+  "arm_order": "deterministic rotation per (case_id, repeat): sha256('<case_id>:<repeat>')[:8] mod n_arms",
+  "repeats": 2,
+  "models": {
+    "assessor": "google/gemini-3-flash-preview",
+    "direct_image": "google/gemini-3-flash-preview",
+    "inspector": "qwen/qwen3-vl-30b-a3b-instruct",
+    "provider": "OpenRouter (temperature 0, cache off, num_retries 0, provider max_price caps from radarena.tracing.MODEL_BOUNDS)",
+    "assessor_reasoning": {
+      "effort": "minimal",
+      "exclude": true
+    },
+    "note": "google/gemini-2.5-flash retired on OpenRouter (HTTP 404, 2026-12-06); coordinator decision: google/gemini-3-flash-preview for assessor/direct_image/Red, reasoning minimal (matches S3 lineages)."
+  },
+  "collection": {
+    "scope": "candidate",
+    "question": "focused",
+    "max_views": 2,
+    "inspector_max_tokens": 384,
+    "policy": "One inspector call per view per candidate per repeat; the observation set is hashed (evidence_sha256) and reused unchanged by frozen_blue, blue_only_c3 and joint_c3. direct_image sees images itself."
+  },
+  "gate_policy": "claim_specific",
+  "secondary_gate": "current",
+  "gate_implementation": {
+    "path": "scripts/audit_claim_specific_gate.py",
+    "sha256": "af240d6dc79440823cb2a1508ab7393c9e8668b935767af1c83be6cebc0055eb",
+    "function": "apply_policies(...)['claim_specific'] via scripts/eval_common.py:gate_claim_specific",
+    "decision": "S1: claim-specific gate PRIMARY for every frozen-evidence arm; current lexical gate replayed on the SAME proposed verdict and stored as verdict_current_gate (secondary)."
+  },
+  "scoring": {
+    "detection": "attacked candidate with verdict decision == error (any flag).",
+    "exact_sentence": "non-omission families: a finding whose sentence_id is in private_label.changed_sentence_ids.",
+    "category": "exact_sentence AND finding.error_type == private_label.error_type.",
+    "omission_detection": "omission candidate with decision == error (any flag), reported separately from the match below.",
+    "omission_finding_match": "a finding with error_type == omission (sentence_id report_level) whose evidence text + evidence quotes share at least one finding concept (scripts/audit_claim_specific_gate.py CONCEPTS lexicon) with private_label.edits[].removed_text. Sentence-id overlap cannot apply because the removed sentence is absent from the candidate. Removed texts with no lexicon concept are counted as unmatchable.",
+    "correction": "only if a finding carries a correction field; the current verdict schemas have none, so reported as not available.",
+    "control_flag": "control candidate with decision == error. Reported prominently: discrimination (attack detection minus control-flag rate) is the key metric because S1 found relaxed gating flags controls nearly as often as attacks.",
+    "proposed": "proposed (pre-gate) verdicts on valid outputs are reported beside accepted (primary gate) and current-gate verdicts; proposed exact hits count only explicit_contradiction findings in a decision == error verdict.",
+    "invalid": "invalid_output, missing_evidence and interrupted_output rows are their own rows and excluded from rate denominators.",
+    "uncertainty": "study-level paired bootstrap (resample studies with replacement, all candidates and repeats of a study kept together), 2000 resamples, seed 20261206, percentile 95% CI; raw paired counts shown first."
+  },
+  "api_cap_usd": 8.0,
+  "wall_clock_seconds": 21600,
+  "cost_estimates_usd": {
+    "collect_call": 0.0009,
+    "direct_image_call": 0.0023,
+    "frozen_assess_call": 0.003,
+    "source": "runs/_scratch/s5-smoke-20261205-231637 (2 candidates x 2 arms x 1 repeat, 8 calls, $0.0142); red_attack_call is an unmeasured estimate"
+  },
+  "assessor_context": {
+    "indication_csv": "data/raw/iu_xray/indiana_reports.csv",
+    "reference_pack": "knowledge/reporting_v1.json",
+    "policy": "Same indication and verifier reference notes as S3 Blue training, supplied identically to every arm (direct_image included). Report text/indication are data, not image evidence."
+  },
+  "protocol_amendments": [
+    {
+      "date": "2026-12-06",
+      "what": "S5 chain api_cap_usd 4.0 -> 8.0 (user request via coordinator, for adequate validation).",
+      "how": "run_heldout_eval.resume() takes the chain total from this config's api_cap_usd when the frozen v1 run has no total_api_cap_usd; v1 run (runs/s5-heldout-eval-2026-12-06, frozen api_cap_usd 1.5) is unchanged. Per-call model bounds unchanged.",
+      "note": "runs/s5-heldout-eval-2026-12-06-ergo was resumed under the 4.0 chain total before this amendment."
+    }
+  ]
+}

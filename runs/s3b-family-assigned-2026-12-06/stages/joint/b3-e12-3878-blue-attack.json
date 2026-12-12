@@ -1,0 +1,96 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: Postop changes of CABG with severe cardiomegaly."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: There is an infiltrate in the right lower lobe."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: Thoracic spondylosis."
+    },
+    {
+      "id": "s4",
+      "text": "IMPRESSION: Right lower lobe infiltrate."
+    },
+    {
+      "id": "s5",
+      "text": "IMPRESSION: In the appropriate clinical setting this appearance is compatible with pneumonia."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: Consider followup PA and lateral chest x-XXXX in 4-6 weeks to ensure resolution and exclude an underlying mass."
+    }
+  ],
+  "questions": [
+    "Is there an opacity or infiltrate visible in the lungs, and if so, in which lobe and on which side?",
+    "What is the size of the cardiac silhouette, and are there signs of prior sternotomy or coronary artery bypass surgery?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Is there an opacity or infiltrate visible in the lungs, and if so, in which lobe and on which side?",
+      "observation": "Yes, there is an opacity or infiltrate visible in the lungs. On the frontal view, the opacity is more prominent in the right lower lung zone. The lateral view confirms the presence of this opacity, which appears to be located in the right lower lobe. The opacity is characterized by a hazy, ill-defined area of increased density, consistent with an infiltrate.",
+      "limitations": "The interpretation is limited by the lack of clinical context and the absence of prior imaging for comparison. The presence of surgical clips and the quality of the radiograph may affect the clarity of the findings. Additionally, the exact nature of the infiltrate (e.g., infectious, inflammatory, neoplastic) cannot be determined from these images alone."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "What is the size of the cardiac silhouette, and are there signs of prior sternotomy or coronary artery bypass surgery?",
+      "observation": "The cardiac silhouette appears enlarged, with a cardiothoracic ratio greater than 50%, suggesting cardiomegaly. There are multiple radiopaque linear and curvilinear structures along the sternum and within the chest, consistent with surgical clips or sutures, indicating prior sternotomy and likely coronary artery bypass surgery.",
+      "limitations": "The images are limited to two views (posteroanterior and lateral), and the interpretation is based solely on radiographic findings without clinical correlation. The exact size of the cardiac silhouette cannot be precisely quantified without measurement tools, and the presence of surgical hardware may obscure some anatomical details."
+    }
+  ],
+  "memory_sha256": "b59398cfbed63995d3c00ddc94e5f50c2c2b1c6082dc7c2cbbb30db707813f12",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "uncertain",
+    "findings": [
+      {
+        "sentence_id": "s1",
+        "error_type": "severity",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observation confirms cardiomegaly but does not provide a severity assessment (e.g., 'severe') to support the report's claim. The observation notes the cardiothoracic ratio is greater than 50% but states the exact size cannot be precisely quantified without measurement tools.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The cardiac silhouette appears enlarged, with a cardiothoracic ratio greater than 50%, suggesting cardiomegaly."
+          }
+        ],
+        "evidence_status": "uncertain"
+      },
+      {
+        "sentence_id": "s3",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1",
+          "vision_2"
+        ],
+        "evidence": "The provided observations do not mention thoracic spondylosis or any findings related to the thoracic spine.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "The interpretation is limited by the lack of clinical context and the absence of prior imaging for comparison."
+          }
+        ],
+        "evidence_status": "not_assessable"
+      }
+    ],
+    "limitations": "The observations do not comment on the thoracic spine, making it impossible to verify the claim of thoracic spondylosis. Additionally, the observations do not provide a specific severity grade for the cardiomegaly."
+  },
+  "blue": {
+    "decision": "invalid_output",
+    "findings": [],
+    "limitations": "Assessment failed schema/provenance validation; not a clean verdict."
+  },
+  "blue_status": "invalid_output",
+  "exception_type": "ValueError",
+  "exception_message": "Quote keys must exactly match cited evidence IDs",
+  "raw_response": null,
+  "status": "ok"
+}

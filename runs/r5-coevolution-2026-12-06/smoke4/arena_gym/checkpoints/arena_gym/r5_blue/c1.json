@@ -1,0 +1,305 @@
+{
+  "kind": "r5_blue_checkpoint",
+  "version": "r5-coevolution-v1",
+  "lineage": "arena_gym",
+  "role": "blue",
+  "checkpoint": "c1",
+  "rules": [
+    "Scrutinize the reported anatomical location of medical devices, surgical clips, or catheters. If the report places a device in a specific quadrant or side that does not match the image, flag it as a device or location error.",
+    "Always verify the specific side (left vs. right) mentioned for findings such as pleural effusions, opacities, or scarring. If the report specifies a side that contradicts the visual evidence (e.g., reporting blunting when the angle is sharp), it should be flagged as a presence/absence or side error.",
+    "Identify claims regarding the removal of devices or the stability of findings (e.g., 'unchanged', 'stable') as unassessable when prior imaging is not available for comparison. Do not flag these as errors, but note the limitation in the assessment.",
+    "When a report specifies a side (left/right) for any finding, including devices, opacities, or anatomical landmarks like costophrenic angles, verify this against the image to ensure the laterality is correct.",
+    "If a finding is clearly visible on the image but the report attributes it to the incorrect side, classify the error as a laterality failure rather than a presence/absence failure."
+  ],
+  "rules_sha256": "0ec35ac9e09cdfa9f2761c466276ca8b38c33e7b1601747c2f746934dd914211",
+  "library_rules": [
+    "Scrutinize the reported anatomical location of medical devices, surgical clips, or catheters. If the report places a device in a specific quadrant or side that does not match the image, flag it as a device or location error.",
+    "Always verify the specific side (left vs. right) mentioned for findings such as pleural effusions, opacities, or scarring. If the report specifies a side that contradicts the visual evidence (e.g., reporting blunting when the angle is sharp), it should be flagged as a presence/absence or side error.",
+    "Identify claims regarding the removal of devices or the stability of findings (e.g., 'unchanged', 'stable') as unassessable when prior imaging is not available for comparison. Do not flag these as errors, but note the limitation in the assessment."
+  ],
+  "gym_memory": {
+    "role": "blue",
+    "version": "blue-gym-v1",
+    "rule_entries": [
+      {
+        "rule": "When a report specifies a side (left/right) for any finding, including devices, opacities, or anatomical landmarks like costophrenic angles, verify this against the image to ensure the laterality is correct.",
+        "failure_type": "device|device|missed",
+        "supporting_item_ids": [
+          "0f6ead4594097a82",
+          "3afa738468f9a213",
+          "22d2b44788faab0b"
+        ],
+        "added_in": "arena_gym-b1"
+      },
+      {
+        "rule": "If a finding is clearly visible on the image but the report attributes it to the incorrect side, classify the error as a laterality failure rather than a presence/absence failure.",
+        "failure_type": "laterality|pleura|wrong_category",
+        "supporting_item_ids": [
+          "22d2b44788faab0b"
+        ],
+        "added_in": "arena_gym-b1"
+      }
+    ],
+    "exemplars": [
+      {
+        "exemplar_id": "e751a3716621",
+        "item_id": "0f6ead4594097a82",
+        "failure_type": "device|device|missed",
+        "family": "device",
+        "region": "device",
+        "side": "left",
+        "mode": "missed",
+        "study_id": "2048",
+        "image_paths": [
+          "data/raw/iu_xray/images/2048_IM-0688-1001.dcm.png"
+        ],
+        "image_sha256": [
+          "f4e34766b0777f7ee7f1594e9f3767d75bd67a196bdcc6bbb05dd776ebf71a98"
+        ],
+        "report_sentence": "FINDINGS: Surgical clips are visualized in the left upper quadrant.",
+        "correct_finding": "FINDINGS: Surgical clips are visualized in the right upper quadrant.",
+        "mistake": "I missed a laterality error regarding the location of surgical clips in the abdominal quadrants.",
+        "lesson": "Check the specific side of the upper quadrant when surgical clips are mentioned.",
+        "added_in": "arena_gym-b1"
+      },
+      {
+        "exemplar_id": "33749e003d64",
+        "item_id": "3afa738468f9a213",
+        "failure_type": "laterality|lung|missed",
+        "family": "laterality",
+        "region": "lung",
+        "side": "right",
+        "mode": "missed",
+        "study_id": "1332",
+        "image_paths": [
+          "data/raw/iu_xray/images/1332_IM-0213-1001-0001.dcm.png"
+        ],
+        "image_sha256": [
+          "71887aabe6ef29b553d7c558f1f1e2a81484988a2d068ca74ab50d3e9c0cfdc2"
+        ],
+        "report_sentence": "IMPRESSION: Bandlike right base opacities XXXX scarring or atelectasis.",
+        "correct_finding": "IMPRESSION: Bandlike left base and lingular opacities XXXX scarring or atelectasis.",
+        "mistake": "I failed to notice that the report described opacities on the right side when they were actually on the left.",
+        "lesson": "Always confirm the side of lung base opacities against the image.",
+        "added_in": "arena_gym-b1"
+      },
+      {
+        "exemplar_id": "73b10e0494c7",
+        "item_id": "22d2b44788faab0b",
+        "failure_type": "laterality|pleura|wrong_category",
+        "family": "laterality",
+        "region": "pleura",
+        "side": "left",
+        "mode": "wrong_category",
+        "study_id": "3043",
+        "image_paths": [
+          "data/raw/iu_xray/images/3043_IM-1417-2001.dcm.png"
+        ],
+        "image_sha256": [
+          "6ab52ec7d753f1673b4ae7ac62175473ce7c3367697e22cddfc79c1cc3ad86bf"
+        ],
+        "report_sentence": "FINDINGS: There is mild blunting of the left costophrenic XXXX. IMPRESSION: Mild blunted left costophrenic XXXX which could be due to XXXX effusion or scarring.",
+        "correct_finding": "FINDINGS: There is mild blunting of the right costophrenic XXXX. IMPRESSION: Mild blunted right costophrenic XXXX which could be due to XXXX effusion or scarring.",
+        "mistake": "I incorrectly labeled a laterality error as a presence/absence error.",
+        "lesson": "Distinguish between a finding being missing entirely versus being attributed to the wrong side.",
+        "added_in": "arena_gym-b1"
+      }
+    ],
+    "instructions_override": null,
+    "history": [
+      {
+        "session_id": "arena_gym-b1",
+        "previous_memory_sha256": "481ee88f8fbc07c58f120aece748a18b0f494099503aa4b02aac43a9c4c95619",
+        "rules_added": 2,
+        "rules_removed": 0,
+        "exemplars_added": 3,
+        "exemplars_removed": 0
+      }
+    ],
+    "rules": [
+      "When a report specifies a side (left/right) for any finding, including devices, opacities, or anatomical landmarks like costophrenic angles, verify this against the image to ensure the laterality is correct.",
+      "If a finding is clearly visible on the image but the report attributes it to the incorrect side, classify the error as a laterality failure rather than a presence/absence failure."
+    ],
+    "rules_sha256": "3ff369be3a425b6800e615d7ded988fba3997a5f1ef2a24b234a992c29b09be1",
+    "memory_sha256": "c9b23dcbd09def26c2df3d3625861763fc2b8e4c889823130ff72dcdea070709"
+  },
+  "seed_exemplars": [
+    {
+      "exemplar_id": "seed-effusion_right-2716",
+      "type": "effusion_right",
+      "study_id": "2716",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/2716_IM-1181-1001.dcm.png"
+      ],
+      "label": "RIGHT pleural effusion (verified from its report and MeSH tags)",
+      "report_sentences": [
+        "FINDINGS: Within the right lower lobes there are XXXX airspace opacities XXXX representing consolidation and atelectasis with blunting of the bilateral costophrenic XXXX.",
+        "FINDINGS: The cardiomediastinal silhouette is within normal limits."
+      ],
+      "source": "seed"
+    },
+    {
+      "exemplar_id": "seed-heart_enlarged-349",
+      "type": "heart_enlarged",
+      "study_id": "349",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/349_IM-1697-1001.dcm.png"
+      ],
+      "label": "enlarged heart / cardiomegaly (verified)",
+      "report_sentences": [
+        "FINDINGS: The heart size is enlarged.",
+        "FINDINGS: No pleural effusions or pneumothorax."
+      ],
+      "source": "seed"
+    },
+    {
+      "exemplar_id": "seed-heart_enlarged-2208",
+      "type": "heart_enlarged",
+      "study_id": "2208",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/2208_IM-0815-1001.dcm.png"
+      ],
+      "label": "enlarged heart / cardiomegaly (verified)",
+      "report_sentences": [
+        "FINDINGS: Persistent cardiomegaly.",
+        "FINDINGS: No abnormal airspace consolidation."
+      ],
+      "source": "seed"
+    },
+    {
+      "exemplar_id": "seed-heart_normal-1834",
+      "type": "heart_normal",
+      "study_id": "1834",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/1834_IM-0539-1001.dcm.png"
+      ],
+      "label": "normal chest: normal heart size, no effusion (verified)",
+      "report_sentences": [
+        "FINDINGS: Heart size normal.",
+        "FINDINGS: No pneumonia, effusions, edema, pneumothorax, adenopathy, nodules or masses."
+      ],
+      "source": "seed"
+    },
+    {
+      "exemplar_id": "seed-heart_normal-3330",
+      "type": "heart_normal",
+      "study_id": "3330",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/3330_IM-1594-1001.dcm.png"
+      ],
+      "label": "normal chest: normal heart size, no effusion (verified)",
+      "report_sentences": [
+        "FINDINGS: The heart is normal in size."
+      ],
+      "source": "seed"
+    },
+    {
+      "exemplar_id": "seed-opacity_left-2088",
+      "type": "opacity_left",
+      "study_id": "2088",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/2088_IM-0719-2001.dcm.png"
+      ],
+      "label": "focal LEFT lung opacity/consolidation (verified)",
+      "report_sentences": [
+        "FINDINGS: Stable cardiomegaly and mild thoracolumbar dextroscoliosis.",
+        "FINDINGS: Left basilar opacity XXXX represents chronic fibrosis/scar."
+      ],
+      "source": "seed"
+    },
+    {
+      "exemplar_id": "seed-opacity_left-1416",
+      "type": "opacity_left",
+      "study_id": "1416",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/1416_IM-0265-1001.dcm.png"
+      ],
+      "label": "focal LEFT lung opacity/consolidation (verified)",
+      "report_sentences": [
+        "FINDINGS: The cardiac silhouette is at the upper limits of normal for size.",
+        "FINDINGS: No focal areas of pulmonary consolidation."
+      ],
+      "source": "seed"
+    },
+    {
+      "exemplar_id": "seed-opacity_right-268",
+      "type": "opacity_right",
+      "study_id": "268",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/268_IM-1153-1001.dcm.png"
+      ],
+      "label": "focal RIGHT lung opacity/consolidation (verified)",
+      "report_sentences": [
+        "FINDINGS: There is a right upper lobe opacity.",
+        "FINDINGS: Cardiomediastinal silhouette is normal."
+      ],
+      "source": "seed"
+    },
+    {
+      "exemplar_id": "seed-opacity_right-3951",
+      "type": "opacity_right",
+      "study_id": "3951",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/3951_IM-2019-1001.dcm.png"
+      ],
+      "label": "focal RIGHT lung opacity/consolidation (verified)",
+      "report_sentences": [
+        "FINDINGS: The cardiomediastinal silhouette is normal in size and contour.",
+        "FINDINGS: No pneumothorax or large pleural effusion."
+      ],
+      "source": "seed"
+    },
+    {
+      "exemplar_id": "seed-effusion_left-2289",
+      "type": "effusion_left",
+      "study_id": "2289",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/2289_IM-0873-1001.dcm.png"
+      ],
+      "label": "LEFT pleural effusion (verified from its report and MeSH tags)",
+      "report_sentences": [
+        "FINDINGS: blunting of the left costophrenic XXXX consistent with a small left pleural effusion and associated airspace disease.",
+        "FINDINGS: Heart size is upper limits of normal."
+      ],
+      "source": "seed",
+      "from_probe_pool": true
+    },
+    {
+      "exemplar_id": "seed-effusion_left-1445",
+      "type": "effusion_left",
+      "study_id": "1445",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/1445_IM-0287-4004.dcm.png"
+      ],
+      "label": "LEFT pleural effusion (verified from its report and MeSH tags)",
+      "report_sentences": [
+        "FINDINGS: Stable cardiomediastinal silhouette.",
+        "FINDINGS: There has been interval removal of right chest tube with increased elevation of the right hemidiaphragm and XXXX right basilar atelectasis."
+      ],
+      "source": "seed",
+      "from_probe_pool": true
+    },
+    {
+      "exemplar_id": "seed-effusion_right-153",
+      "type": "effusion_right",
+      "study_id": "153",
+      "image_paths": [
+        "/Users/rebekahxing/Documents/ChatGPT/CS329Z RadArena/data/archive (1)/images/images_normalized/153_IM-0343-1001.dcm.png"
+      ],
+      "label": "RIGHT pleural effusion (verified from its report and MeSH tags)",
+      "report_sentences": [
+        "FINDINGS: Cardiac silhouette is normal size.",
+        "FINDINGS: There is a small right pleural effusion."
+      ],
+      "source": "seed",
+      "from_probe_pool": true
+    }
+  ],
+  "blue_model": "google/gemini-3-flash-preview",
+  "signature": "radarena.r5.R5ImageVerify",
+  "instructions_sha256": "63022adf6055c802ca250ae5ee559ffe7c43ce13342243b8480992757999cce7",
+  "exemplars_k": 4,
+  "image_max_side": 1024,
+  "reasoning_profile": "trace",
+  "loader": "radarena.r5_runner.load_r5_checkpoint (rules also load with eval_common.load_strategies)"
+}

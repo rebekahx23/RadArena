@@ -1,0 +1,45 @@
+{
+  "benchmark": "data/processed/synthetic_benchmark_v2.jsonl",
+  "benchmark_sha256": "43f0f1033f2c30627c50c2921549de916c400c7b28a4e39ba136d82dcd239d84",
+  "study_ids": [
+    "1106",
+    "2088",
+    "2036"
+  ],
+  "repeats": 2,
+  "split": "dev",
+  "timeout_seconds": 1200,
+  "api_cap_usd": 0.6,
+  "scope": "S1b development test of a larger image inspector; source-relative diagnostics; no clinical oracle or learning claim",
+  "arm_order": "deterministic rotation by case ID and repeat",
+  "kind": "focused",
+  "arms": [
+    "neutral",
+    "focused"
+  ],
+  "interpretation": "Same protocol as runs/followup-focused-resume-02 (configs/followup_focused.json): equal fresh per-candidate per-view calls, output384, deterministic decoding, neutral vs report-derived questions; no gold edits in prompt. Only the inspector changes (MedGemma-2 E4B on L4 -> Qwen2.5-VL-32B-Instruct on A100-80GB). medgemma-27b-it was first choice but gated (403).",
+  "model": {
+    "id": "Qwen/Qwen2.5-VL-32B-Instruct",
+    "revision": "7cfb30d71a1f4f49a57592323337a4a4727301da",
+    "app": "radarena-qwen25vl32b",
+    "class": "Qwen25VL32B",
+    "worker_path": "deploy/qwen25vl32b_modal.py",
+    "worker_sha256": "289c9ff7011e510d19e55478642c01740a7f87ce22deb44d7df1b5b3ec81a0d6",
+    "native_mode": "per_view",
+    "gpu": "A100-80GB",
+    "max_job_seconds": 900
+  },
+  "worker_path": "deploy/qwen25vl32b_modal.py",
+  "max_gpu_calls": 48,
+  "gate_policies": {
+    "primary": "claim_specific (scripts/audit_claim_specific_gate.py, frozen S1 policy)",
+    "secondary": "current (radarena.neutral_blue.gate_frozen_verdict)"
+  },
+  "modal_gpu_cap_usd_estimated": 6.0,
+  "phase_deadlines_seconds": {
+    "smoke": 900,
+    "collect": 2700,
+    "assess": 1500
+  },
+  "driver": "scripts/run_s1b_inspector.py"
+}

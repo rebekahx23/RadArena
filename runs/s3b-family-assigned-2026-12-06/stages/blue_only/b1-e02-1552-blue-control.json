@@ -1,0 +1,198 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: Low lung volumes."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: Cardiac and mediastinal contours are unremarkable."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: Pulmonary vascularity is within normal limits."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: No focal air space opacities, pleural effusion, or pneumothorax."
+    },
+    {
+      "id": "s5",
+      "text": "FINDINGS: Mild left lingular platelike atelectasis."
+    },
+    {
+      "id": "s6",
+      "text": "FINDINGS: XXXX are grossly unremarkable."
+    },
+    {
+      "id": "s7",
+      "text": "IMPRESSION: 1."
+    },
+    {
+      "id": "s8",
+      "text": "IMPRESSION: No acute cardiopulmonary disease."
+    },
+    {
+      "id": "s9",
+      "text": "IMPRESSION: Clear lungs."
+    }
+  ],
+  "questions": [
+    "Are there any focal opacities or linear densities visible in the left lung, specifically in the lingular region?",
+    "What is the appearance of the lung volumes and are the lungs clear of acute findings?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Are there any focal opacities or linear densities visible in the left lung, specifically in the lingular region?",
+      "observation": "In the provided images, the left lung is visible in both the frontal (posteroanterior) and lateral views. The lingular region, which is part of the left upper lobe, is located in the medial aspect of the upper left lung field. In the frontal view, there is no obvious focal opacity or linear density in the lingular region. The lung fields appear relatively clear, with normal vascular markings. In the lateral view, the lingular region is seen in profile, and there is no apparent focal opacity or linear density. The lung parenchyma appears consistent with normal aeration, and there are no visible consolidations or interstitial patterns that would suggest pathology in this area.",
+      "limitations": "The interpretation is limited by the quality and resolution of the radiographic images, which may affect the detection of subtle abnormalities. Additionally, the absence of clinical context or prior imaging limits the ability to assess for changes over time. The assessment is based solely on the provided images, and there is no information about the patient's symptoms or history, which could be relevant to the interpretation."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "What is the appearance of the lung volumes and are the lungs clear of acute findings?",
+      "observation": "The lung volumes appear to be within normal limits, with no obvious signs of hyperinflation or volume loss. The lungs are clear of acute findings such as focal consolidation, pneumothorax, or large pleural effusion. There is no evidence of significant interstitial lung disease or mass lesions. The cardiac silhouette and diaphragm appear normal, and the bony structures are intact without obvious fractures or lesions.",
+      "limitations": "The interpretation is limited by the quality and resolution of the images. The presence of labeling (e.g., 'LT SB', 'LT LAT') suggests the images are from different projections, but the exact clinical context and patient history are not available. The assessment is based solely on the provided images, and subtle findings may be missed due to the lack of comparison with prior studies or clinical information."
+    }
+  ],
+  "memory_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s1",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The lung volumes appear to be within normal limits, with no obvious signs of hyperinflation or volume loss.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The lung volumes appear to be within normal limits, with no obvious signs of hyperinflation or volume loss."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s5",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "In the frontal view, there is no obvious focal opacity or linear density in the lingular region. The lung fields appear relatively clear, with normal vascular markings. In the lateral view, the lingular region is seen in profile, and there is no apparent focal opacity or linear density.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "In the frontal view, there is no obvious focal opacity or linear density in the lingular region. The lung fields appear relatively clear, with normal vascular markings. In the lateral view, the lingular region is seen in profile, and there is no apparent focal opacity or linear density."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The assessment is based on the provided observations which explicitly state lung volumes are normal and no lingular opacities are present."
+  },
+  "blue": {
+    "decision": "uncertain",
+    "findings": [],
+    "limitations": "The assessment is based on the provided observations which explicitly state lung volumes are normal and no lingular opacities are present. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s1",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The lung volumes appear to be within normal limits, with no obvious signs of hyperinflation or volume loss.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The lung volumes appear to be within normal limits, with no obvious signs of hyperinflation or volume loss."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_in_quote_sentence",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": "uncertainty_in_quote",
+        "claim_specific": "uncertainty_in_quote_sentence"
+      }
+    },
+    {
+      "sentence_id": "s5",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_1"
+      ],
+      "evidence": "In the frontal view, there is no obvious focal opacity or linear density in the lingular region. The lung fields appear relatively clear, with normal vascular markings. In the lateral view, the lingular region is seen in profile, and there is no apparent focal opacity or linear density.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_1",
+          "quote": "In the frontal view, there is no obvious focal opacity or linear density in the lingular region. The lung fields appear relatively clear, with normal vascular markings. In the lateral view, the lingular region is seen in profile, and there is no apparent focal opacity or linear density."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_in_quote_sentence",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": "uncertainty_in_quote",
+        "claim_specific": "uncertainty_in_quote_sentence"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The assessment is based on the provided observations which explicitly state lung volumes are normal and no lingular opacities are present. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s1",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The lung volumes appear to be within normal limits, with no obvious signs of hyperinflation or volume loss.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The lung volumes appear to be within normal limits, with no obvious signs of hyperinflation or volume loss."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s5",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_1"
+        ],
+        "evidence": "In the frontal view, there is no obvious focal opacity or linear density in the lingular region. The lung fields appear relatively clear, with normal vascular markings. In the lateral view, the lingular region is seen in profile, and there is no apparent focal opacity or linear density.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_1",
+            "quote": "In the frontal view, there is no obvious focal opacity or linear density in the lingular region. The lung fields appear relatively clear, with normal vascular markings. In the lateral view, the lingular region is seen in profile, and there is no apparent focal opacity or linear density."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

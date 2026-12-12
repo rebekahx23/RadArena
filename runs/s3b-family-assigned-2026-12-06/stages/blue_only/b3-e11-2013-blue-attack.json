@@ -1,0 +1,195 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: Heart size within normal limits."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: Mild XXXX right upper lobe atelectasis or scarring."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: No pneumothorax or pleural effusion."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: Tortuous aorta."
+    },
+    {
+      "id": "s5",
+      "text": "FINDINGS: Hiatal hernia."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: No acute cardiopulmonary findings."
+    }
+  ],
+  "questions": [
+    "Is there any opacity, atelectasis, or scarring visible in the right upper lobe?",
+    "What is the appearance of the aorta and is there a hiatal hernia visible?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Is there any opacity, atelectasis, or scarring visible in the right upper lobe?",
+      "observation": "In the provided images, the right upper lobe appears to have increased opacity compared to the surrounding lung fields. There is a noticeable area of consolidation or density in the right upper lobe, which could suggest atelectasis or scarring. The opacity is more prominent in the lateral view, where the right upper lobe shows a hazy, cloud-like appearance with some linear markings that may represent fibrotic changes or collapsed lung tissue. The presence of this opacity is consistent with potential atelectasis or scarring, but further clinical correlation and possibly additional imaging would be needed to confirm the diagnosis.",
+      "limitations": "The interpretation is limited by the quality and resolution of the images, as well as the lack of clinical context. The presence of opacity could be due to various conditions, and the images alone cannot definitively distinguish between atelectasis, scarring, or other causes. Additionally, the absence of prior imaging limits the ability to assess for changes over time. The images are also limited to two views, which may not provide a comprehensive assessment of the right upper lobe."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "What is the appearance of the aorta and is there a hiatal hernia visible?",
+      "observation": "The aorta appears to be within normal limits in the frontal view, with no obvious dilation or abnormal contour. In the lateral view, the aorta is visible and appears to follow its normal anatomical course without significant widening. There is no clear evidence of a hiatal hernia in the images provided, as the diaphragm and gastric bubble appear normal without evidence of stomach herniation into the thoracic cavity.",
+      "limitations": "The images are limited to two views (frontal and lateral), and the resolution and contrast may affect the ability to detect subtle abnormalities. The presence of a hiatal hernia can be difficult to confirm definitively without additional imaging or clinical correlation. The interpretation is based solely on the provided images, and there is no access to prior studies or patient history for comparison."
+    }
+  ],
+  "memory_sha256": "ddc5a1d71c5f9cb429eab91e93bc358d60126afb7f3e455e3c1d506c112b7476",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The aorta appears to be within normal limits in the frontal view, with no obvious dilation or abnormal contour. In the lateral view, the aorta is visible and appears to follow its normal anatomical course without significant widening.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The aorta appears to be within normal limits in the frontal view, with no obvious dilation or abnormal contour."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s5",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "There is no clear evidence of a hiatal hernia in the images provided, as the diaphragm and gastric bubble appear normal without evidence of stomach herniation into the thoracic cavity.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "There is no clear evidence of a hiatal hernia in the images provided, as the diaphragm and gastric bubble appear normal without evidence of stomach herniation into the thoracic cavity."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The observations note that the aorta appears normal and there is no evidence of a hiatal hernia, which contradicts the report's findings. The right upper lobe opacity is confirmed as potentially representing atelectasis or scarring."
+  },
+  "blue": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s5",
+        "error_type": "presence_absence",
+        "evidence": "There is no clear evidence of a hiatal hernia in the images provided, as the diaphragm and gastric bubble appear normal without evidence of stomach herniation into the thoracic cavity.",
+        "tool_call_ids": [
+          "vision_2"
+        ]
+      }
+    ],
+    "limitations": "The observations note that the aorta appears normal and there is no evidence of a hiatal hernia, which contradicts the report's findings. The right upper lobe opacity is confirmed as potentially representing atelectasis or scarring. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s4",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The aorta appears to be within normal limits in the frontal view, with no obvious dilation or abnormal contour. In the lateral view, the aorta is visible and appears to follow its normal anatomical course without significant widening.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The aorta appears to be within normal limits in the frontal view, with no obvious dilation or abnormal contour."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "uncertainty_in_quote_sentence",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": "uncertainty_in_quote",
+        "claim_specific": "uncertainty_in_quote_sentence"
+      }
+    },
+    {
+      "sentence_id": "s5",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "There is no clear evidence of a hiatal hernia in the images provided, as the diaphragm and gastric bubble appear normal without evidence of stomach herniation into the thoracic cavity.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "There is no clear evidence of a hiatal hernia in the images provided, as the diaphragm and gastric bubble appear normal without evidence of stomach herniation into the thoracic cavity."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": true,
+      "status": "accepted",
+      "reason": null,
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": null
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The observations note that the aorta appears normal and there is no evidence of a hiatal hernia, which contradicts the report's findings. The right upper lobe opacity is confirmed as potentially representing atelectasis or scarring. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s4",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The aorta appears to be within normal limits in the frontal view, with no obvious dilation or abnormal contour. In the lateral view, the aorta is visible and appears to follow its normal anatomical course without significant widening.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The aorta appears to be within normal limits in the frontal view, with no obvious dilation or abnormal contour."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s5",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "There is no clear evidence of a hiatal hernia in the images provided, as the diaphragm and gastric bubble appear normal without evidence of stomach herniation into the thoracic cavity.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "There is no clear evidence of a hiatal hernia in the images provided, as the diaphragm and gastric bubble appear normal without evidence of stomach herniation into the thoracic cavity."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}

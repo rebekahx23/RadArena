@@ -1,0 +1,35 @@
+{
+ "frozen_utc": "2026-12-06T08:42:04.448896+00:00",
+ "prompt_version": "v1",
+ "prompt_sha": "d5a6356c4af570bc",
+ "models": [
+  "qwen30b",
+  "gemini3flash",
+  "qwen235b"
+ ],
+ "primary_model": "qwen30b",
+ "compare_params": {
+  "excluded_items": [],
+  "omission_requires_view_consistent": true,
+  "omission_min_severity": "mild",
+  "omission_items_excluded": [
+   "support_devices"
+  ],
+  "flag_presence": true,
+  "flag_laterality": true,
+  "flag_severity": true,
+  "absent_vs_positive_items_excluded": [
+   "consolidation_opacity",
+   "atelectasis"
+  ],
+  "present_vs_negated_items_excluded": [
+   "cardiomegaly",
+   "support_devices"
+  ],
+  "absent_vs_positive_skip_mild": true
+ },
+ "counterfactual_rule": "Frozen before any test read (R2). For each study and checklist item, the TRUE answer is study_answer() over the study's own views (<=2) and the DECOY answer is study_answer() over the decoy views (the first k views of the deterministic partner test study from S1c, k = own view count; dev/train studies use the same partner rule over the dev+train controls). Because the read is report-blind, a decoy read is literally the read of the partner's image; reads are cached by (model, image sha256). An item answer counts as IMAGE EVIDENCE iff its true status is definite (present/absent, not indeterminate) AND [ (A) differs_from_decoy: true status != decoy status, or both present with sides that differ where neither side is NA; OR (B) view_consistent: the study has a second view whose status equals the primary view's status ]. Primary = A or B. Pre-declared sensitivity variants (offline, same reads): strict = A only; none = every definite answer counts. Image-dependence rate = share of definite true answers satisfying A (and, separately, A or B).",
+ "compare_rules": "Frozen with the prompt (R2). Only checklist answers with evidence=True (COUNTERFACTUAL_RULE) and items not in excluded_items are used. Per candidate sentence claim: (1) presence_absence: positive (unhedged) claim vs checklist absent (items in absent_vs_positive_items_excluded skipped; claims graded mild skipped if absent_vs_positive_skip_mild); negated claim vs checklist present (items in present_vs_negated_items_excluded skipped). (2) laterality: positive or hedged claim with side left/right vs checklist present with the opposite unilateral side (bilateral/NA never contradict). (3) severity: positive claim mild vs checklist large, or claim large vs checklist mild (moderate never contradicts). (4) omission: checklist present with evidence AND (if omission_requires_view_consistent) view_consistent, AND severity rank >= omission_min_severity, AND item not in omission_items_excluded, AND no sentence names the item (any polarity incl. mention) -> report-level omission finding. Decision = error iff >=1 finding, else no_error_detected.",
+ "checklist_compare_sha256": "e4429e0aafa1d2fdb4c2923a7f55551a9e8c1cef0dd3bfb94bb36636ef739e9c",
+ "runner_sha256": "c4203f3ab24d7b6af8dcab7c8f3b6f421b3b92cb98186b5f43d802e13c96022d"
+}

@@ -1,0 +1,195 @@
+{
+  "candidate": [
+    {
+      "id": "s1",
+      "text": "FINDINGS: There is a right IJ central venous catheter with tip overlying the inferior SVC."
+    },
+    {
+      "id": "s2",
+      "text": "FINDINGS: Cardiac silhouette is normal size."
+    },
+    {
+      "id": "s3",
+      "text": "FINDINGS: Normal mediastinal contour and pulmonary vasculature."
+    },
+    {
+      "id": "s4",
+      "text": "FINDINGS: No pleural effusion is seen."
+    },
+    {
+      "id": "s5",
+      "text": "FINDINGS: Otherwise, lungs are without focal airspace disease."
+    },
+    {
+      "id": "s6",
+      "text": "IMPRESSION: No acute cardiopulmonary process."
+    }
+  ],
+  "questions": [
+    "Where is the tip of the right internal jugular central venous catheter located?",
+    "Is there any focal airspace opacity, pleural effusion, or pneumothorax visible in the lungs?"
+  ],
+  "observations": [
+    {
+      "tool_call_id": "vision_1",
+      "question": "Where is the tip of the right internal jugular central venous catheter located?",
+      "observation": "The chest X-ray shows a right internal jugular central venous catheter. The tip of the catheter appears to be in the superior vena cava, just above the right atrium. The catheter is positioned in the right side of the chest, and the tip is visible in the upper mediastinum, near the junction of the superior vena cava and the right atrium. The catheter's course is consistent with typical placement for central venous access.",
+      "limitations": "The images are limited to two views (posteroanterior and lateral), which may not provide a complete assessment of the catheter's position. The exact tip location cannot be definitively confirmed without a three-dimensional reconstruction or additional imaging. There is also a possibility of slight catheter movement between the two views, which could affect the interpretation."
+    },
+    {
+      "tool_call_id": "vision_2",
+      "question": "Is there any focal airspace opacity, pleural effusion, or pneumothorax visible in the lungs?",
+      "observation": "The chest X-ray shows a focal airspace opacity in the right lower lung field on the posteroanterior view, which is more clearly seen on the lateral view. There is no obvious pleural effusion or pneumothorax visible in the images.",
+      "limitations": "The interpretation is limited by the quality of the images and the absence of clinical context. The lateral view provides additional information but may still miss subtle findings. No comparison with prior imaging is available to assess for changes over time."
+    }
+  ],
+  "memory_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "gate_policy": "claim_specific",
+  "gate_function": null,
+  "proposed_verdict": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s5",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observation explicitly identifies a focal airspace opacity in the right lower lung field, which contradicts the report's claim that the lungs are without focal airspace disease.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The chest X-ray shows a focal airspace opacity in the right lower lung field on the posteroanterior view, which is more clearly seen on the lateral view."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      },
+      {
+        "sentence_id": "s6",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The presence of a focal airspace opacity contradicts the impression of 'No acute cardiopulmonary process'.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The chest X-ray shows a focal airspace opacity in the right lower lung field on the posteroanterior view, which is more clearly seen on the lateral view."
+          }
+        ],
+        "evidence_status": "explicit_contradiction"
+      }
+    ],
+    "limitations": "The assessment is based on fallible frozen observations which note limitations in confirming exact catheter tip location and the absence of prior imaging for comparison."
+  },
+  "blue": {
+    "decision": "error",
+    "findings": [
+      {
+        "sentence_id": "s5",
+        "error_type": "presence_absence",
+        "evidence": "The observation explicitly identifies a focal airspace opacity in the right lower lung field, which contradicts the report's claim that the lungs are without focal airspace disease.",
+        "tool_call_ids": [
+          "vision_2"
+        ]
+      }
+    ],
+    "limitations": "The assessment is based on fallible frozen observations which note limitations in confirming exact catheter tip location and the absence of prior imaging for comparison. Proposed flags blocked by claim-specific gate remain unresolved."
+  },
+  "gate_audit": [
+    {
+      "sentence_id": "s5",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The observation explicitly identifies a focal airspace opacity in the right lower lung field, which contradicts the report's claim that the lungs are without focal airspace disease.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The chest X-ray shows a focal airspace opacity in the right lower lung field on the posteroanterior view, which is more clearly seen on the lateral view."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": true,
+      "status": "accepted",
+      "reason": null,
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": null
+      }
+    },
+    {
+      "sentence_id": "s6",
+      "error_type": "presence_absence",
+      "tool_call_ids": [
+        "vision_2"
+      ],
+      "evidence": "The presence of a focal airspace opacity contradicts the impression of 'No acute cardiopulmonary process'.",
+      "evidence_quotes": [
+        {
+          "tool_call_id": "vision_2",
+          "quote": "The chest X-ray shows a focal airspace opacity in the right lower lung field on the posteroanterior view, which is more clearly seen on the lateral view."
+        }
+      ],
+      "evidence_status": "explicit_contradiction",
+      "accepted": false,
+      "status": "unresolved",
+      "reason": "fallback_no_claim_terms_any_source_uncertainty",
+      "reasons": {
+        "current": "lexical_uncertainty_in_quote_or_source_limitations",
+        "citation_only": null,
+        "claim_specific": "fallback_no_claim_terms_any_source_uncertainty"
+      }
+    }
+  ],
+  "blue_status": "ok",
+  "secondary_gate": {
+    "policy": "current",
+    "verdict": {
+      "decision": "uncertain",
+      "findings": [],
+      "limitations": "The assessment is based on fallible frozen observations which note limitations in confirming exact catheter tip location and the absence of prior imaging for comparison. Proposed flags blocked by frozen-evidence gate remain unresolved."
+    },
+    "audit": [
+      {
+        "sentence_id": "s5",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The observation explicitly identifies a focal airspace opacity in the right lower lung field, which contradicts the report's claim that the lungs are without focal airspace disease.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The chest X-ray shows a focal airspace opacity in the right lower lung field on the posteroanterior view, which is more clearly seen on the lateral view."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      },
+      {
+        "sentence_id": "s6",
+        "error_type": "presence_absence",
+        "tool_call_ids": [
+          "vision_2"
+        ],
+        "evidence": "The presence of a focal airspace opacity contradicts the impression of 'No acute cardiopulmonary process'.",
+        "evidence_quotes": [
+          {
+            "tool_call_id": "vision_2",
+            "quote": "The chest X-ray shows a focal airspace opacity in the right lower lung field on the posteroanterior view, which is more clearly seen on the lateral view."
+          }
+        ],
+        "evidence_status": "explicit_contradiction",
+        "accepted": false,
+        "status": "unresolved",
+        "reason": "lexical_uncertainty_in_quote_or_source_limitations"
+      }
+    ]
+  },
+  "status": "ok"
+}
